@@ -23,12 +23,7 @@ import {
 } from "lucide-react";
 import { designColors } from "../../theme/designColors.js";
 
-export const sidebarWidths = {
-  compact: 76,
-  narrow: 204,
-  medium: 220,
-  wide: 244,
-};
+import { mobileNavigationQuery, sidebarWidths } from "../../theme/layout.js";
 
 export default function Sidebar({
   mainMenu,
@@ -44,13 +39,13 @@ export default function Sidebar({
   more,
   onToggleMore,
 }) {
-  const isMobile = useMediaQuery("(max-width:760px)");
+  const isMobile = useMediaQuery(mobileNavigationQuery);
   const compact = collapsed && !isMobile;
   const width = isMobile
     ? "min(82vw,288px)"
     : compact
       ? sidebarWidths.compact
-      : sidebarWidths.narrow;
+      : sidebarWidths.medium;
   const navigationItem = (item) => {
     const selected = page === item.key;
     const hasPending = item.key === "reviews" && pending > 0;

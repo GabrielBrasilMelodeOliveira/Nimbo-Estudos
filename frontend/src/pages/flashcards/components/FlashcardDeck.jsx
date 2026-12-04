@@ -212,7 +212,7 @@ function FlashcardDeckContent({ model }) {
                 <Stack spacing={2} sx={{ alignItems: "flex-start", mt: 3 }}>
                   <Typography variant="body2" color="text.secondary">
                     Tente lembrar antes de revelar. A pergunta continuará
-                    visível ao lado.
+                    visível durante a revisão.
                   </Typography>
                   <Button
                     variant="contained"
@@ -230,7 +230,16 @@ function FlashcardDeckContent({ model }) {
               <Typography variant="body2" sx={{ mt: 3, mb: 1 }}>
                 Quanto você lembrou?
               </Typography>
-              <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: {
+                    xs: "repeat(2, minmax(0, 1fr))",
+                    sm: "repeat(4, minmax(0, 1fr))",
+                  },
+                  gap: 1,
+                }}
+              >
                 {ratings.map((rating, index) => (
                   <Button
                     key={rating.value}
@@ -247,7 +256,7 @@ function FlashcardDeckContent({ model }) {
                     </Typography>
                   </Button>
                 ))}
-              </Stack>
+              </Box>
               <Typography
                 variant="caption"
                 color="text.secondary"

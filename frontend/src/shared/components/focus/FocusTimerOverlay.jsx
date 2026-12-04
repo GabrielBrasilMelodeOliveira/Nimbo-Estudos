@@ -16,15 +16,13 @@ export default function FocusTimerOverlay({ page, navigate, working, action }) {
           elevation={6}
           sx={{
             position: "fixed",
-            bottom: 16,
-            left: { xs: 12, md: 240, lg: 272 },
-            zIndex: 1200,
+            bottom: "max(12px, env(safe-area-inset-bottom))",
+            left: "calc(var(--sidebar-width, 0px) + 12px)",
+            zIndex: 1150,
             p: 1.5,
-            maxWidth: {
-              xs: "calc(100vw - 24px)",
-              md: "calc(100vw - 280px)",
-              lg: "calc(100vw - 320px)",
-            },
+            width: "min(620px, calc(100% - var(--sidebar-width, 0px) - 24px))",
+            maxHeight: "45dvh",
+            overflowY: "auto",
             border: "1px solid",
             borderColor: "divider",
           }}
@@ -33,7 +31,15 @@ export default function FocusTimerOverlay({ page, navigate, working, action }) {
             direction="row"
             sx={{ gap: 1.5, alignItems: "center", flexWrap: "wrap" }}
           >
-            <Button onClick={() => navigate(timerPage)}>
+            <Button
+              sx={{
+                flex: "1 1 150px",
+                minWidth: 0,
+                overflowWrap: "anywhere",
+                justifyContent: "flex-start",
+              }}
+              onClick={() => navigate(timerPage)}
+            >
               {timer.discipline?.name || "Sessão de foco"}
             </Button>
             <Typography

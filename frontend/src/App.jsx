@@ -1,7 +1,6 @@
-import AccountMenu from "./shared/components/account/AccountMenu.jsx";
-import Sidebar, {
-  sidebarWidths,
-} from "./shared/components/navigation/Sidebar.jsx";
+import AppHeader from "./shared/components/navigation/AppHeader.jsx";
+import { workspaceLayout } from "./shared/theme/layout.js";
+import Sidebar from "./shared/components/navigation/Sidebar.jsx";
 import { useSidebarPreference } from "./shared/hooks/useSidebarPreference.js";
 import { FocusTimerProvider } from "./shared/hooks/FocusTimerContext.jsx";
 import FocusTimerOverlay from "./shared/components/focus/FocusTimerOverlay.jsx";
@@ -21,7 +20,6 @@ import {
   LibraryBig,
   NotebookPen,
   Settings2,
-  Menu,
   X,
   AlertCircle,
   CheckCircle2,
@@ -294,7 +292,7 @@ export default function App({ account, onLogout }) {
     <FocusTimerProvider data={data} action={action} working={working}>
       <Box
         className="app-shell nimbo-theme ux-v54"
-        sx={{ width: "100%", minWidth: 0 }}
+        sx={workspaceLayout(collapsed)}
       >
         <Sidebar
           mainMenu={mainMenu}
@@ -314,66 +312,31 @@ export default function App({ account, onLogout }) {
           sx={{
             minWidth: 0,
             flex: 1,
-            ml: 0,
-            "@media (min-width:761px)": {
-              ml: `${collapsed ? sidebarWidths.compact : sidebarWidths.narrow}px`,
-            },
-            "@media (min-width:1021px)": {
-              ml: `${collapsed ? sidebarWidths.compact : sidebarWidths.medium}px`,
-            },
-            "@media (min-width:1261px)": {
-              ml: `${collapsed ? sidebarWidths.compact : sidebarWidths.wide}px`,
-            },
+            ml: "var(--sidebar-width)",
           }}
         >
-          <header className="topbar">
-            <div className="topbar-left">
-              <Button
-                type="button"
-                className="mobile-menu icon-button"
-                onClick={() => setMobileNav(true)}
-                aria-label="Abrir menu"
-              >
-                <Menu size={22} />
-              </Button>
-              <span className="topbar-path">
-                Nimbo <span>/</span> {labels[page]}
-              </span>
-            </div>
-            <div className="topbar-right">
-              <Button
-                type="button"
-                sx={{
-                  width: { xs: 160, sm: 260 },
-                  justifyContent: "flex-start",
-                  px: 2,
-                  gap: 1,
-                  minHeight: 44,
-                  "& kbd": { ml: "auto" },
-                }}
-                onClick={() => {
-                  setQuickSearch("");
-                  setQuickOpen(true);
-                }}
-                aria-label="Encontrar uma página"
-              >
-                <Search size={18} /> <span>Ir para...</span>
-                <kbd>Ctrl K</kbd>
-              </Button>
-              {account && <AccountMenu account={account} onLogout={onLogout} />}
-              <span className="edition-chip" title="Concurso atual">
-                {data.plan?.name || "Concurso de TI"}
-              </span>
-            </div>
-          </header>
+          <AppHeader
+            title={labels[page]}
+            planName={data.plan?.name}
+            account={account}
+            onLogout={onLogout}
+            onOpenMenu={() => setMobileNav(true)}
+            onOpenSearch={() => {
+              setQuickSearch("");
+              setQuickOpen(true);
+            }}
+          />
           <Box
             component="main"
             id="conteudo"
+            className="responsive-workspace"
             sx={{
               width: "100%",
               minWidth: 0,
-              p: { xs: 2, sm: 3, lg: 4 },
-              pb: 12,
+              p: { xs: 1.5, sm: 2.5, lg: 3 },
+              pb: "calc(170px + env(safe-area-inset-bottom))",
+              containerType: "inline-size",
+              containerName: "workspace",
             }}
           >
             {error && (

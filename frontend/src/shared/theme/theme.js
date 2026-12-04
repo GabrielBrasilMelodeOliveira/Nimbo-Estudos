@@ -30,11 +30,27 @@ export const theme = createTheme({
   },
   shape: { borderRadius: 10 },
   components: {
+    MuiTypography: { styleOverrides: { root: { overflowWrap: "anywhere" } } },
+    MuiTabs: {
+      defaultProps: {
+        variant: "scrollable",
+        scrollButtons: "auto",
+        allowScrollButtonsMobile: true,
+      },
+      styleOverrides: { root: { minWidth: 0, maxWidth: "100%" } },
+    },
+    MuiAutocomplete: {
+      styleOverrides: {
+        root: { minWidth: 0 },
+        option: { overflowWrap: "anywhere" },
+      },
+    },
     MuiPaper: {
       defaultProps: { elevation: 2 },
       styleOverrides: {
         root: {
           backgroundImage: "none",
+          minWidth: 0,
           "&.MuiPaper-outlined": {
             boxShadow: surfaceStyles.cardShadow,
             borderRadius: surfaceStyles.borderRadius,
@@ -61,6 +77,7 @@ export const theme = createTheme({
           minWidth: 0,
           gap: 6,
           flexShrink: 0,
+          "@media (pointer: coarse)": { minHeight: 44 },
           "&.MuiButton-outlined": { borderColor: designColors.border },
           "&.MuiButton-outlined:hover": {
             borderColor: designColors.borderHover,
@@ -69,7 +86,10 @@ export const theme = createTheme({
       },
     },
     MuiChip: {
-      styleOverrides: { outlined: { borderColor: designColors.border } },
+      styleOverrides: {
+        root: { maxWidth: "100%" },
+        outlined: { borderColor: designColors.border },
+      },
     },
     MuiOutlinedInput: {
       styleOverrides: {
@@ -96,12 +116,18 @@ export const theme = createTheme({
           padding: "10px 12px",
           boxSizing: "content-box",
           height: "1.5em",
+          "@media (max-width:599px)": { fontSize: 16 },
           "&.MuiInputBase-inputMultiline": { height: "auto", padding: 0 },
         },
       },
     },
     MuiSelect: { styleOverrides: { select: { minWidth: 0 } } },
     MuiFormControl: { styleOverrides: { root: { minWidth: 0 } } },
-    MuiIconButton: { defaultProps: { size: "small" } },
+    MuiIconButton: {
+      defaultProps: { size: "small" },
+      styleOverrides: {
+        root: { "@media (pointer: coarse)": { minWidth: 44, minHeight: 44 } },
+      },
+    },
   },
 });

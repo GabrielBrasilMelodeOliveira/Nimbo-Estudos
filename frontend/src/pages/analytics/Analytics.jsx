@@ -1,7 +1,18 @@
-import { chartColors, chartSx } from "../../shared/theme/chartTheme.js";
+import {
+  chartColors,
+  chartSx,
+  chartLegend,
+} from "../../shared/theme/chartTheme.js";
 import StudyActivityChart from "../../shared/components/StudyActivityChart.jsx";
 import { SearchableSelect } from "../../shared/components/FormControls.jsx";
-import { Box, Paper, Stack, Typography, MenuItem } from "@mui/material";
+import {
+  Box,
+  Paper,
+  Stack,
+  Typography,
+  MenuItem,
+  useMediaQuery,
+} from "@mui/material";
 import { BarChart } from "@mui/x-charts/BarChart";
 import AccuracyTrendChart from "./components/AccuracyTrendChart.jsx";
 import { PieChart } from "@mui/x-charts/PieChart";
@@ -11,6 +22,7 @@ import { useAnalytics } from "./hooks/useAnalytics.jsx";
 import { ChartPanel } from "./components/ChartPanel.jsx";
 
 export default function Analytics({ data }) {
+  const narrowChart = useMediaQuery("(max-width:599px)");
   const {
     comparisonLevel,
     setComparisonLevel,
@@ -93,7 +105,10 @@ export default function Analytics({ data }) {
         sx={{
           p: 2,
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "1fr 1.5fr 1fr" },
+          gridTemplateColumns: {
+            xs: "minmax(0, 1fr)",
+            md: "minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr)",
+          },
           gap: 2,
         }}
       >
@@ -149,6 +164,7 @@ export default function Analytics({ data }) {
         >
           <BarChart
             sx={chartSx}
+            slotProps={{ legend: chartLegend }}
             borderRadius={5}
             grid={{ horizontal: true }}
             height={280}
@@ -182,13 +198,14 @@ export default function Analytics({ data }) {
         >
           <PieChart
             sx={chartSx}
+            slotProps={{ legend: chartLegend }}
             height={260}
             series={[
               {
                 data: coverage,
-                innerRadius: 65,
+                innerRadius: "48%",
                 cornerRadius: 5,
-                outerRadius: 90,
+                outerRadius: "75%",
                 paddingAngle: 3,
               },
             ]}
@@ -240,6 +257,7 @@ export default function Analytics({ data }) {
           </SearchableSelect>
           <BarChart
             sx={chartSx}
+            slotProps={{ legend: chartLegend }}
             borderRadius={5}
             grid={{ horizontal: true }}
             height={280}
@@ -248,10 +266,11 @@ export default function Analytics({ data }) {
               {
                 scaleType: "band",
                 data: ranked.map((group) => group.name),
-                width: 140,
+                width: narrowChart ? 90 : 140,
                 valueFormatter: (name, context) =>
-                  context.location === "tick" && name.length > 22
-                    ? `${name.slice(0, 21)}…`
+                  context.location === "tick" &&
+                  name.length > (narrowChart ? 13 : 22)
+                    ? `${name.slice(0, narrowChart ? 12 : 21)}…`
                     : name,
               },
             ]}

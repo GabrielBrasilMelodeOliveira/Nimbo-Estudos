@@ -1,6 +1,6 @@
 import { LineChart } from "@mui/x-charts/LineChart";
 import { dateBR } from "../utils/utils.js";
-import { chartColors, chartSx } from "../theme/chartTheme.js";
+import { chartColors, chartSx, chartLegend } from "../theme/chartTheme.js";
 
 export default function QuestionVolumeChart({ daily, height = 280, width }) {
   return (
@@ -10,6 +10,7 @@ export default function QuestionVolumeChart({ daily, height = 280, width }) {
       skipAnimation
       grid={{ horizontal: true }}
       sx={chartSx}
+      slotProps={{ legend: chartLegend }}
       xAxis={[
         {
           scaleType: "point",

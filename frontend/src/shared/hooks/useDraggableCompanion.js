@@ -15,14 +15,14 @@ function viewportSize() {
   );
   const bounds = sidebar?.getBoundingClientRect();
   const leftInset =
-    window.innerWidth > 760 &&
+    window.innerWidth >= 1024 &&
     bounds?.right > 0 &&
     bounds.width < window.innerWidth - 76
       ? bounds.right
       : 0;
   const clockBounds = floatingClock()?.getBoundingClientRect();
   const bottomInset =
-    window.innerWidth <= 760 && clockBounds?.height > 0
+    window.innerWidth < 1024 && clockBounds?.height > 0
       ? Math.max(0, window.innerHeight - clockBounds.top + 8)
       : 0;
   return {

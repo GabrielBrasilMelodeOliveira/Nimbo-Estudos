@@ -1,5 +1,9 @@
 import { LineChart } from "@mui/x-charts/LineChart";
-import { chartColors, chartSx } from "../../../shared/theme/chartTheme.js";
+import {
+  chartColors,
+  chartSx,
+  chartLegend,
+} from "../../../shared/theme/chartTheme.js";
 import { dateBR } from "../../../shared/utils/utils.js";
 export default function AccuracyTrendChart({ daily, width }) {
   const recordedDays = daily.filter(
@@ -61,6 +65,7 @@ export default function AccuracyTrendChart({ daily, width }) {
         },
       ]}
       sx={chartSx}
+      slotProps={{ legend: chartLegend }}
     />
   );
 }

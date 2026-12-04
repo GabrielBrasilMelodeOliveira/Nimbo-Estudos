@@ -1,6 +1,6 @@
 import { BarChart } from "@mui/x-charts/BarChart";
 import { dateBR, fmtHours } from "../utils/utils.js";
-import { chartColors, chartSx } from "../theme/chartTheme.js";
+import { chartColors, chartSx, chartLegend } from "../theme/chartTheme.js";
 
 export default function StudyActivityChart({ daily, height = 280, width }) {
   return (
@@ -11,6 +11,7 @@ export default function StudyActivityChart({ daily, height = 280, width }) {
       borderRadius={5}
       grid={{ horizontal: true }}
       sx={chartSx}
+      slotProps={{ legend: chartLegend }}
       xAxis={[
         {
           scaleType: "band",

@@ -21,7 +21,13 @@ export default function CollapsiblePanel({
         <Typography fontWeight={600}>{title}</Typography>
       </AccordionSummary>
       <AccordionDetails
-        sx={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 2,
+          minWidth: 0,
+          px: { xs: 1, sm: 2 },
+        }}
       >
         {children}
       </AccordionDetails>

@@ -52,6 +52,7 @@ export default function StudySummary({
           alignItems: "center",
           gap: 2,
           mb: 2,
+          flexWrap: "wrap",
         }}
       >
         <Typography variant="h6">Estudo nos últimos 7 dias</Typography>

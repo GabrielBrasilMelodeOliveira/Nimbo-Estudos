@@ -25,7 +25,20 @@ export default function HistoryPeriodFilter({
           onChange={(_, value) => value && setPeriod(value)}
           aria-label="Período do histórico"
           size="small"
-          sx={{ flexWrap: "wrap" }}
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "repeat(2, minmax(0, 1fr))",
+              sm: "repeat(4, minmax(0, 1fr))",
+            },
+            gap: 0.5,
+            "& .MuiToggleButtonGroup-grouped": {
+              m: 0,
+              border: "1px solid",
+              borderColor: "divider",
+              borderRadius: 1,
+            },
+          }}
         >
           <ToggleButton value="day">Por dia</ToggleButton>
           <ToggleButton value="week">Últimos 7 dias</ToggleButton>

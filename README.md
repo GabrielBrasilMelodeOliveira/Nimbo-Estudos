@@ -1,6 +1,6 @@
-# Nimbo 5.15.0 — A toca do Nimbo e planejamento editável
+# Nimbo 5.16.0 — Responsividade em telas menores
 
-A versão **5.15.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
+A versão **5.16.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
 
 ```bash
 git pull --ff-only origin main
@@ -11,6 +11,18 @@ docker compose logs api
 Recarregue a página após a reconstrução. Apenas `git pull` não substitui o frontend que já está no container. Os volumes existentes são preservados.
 
 Nesta versão:
+
+- **Menu e cabeçalho:** menu sobreposto até 1023 px, busca compacta no celular e espaço do conteúdo sincronizado com a barra lateral recolhida/expandida.
+- **Agenda:** até 1199 px, escolha o dia por uma faixa de abas e veja atividades e disciplinas em largura completa. Em telas maiores, os sete dias continuam lado a lado. O calendário mensal compacto mostra contagens e abre todos os detalhes ao tocar no dia. Use Mover para reagendar sem arrastar no celular.
+- **Formulários e painéis:** formulários em tela cheia até 599 px, espaçamento menor, filtros que reorganizam as colunas, controles de toque maiores e campos com fonte de 16 px no celular. Tabelas extensas mantêm rolagem dentro da própria seção.
+- **Gráficos e flashcards:** legendas abaixo dos gráficos com quebra de linha, cobertura do edital proporcional, rótulos de comparação compactos e avaliações de flashcards em duas colunas no celular.
+- **Foco e Nimbo:** cronômetro flutuante acompanha o espaço real da barra lateral, respeita a área segura inferior e continua acessível; a coruja não cobre o menu sobreposto. O treino, o descanso e o XP mantêm as mesmas regras.
+
+Esta versão altera apenas a interface. Não altera o esquema do banco nem modifica os registros existentes. Os ajustes compartilhados ficam em `shared/theme/layout.js`, `shared/theme/responsiveStyles.js` e nos componentes MUI.
+
+Validação: testes automatizados de navegação com breakpoints simulados de 320, 390, 768 e 1023 px, formulários móveis e agenda semanal/desktop, além das suítes de interface e lógica. A conferência visual em navegador não pôde ser concluída neste ambiente.
+
+Recursos da versão 5.15.0 preservados:
 
 - **Agenda editável:** botões explícitos para alterar as disciplinas, retirar uma delas ou limpar o planejamento de um dia, nas visões semanal e mensal. O seletor permite pesquisar e limpar a seleção. Remover do dia preserva disciplinas, assuntos e histórico.
 - **Painel do Nimbo simplificado:** coruja, XP de estudo, uma fala contextual e três barras com três ações. Voz do computador, chat, incentivo por clique e métricas duplicadas foram removidos. Falas da coruja apontam revisões vencidas, disciplinas planejadas e outros próximos passos reais, com atalhos para estudá-los.

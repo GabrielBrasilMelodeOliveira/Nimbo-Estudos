@@ -51,7 +51,12 @@ export default function FocusTimer({
     >
       <Stack
         direction="row"
-        sx={{ justifyContent: "space-between", gap: 2, mb: 3 }}
+        sx={{
+          justifyContent: "space-between",
+          gap: 1,
+          mb: 3,
+          flexWrap: "wrap",
+        }}
       >
         <Typography variant="h6">
           Foco em {timer.clock.kind === "THEORY" ? "teoria" : "questões"}
@@ -82,10 +87,13 @@ export default function FocusTimer({
             md: "minmax(0, 1fr) minmax(260px, 1fr)",
           },
           alignItems: "center",
-          gap: 4,
+          gap: { xs: 2, md: 3 },
+          "@container workspace (max-width: 700px)": {
+            gridTemplateColumns: "minmax(0, 1fr)",
+          },
         }}
       >
-        <Stack spacing={2}>
+        <Stack spacing={2} sx={{ minWidth: 0 }}>
           <SearchableSelect
             label="Disciplina"
             disabled={timer.active || working}

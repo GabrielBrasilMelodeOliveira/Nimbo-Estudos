@@ -35,3 +35,14 @@ export const chartSx = {
   },
   "& .MuiChartsLegend-root": { fontSize: 12, color: designColors.muted },
 };
+
+export const chartLegend = {
+  direction: "horizontal",
+  position: { horizontal: "center", vertical: "bottom" },
+  sx: {
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: 1.5,
+    maxWidth: "100%",
+  },
+};

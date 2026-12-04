@@ -1,4 +1,5 @@
 import { surfaceStyles } from "./surfaceStyles.js";
+import { responsiveStyles } from "./responsiveStyles.js";
 import { designColors, statusColors, withOpacity } from "./designColors.js";
 
 export const globalStyles = [
@@ -14050,4 +14051,5 @@ export const globalStyles = [
       boxShadow: surfaceStyles.cardShadow,
     },
   },
+  responsiveStyles,
 ];

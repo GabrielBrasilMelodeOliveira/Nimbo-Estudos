@@ -15,6 +15,7 @@ import {
   FormControl,
   FormLabel,
   FormHelperText,
+  useMediaQuery,
 } from "@mui/material";
 import { X, Trash2, Inbox, Maximize2, Minimize2 } from "lucide-react";
 import { masteryLabels, statusLabels, fmtPercent } from "../utils/utils.js";
@@ -28,6 +29,7 @@ export function Modal({
   fullScreen = false,
   onToggleFullScreen,
 }) {
+  const smallScreen = useMediaQuery("(max-width:599px)");
   return (
     <Dialog
       open
@@ -37,11 +39,11 @@ export function Modal({
         else onClose(event, reason);
       }}
       fullWidth
-      fullScreen={fullScreen}
+      fullScreen={fullScreen || smallScreen}
       maxWidth={wide ? "lg" : "sm"}
       aria-label={title}
     >
-      <DialogTitle component="div">
+      <DialogTitle component="div" sx={{ px: { xs: 2, sm: 3 } }}>
         <Stack
           direction="row"
           sx={{ justifyContent: "space-between", alignItems: "center" }}
@@ -66,7 +68,16 @@ export function Modal({
         </Stack>
         {subtitle && <Typography color="text.secondary">{subtitle}</Typography>}
       </DialogTitle>
-      <DialogContent dividers>{children}</DialogContent>
+      <DialogContent
+        dividers
+        sx={{
+          px: { xs: 2, sm: 3 },
+          minWidth: 0,
+          pb: "max(16px, env(safe-area-inset-bottom))",
+        }}
+      >
+        {children}
+      </DialogContent>
     </Dialog>
   );
 }
@@ -116,27 +127,29 @@ export function Panel({ title, subtitle, action, children, className = "" }) {
       component="section"
       className={className}
       variant="outlined"
-      sx={{ p: 3 }}
+      sx={{ p: { xs: 1.5, sm: 2, lg: 3 }, minWidth: 0, width: "100%" }}
     >
-      <Stack
-        direction="row"
+      {(title || subtitle || action) && (
+        <Stack
+          direction="row"
 
-        sx={{
-          mb: 2,
-          gap: 2,
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-        }}
-      >
-        <Stack>
-          <Typography variant="h6">{title}</Typography>
-          {subtitle && (
-            <Typography color="text.secondary">{subtitle}</Typography>
-          )}
+          sx={{
+            mb: 2,
+            gap: 2,
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+          }}
+        >
+          <Stack sx={{ minWidth: 0 }}>
+            <Typography variant="h6">{title}</Typography>
+            {subtitle && (
+              <Typography color="text.secondary">{subtitle}</Typography>
+            )}
+          </Stack>
+          {action}
         </Stack>
-        {action}
-      </Stack>
+      )}
       {children}
     </Paper>
   );
@@ -148,7 +161,15 @@ export function Empty({
   action,
 }) {
   return (
-    <Stack spacing={2} sx={{ p: 4, alignItems: "center" }}>
+    <Stack
+      spacing={2}
+      sx={{
+        p: { xs: 2, sm: 4 },
+        alignItems: "center",
+        textAlign: "center",
+        minWidth: 0,
+      }}
+    >
       <Icon size={23} />
       <Typography variant="h6">{title}</Typography>
       <Typography color="text.secondary">{description}</Typography>

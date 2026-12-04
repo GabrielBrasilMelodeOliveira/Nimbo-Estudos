@@ -76,7 +76,7 @@ it("collapses navigation without hiding routes, remembers the preference and exp
 
 it("shows full labels on mobile even with the desktop collapsed preference and closes on Escape", async () => {
   vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
-    matches: query === "(max-width:760px)",
+    matches: query === "(max-width:1023px)",
     media: query,
     addEventListener() {},
     removeEventListener() {},

@@ -346,8 +346,13 @@ export default function WeeklyPlanner({ data, action, working, navigate }) {
               ))}
               {gridDates.map((day) => {
                 const scheduled = activityForDay(day),
-                  revs = reviewsForDay(day),
-                  count = scheduled.length + revs.length;
+                  revs = reviewsForDay(day);
+                const plannedDisciplines =
+                  (data["study-plan"] || []).find(
+                    (plan) => plan.studyDate === day,
+                  )?.disciplines || [];
+                const count =
+                  scheduled.length + revs.length + plannedDisciplines.length;
                 const actual = actualForDay(day);
                 return (
                   <Paper
@@ -358,19 +363,24 @@ export default function WeeklyPlanner({ data, action, working, navigate }) {
                     className={`n55-month-day ${day.startsWith(start.slice(0, 7)) ? "" : "outside"} ${day === TODAY() ? "today" : ""}`}
                     onClick={() => setSelectedDay(day)}
                     title={`Abrir ${dateBR(day)}`}
+                    aria-label={`Abrir ${dateBR(day)} · ${count} itens planejados${actual.seconds > 0 || actual.questions > 0 ? " · com estudos registrados" : ""}`}
                   >
                     <span className="n55-month-top">
                       <strong>{parseDate(day).getDate()}</strong>
-                      {count > 0 && <small>{count} itens</small>}
+                      {count > 0 ? (
+                        <small>{count} itens</small>
+                      ) : (
+                        (actual.seconds > 0 || actual.questions > 0) && (
+                          <small>✓</small>
+                        )
+                      )}
                     </span>
                     <span className="n55-month-text">
-                      {(data["study-plan"] || [])
-                        .find((plan) => plan.studyDate === day)
-                        ?.disciplines?.map((discipline) => (
-                          <span key={`plan-${discipline.id}`}>
-                            {discipline.name}
-                          </span>
-                        ))}
+                      {plannedDisciplines.map((discipline) => (
+                        <span key={`plan-${discipline.id}`}>
+                          {discipline.name}
+                        </span>
+                      ))}
                       {scheduled.slice(0, 1).map((i) => (
                         <span key={i.id}>{i.title}</span>
                       ))}

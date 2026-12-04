@@ -215,7 +215,7 @@ export default function DayClosing({ data, action, working }) {
                     inputLabel: { shrink: true },
                     htmlInput: { min: state.today },
                   }}
-                  sx={{ minWidth: 250 }}
+                  sx={{ minWidth: 0, flex: 1 }}
                 />
                 <Button
                   startIcon={<CalendarArrowUp size={18} />}

@@ -142,7 +142,8 @@ export default function PetCompanion({
                 top: open ? expandedTop : floating.position.y,
               }
             : { bottom: 16, right: 16 }),
-          zIndex: (theme) => theme.zIndex.drawer + 1,
+          zIndex: 1101,
+          "@media (min-width:1024px)": { zIndex: 1201 },
           maxWidth: "calc(100vw - 16px)",
         }}
       >
