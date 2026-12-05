@@ -2,9 +2,13 @@ package br.com.concursoti.curriculum.controllers;
 
 import br.com.concursoti.curriculum.entities.EditalImport;
 import br.com.concursoti.curriculum.repositories.EditalImportRepository;
+import br.com.concursoti.curriculum.services.EditalDocument;
 import br.com.concursoti.curriculum.services.EditalService;
 import java.util.*;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -34,6 +38,28 @@ public class EditalImportController {
     @RequestBody EditalService.ImportRequest request
   ) {
     return service.importReviewed(request);
+  }
+
+  @PostMapping("/append")
+  public EditalService.AppendResult append(
+    @RequestBody EditalService.AppendRequest request
+  ) {
+    return service.appendReviewed(request);
+  }
+
+  @GetMapping("/template")
+  public ResponseEntity<byte[]> template() {
+    return ResponseEntity.ok()
+      .header(
+        HttpHeaders.CONTENT_DISPOSITION,
+        "attachment; filename=modelo-edital-nimbo.docx"
+      )
+      .contentType(
+        MediaType.parseMediaType(
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        )
+      )
+      .body(EditalDocument.template());
   }
 
   @GetMapping("/imports")

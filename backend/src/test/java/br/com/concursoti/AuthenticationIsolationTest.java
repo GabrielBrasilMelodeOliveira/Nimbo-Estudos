@@ -107,6 +107,7 @@ class AuthenticationIsolationTest {
       "daily-progress",
       "agenda/goals",
       "edital/imports",
+      "edital/template",
       "flashcards"
     ))
       owner.call(get("/api/" + endpoint), 401);
@@ -390,6 +391,97 @@ class AuthenticationIsolationTest {
       second.call(get("/api/disciplines"), 200);
       assertEquals(0, second.last.size());
     }
+
+    // Additive syllabus operations and the Word preview stay in their account.
+    var groups = List.of(
+      Map.of(
+        "discipline",
+        "Banco de Dados",
+        "topics",
+        List.of("SQL", "Transações")
+      )
+    );
+    owner.call(
+      post("/api/edital/append").content(json(Map.of("groups", groups))),
+      200
+    );
+    assertEquals(1, owner.last.path("addedDisciplines").asInt());
+    assertEquals(2, owner.last.path("addedTopics").asInt());
+    owner.call(
+      post("/api/edital/append").content(json(Map.of("groups", groups))),
+      200
+    );
+    assertEquals(0, owner.last.path("addedTopics").asInt());
+    assertEquals(2, owner.last.path("skippedTopics").asInt());
+    owner.call(
+      post("/api/edital/append").content(
+        json(
+          Map.of(
+            "groups",
+            List.of(
+              Map.of("discipline", "Não deve salvar", "topics", List.of("SQL")),
+              Map.of("discipline", "", "topics", List.of("Inválido"))
+            )
+          )
+        )
+      ),
+      400
+    );
+    owner.call(get("/api/disciplines"), 200);
+    assertEquals(3, owner.last.size());
+    second.call(get("/api/disciplines"), 200);
+    assertEquals(0, second.last.size());
+    second.call(
+      post("/api/edital/append").content(json(Map.of("groups", groups))),
+      200
+    );
+    assertEquals(2, second.last.path("addedTopics").asInt());
+
+    var templateResponse = mvc
+      .perform(get("/api/edital/template").cookie(owner.cookie))
+      .andReturn()
+      .getResponse();
+    assertEquals(200, templateResponse.getStatus());
+    assertTrue(
+      templateResponse
+        .getHeader("Content-Disposition")
+        .contains("modelo-edital-nimbo.docx")
+    );
+    var templateBytes = templateResponse.getContentAsByteArray();
+    String wordId = UUID.randomUUID().toString();
+    jdbc.update(
+      "insert into public.stored_assets(id,original_name,media_type,size_bytes,created_at) values(?, 'edital.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ?, now())",
+      wordId,
+      templateBytes.length
+    );
+    jdbc.update(
+      "insert into public.asset_blobs(id,content) values(?,?)",
+      wordId,
+      templateBytes
+    );
+    second.call(
+      post("/api/edital/preview").content(json(Map.of("assetId", wordId))),
+      400
+    );
+    owner.call(
+      post("/api/edital/preview").content(json(Map.of("assetId", wordId))),
+      200
+    );
+    assertEquals(2, owner.last.path("groups").size());
+    var parsedGroups = owner.last.path("groups");
+    owner.call(
+      post("/api/edital/import").content(
+        json(Map.of("assetId", wordId, "groups", parsedGroups))
+      ),
+      200
+    );
+    assertEquals(1, owner.last.path("addedDisciplines").asInt());
+    assertEquals(4, owner.last.path("addedTopics").asInt());
+    assertEquals(1, owner.last.path("skippedTopics").asInt());
+    second.call(get("/api/edital/imports"), 200);
+    assertEquals(0, second.last.size());
+    owner.call(get("/api/edital/imports"), 200);
+    assertEquals(1, owner.last.size());
   }
 
   @org.junit.jupiter.api.AfterAll

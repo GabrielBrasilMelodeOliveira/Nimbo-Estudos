@@ -232,9 +232,12 @@ export default function App({ account, onLogout }) {
     if (working) return false;
     try {
       setWorking(true);
-      await api(path, method, payload);
+      const result = await api(path, method, payload);
       await refresh();
-      setToast({ message, success: true });
+      setToast({
+        message: typeof message === "function" ? message(result) : message,
+        success: true,
+      });
       return true;
     } catch (e) {
       if (e.status === 409) await refresh();

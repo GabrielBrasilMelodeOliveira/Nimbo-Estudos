@@ -36,7 +36,7 @@ import {
 import { fmtNumber, fmtAccuracy } from "../../shared/utils/editalMetrics.js";
 import AssimilationPicker from "../../shared/components/AssimilationPicker.jsx";
 import { revisionLabel } from "../../shared/utils/revisionLevels.js";
-import EditalImporter from "../../shared/components/EditalImporter.jsx";
+import EditalImporter from "./components/EditalImporter.jsx";
 import { StepBox } from "./components/StepBox.jsx";
 import { ReviewBox } from "./components/ReviewBox.jsx";
 import { useEdital } from "./hooks/useEdital.jsx";
@@ -93,19 +93,13 @@ export default function Edital({ data, action, working, navigate }) {
   });
   return (
     <div className="view-stack edital-advanced">
-      <details className="ux-collapsible ux-edital-import">
-        <summary>
-          <span>Importar edital</span>
-          <small>PDF ou DOCX</small>
-        </summary>
-        <div className="ux-collapsible-body">
-          <EditalImporter
-            action={action}
-            working={working}
-            history={data["edital/imports"] || []}
-          />
-        </div>
-      </details>
+      <EditalImporter
+        action={action}
+        working={working}
+        history={data["edital/imports"] || []}
+        disciplines={data.disciplines || []}
+        topics={data.topics || []}
+      />
       <div className="section-toolbar">
         <span className="toolbar-info">
           <BookOpenText size={20} /> {fmtNumber(rows.length)} assuntos
@@ -113,7 +107,7 @@ export default function Edital({ data, action, working, navigate }) {
         </span>
         <div className="toolbar-buttons">
           <SubtleButton onClick={() => setModal("discipline")}>
-            <Plus size={17} /> Disciplina
+            <Plus size={17} /> Disciplina avulsa
           </SubtleButton>
           <PrimaryButton onClick={openCreate}>
             <Plus size={18} /> Novo assunto

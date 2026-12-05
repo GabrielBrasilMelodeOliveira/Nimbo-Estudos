@@ -1,6 +1,6 @@
-# Nimbo 5.16.0 — Responsividade em telas menores
+# Nimbo 5.17.0 — Inclusão e importação de edital
 
-A versão **5.16.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
+A versão **5.17.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
 
 ```bash
 git pull --ff-only origin main
@@ -12,15 +12,40 @@ Recarregue a página após a reconstrução. Apenas `git pull` não substitui o 
 
 Nesta versão:
 
+- **Duas entradas visíveis em Meu edital:** Adicionar disciplinas permite empilhar várias disciplinas e seus assuntos sem arquivo; Importar arquivo abre o fluxo de Word/PDF. Ambas acrescentam conteúdo ao edital atual.
+- **Inclusão manual:** digite uma nova disciplina ou procure uma existente, cole um assunto por linha e use Adicionar outra disciplina. É possível criar só a disciplina e preencher os assuntos depois. A opção Disciplina avulsa continua disponível para escolher sua cor.
+- **Word explicado e com modelo:** antes de enviar, veja o exemplo e baixe um `.docx` pronto. Cada bloco começa com `Disciplina: nome da matéria`, seguido de um assunto por linha usando Enter. Aceita também estilo Título 1 e tabelas com duas colunas chamadas Disciplina e Assuntos, com um assunto por parágrafo na célula. Arquivos `.doc` devem ser salvos como `.docx` no Word.
+- **Prévia editável e confirmação:** ajuste disciplinas/assuntos, confira quantos serão acrescentados e quantos já existem, depois confirme. Nomes equivalentes por maiúsculas e acentos reutilizam a disciplina; assuntos repetidos dentro dela são ignorados. C++ e C# continuam distintos. Status, revisões e registros existentes são preservados.
+- **Leitura mais previsível:** assuntos curtos como SQL e IP são mantidos; parágrafos de tabelas Word ficam separados. Limites e trechos não incluídos aparecem em avisos. PDF precisa ter texto selecionável; não há OCR para arquivos escaneados. Limites: 20 MB, 60 disciplinas e 350 assuntos por inclusão, nome de até 120 caracteres e assunto de até 200.
+
+Exemplo para o Word:
+
+```text
+Disciplina: Língua Portuguesa
+Interpretação de textos
+Ortografia e acentuação
+
+Disciplina: Banco de Dados
+SQL
+Modelagem de dados
+Normalização
+```
+
+Novas rotas autenticadas: `POST /api/edital/append` recebe `{ "groups": [{ "discipline": "Banco de Dados", "topics": ["SQL"] }] }`; `GET /api/edital/template` baixa o modelo Word. As rotas de prévia e importação por arquivo continuam disponíveis. A inclusão manual não cria um registro fictício de arquivo importado.
+
+Esta versão não altera o esquema do banco. A validação do lote ocorre antes de qualquer gravação e a inclusão é transacional. Testes cobrem leitura de Word, deduplicação, preservação do progresso, erros/repetição do envio e isolamento entre contas em PostgreSQL.
+
+Recursos da versão 5.16.0 preservados:
+
 - **Menu e cabeçalho:** menu sobreposto até 1023 px, busca compacta no celular e espaço do conteúdo sincronizado com a barra lateral recolhida/expandida.
 - **Agenda:** até 1199 px, escolha o dia por uma faixa de abas e veja atividades e disciplinas em largura completa. Em telas maiores, os sete dias continuam lado a lado. O calendário mensal compacto mostra contagens e abre todos os detalhes ao tocar no dia. Use Mover para reagendar sem arrastar no celular.
 - **Formulários e painéis:** formulários em tela cheia até 599 px, espaçamento menor, filtros que reorganizam as colunas, controles de toque maiores e campos com fonte de 16 px no celular. Tabelas extensas mantêm rolagem dentro da própria seção.
 - **Gráficos e flashcards:** legendas abaixo dos gráficos com quebra de linha, cobertura do edital proporcional, rótulos de comparação compactos e avaliações de flashcards em duas colunas no celular.
 - **Foco e Nimbo:** cronômetro flutuante acompanha o espaço real da barra lateral, respeita a área segura inferior e continua acessível; a coruja não cobre o menu sobreposto. O treino, o descanso e o XP mantêm as mesmas regras.
 
-Esta versão altera apenas a interface. Não altera o esquema do banco nem modifica os registros existentes. Os ajustes compartilhados ficam em `shared/theme/layout.js`, `shared/theme/responsiveStyles.js` e nos componentes MUI.
+A versão 5.16.0 alterou apenas a interface. Os ajustes compartilhados ficam em `shared/theme/layout.js`, `shared/theme/responsiveStyles.js` e nos componentes MUI.
 
-Validação: testes automatizados de navegação com breakpoints simulados de 320, 390, 768 e 1023 px, formulários móveis e agenda semanal/desktop, além das suítes de interface e lógica. A conferência visual em navegador não pôde ser concluída neste ambiente.
+Validação da responsividade: testes automatizados de navegação com breakpoints simulados de 320, 390, 768 e 1023 px, formulários móveis e agenda semanal/desktop, além das suítes de interface e lógica. A conferência visual em navegador não pôde ser concluída neste ambiente.
 
 Recursos da versão 5.15.0 preservados:
 

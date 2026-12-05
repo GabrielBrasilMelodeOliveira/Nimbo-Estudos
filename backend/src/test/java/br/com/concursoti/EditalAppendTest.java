@@ -1,0 +1,141 @@
+package br.com.concursoti;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+import br.com.concursoti.assets.services.AssetService;
+import br.com.concursoti.curriculum.entities.Discipline;
+import br.com.concursoti.curriculum.entities.Topic;
+import br.com.concursoti.curriculum.repositories.DisciplineRepository;
+import br.com.concursoti.curriculum.repositories.EditalImportRepository;
+import br.com.concursoti.curriculum.repositories.TopicRepository;
+import br.com.concursoti.curriculum.services.EditalService;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class EditalAppendTest {
+
+  private final AssetService assets = mock(AssetService.class);
+  private final DisciplineRepository disciplines = mock(
+    DisciplineRepository.class
+  );
+  private final TopicRepository topics = mock(TopicRepository.class);
+  private final EditalImportRepository imports = mock(
+    EditalImportRepository.class
+  );
+  private final EditalService service = new EditalService(
+    assets,
+    disciplines,
+    topics,
+    imports
+  );
+  private final List<Discipline> savedDisciplines = new ArrayList<>();
+  private final List<Topic> savedTopics = new ArrayList<>();
+
+  @BeforeEach
+  void repositories() {
+    when(disciplines.findAll()).thenReturn(savedDisciplines);
+    when(topics.findAll()).thenReturn(savedTopics);
+    when(disciplines.save(any())).thenAnswer(invocation -> {
+      Discipline discipline = invocation.getArgument(0);
+      discipline.id = (long) savedDisciplines.size() + 1;
+      savedDisciplines.add(discipline);
+      return discipline;
+    });
+    when(topics.save(any())).thenAnswer(invocation -> {
+      Topic topic = invocation.getArgument(0);
+      topic.id = (long) savedTopics.size() + 1;
+      savedTopics.add(topic);
+      return topic;
+    });
+  }
+
+  @Test
+  void appendingReusesExistingContentAndPreservesProgressWithoutAnAsset() {
+    var discipline = new Discipline("Programação", "#123456", 7);
+    discipline.id = 1L;
+    savedDisciplines.add(discipline);
+    var studied = new Topic(discipline, "SQL");
+    studied.status = Topic.Status.COMPLETED;
+    studied.mastery = Topic.Mastery.STRONG;
+    studied.theoryDone = true;
+    studied.theoryCompletedAt = LocalDate.of(2026, 11, 20);
+    savedTopics.add(studied);
+    var request = new EditalService.AppendRequest(
+      List.of(
+        new EditalService.Group(
+          " programacao ",
+          List.of("sql", "C++", "C#", "C++")
+        ),
+        new EditalService.Group("Astronomia", List.of("Órbitas")),
+        new EditalService.Group("ASTRONOMIA", List.of("orbitas"))
+      )
+    );
+    assertEquals(
+      new EditalService.AppendResult(1, 3, 3),
+      service.appendReviewed(request)
+    );
+    assertEquals(2, savedDisciplines.size());
+    assertEquals(8, savedDisciplines.get(1).position);
+    assertEquals("Programação", discipline.name);
+    assertEquals("#123456", discipline.color);
+    assertEquals(Topic.Status.COMPLETED, studied.status);
+    assertEquals(Topic.Mastery.STRONG, studied.mastery);
+    assertTrue(studied.theoryDone);
+    assertEquals(LocalDate.of(2026, 11, 20), studied.theoryCompletedAt);
+    assertEquals(
+      new EditalService.AppendResult(0, 0, 6),
+      service.appendReviewed(request)
+    );
+    verify(topics, never()).save(studied);
+    verifyNoInteractions(assets, imports);
+  }
+
+  @Test
+  void allowsCreatingAnEmptyDisciplineToAddTopicsLater() {
+    var result = service.appendReviewed(
+      new EditalService.AppendRequest(
+        List.of(new EditalService.Group("Física", List.of()))
+      )
+    );
+    assertEquals(new EditalService.AppendResult(1, 0, 0), result);
+    assertEquals("Física", savedDisciplines.getFirst().name);
+  }
+
+  @Test
+  void invalidLastGroupDoesNotSaveTheEarlierValidGroups() {
+    var request = new EditalService.AppendRequest(
+      List.of(
+        new EditalService.Group("Válida", List.of("SQL")),
+        new EditalService.Group(" ", List.of("Assunto"))
+      )
+    );
+    assertThrows(IllegalArgumentException.class, () ->
+      service.appendReviewed(request)
+    );
+    verify(disciplines, never()).save(any());
+    verify(topics, never()).save(any());
+  }
+
+  @Test
+  void invalidLongTopicOrOversizeBatchIsRejectedBeforeAnyWrite() {
+    for (List<String> titles : List.of(
+      List.of("x".repeat(201)),
+      java.util.Collections.nCopies(351, "SQL")
+    )) {
+      assertThrows(IllegalArgumentException.class, () ->
+        service.appendReviewed(
+          new EditalService.AppendRequest(
+            List.of(new EditalService.Group("Dados", titles))
+          )
+        )
+      );
+    }
+    verify(disciplines, never()).save(any());
+    verify(topics, never()).save(any());
+  }
+}
