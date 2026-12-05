@@ -8,7 +8,6 @@ import {
   Typography,
 } from "@mui/material";
 import { Plus, Trash2 } from "lucide-react";
-import { maximumDisciplines } from "../utils/editalImport.js";
 
 export default function EditalGroupEditor({
   groups,
@@ -91,7 +90,7 @@ export default function EditalGroupEditor({
       <Button
         variant="outlined"
         startIcon={<Plus size={17} />}
-        disabled={disabled || groups.length >= maximumDisciplines}
+        disabled={disabled}
         onClick={onAdd}
       >
         Adicionar outra disciplina

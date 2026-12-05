@@ -33,6 +33,59 @@ function fillGroup(number, discipline, topics = "") {
   );
 }
 
+it("shows and submits every discipline and topic from one large file", async () => {
+  const groups = Array.from({ length: 65 }, (_, index) => ({
+    discipline: `Matéria ${index + 1}`,
+    topics: Array.from(
+      { length: index === 0 ? 400 : 10 },
+      (_, topic) => `Assunto ${topic + 1}`,
+    ),
+  }));
+  vi.spyOn(apiService, "uploadFile").mockResolvedValue({
+    id: "large-file",
+    originalName: "completo.docx",
+  });
+  vi.spyOn(apiService, "api").mockResolvedValue({ groups, warnings: [] });
+  const action = show();
+  fireEvent.click(screen.getByRole("button", { name: "Importar arquivo" }));
+  fireEvent.change(screen.getByLabelText("Arquivo do edital"), {
+    target: { files: [new File(["docx"], "completo.docx")] },
+  });
+  await screen.findByRole("combobox", { name: "Nome da disciplina 65" });
+  expect(
+    screen
+      .getByRole("textbox", { name: "Assuntos da disciplina 1" })
+      .value.split("\n"),
+  ).toHaveLength(400);
+  expect(
+    screen.getByRole("combobox", { name: "Nome da disciplina 65" }).value,
+  ).toBe("Matéria 65");
+  fireEvent.click(
+    screen.getByRole("button", { name: "Adicionar outra disciplina" }),
+  );
+  fillGroup(66, "Adicional", "Assunto extra");
+  fireEvent.click(screen.getByRole("button", { name: "Conferir inclusão" }));
+  expect(screen.getByText("1041 novos assuntos")).toBeTruthy();
+  expect(screen.getByText("Matéria 65 · 10 assuntos")).toBeTruthy();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Confirmar inclusão no edital" }),
+  );
+  await waitFor(() =>
+    expect(action).toHaveBeenCalledWith(
+      "edital/import",
+      "POST",
+      {
+        assetId: "large-file",
+        groups: [
+          ...groups,
+          { discipline: "Adicional", topics: ["Assunto extra"] },
+        ],
+      },
+      expect.any(Function),
+    ),
+  );
+}, 15000);
+
 it("offers manual entry immediately and appends several disciplines without a file", async () => {
   const upload = vi.spyOn(apiService, "uploadFile");
   const action = show({

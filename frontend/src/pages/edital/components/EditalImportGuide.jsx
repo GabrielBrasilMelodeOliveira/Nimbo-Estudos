@@ -72,7 +72,8 @@ export default function EditalImportGuide() {
           Para PDF, envie somente o conteúdo programático com texto
           selecionável. PDF escaneado ou foto precisa ser convertido em texto
           antes; você também pode usar Adicionar disciplinas sem enviar arquivo.
-          Limites: 20 MB, 60 disciplinas e 350 assuntos por vez.
+          O arquivo pode ter até 20 MB. Não há limite de quantidade de
+          disciplinas ou assuntos na importação.
         </Alert>
       </Stack>
     </Paper>

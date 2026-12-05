@@ -23,12 +23,12 @@ class EditalParsingTest {
   }
 
   @Test
-  void parserReportsOmittedLongTopicsAndLimitsInsteadOfSilentlyDiscardingThem() {
+  void parserKeepsLongTopicsForCorrectionAndDoesNotTruncateThePreview() {
     var preview = EditalService.parse(
       "Disciplina: Dados\nSQL\n" + "a".repeat(201)
     );
     assertEquals(
-      java.util.List.of("SQL"),
+      java.util.List.of("SQL", "a".repeat(201)),
       preview.groups().getFirst().topics()
     );
     assertTrue(
@@ -42,14 +42,53 @@ class EditalParsingTest {
       java.util.stream.IntStream.rangeClosed(1, 351)
         .mapToObj(number -> "Assunto " + number)
         .collect(java.util.stream.Collectors.joining("\n"));
-    var limited = EditalService.parse(large);
-    assertEquals(350, limited.groups().getFirst().topics().size());
-    assertTrue(
-      limited
-        .warnings()
-        .stream()
-        .anyMatch(warning -> warning.contains("350 assuntos"))
+    var complete = EditalService.parse(large);
+    assertEquals(351, complete.groups().getFirst().topics().size());
+    assertEquals(
+      "Assunto 351",
+      complete.groups().getFirst().topics().getLast()
     );
+    assertTrue(complete.warnings().isEmpty());
+  }
+
+  @Test
+  void everyDisciplineIsKeptIncludingAnEmptyLastBlockAndInvalidNamesForCorrection() {
+    String document = java.util.stream.IntStream.rangeClosed(1, 80)
+      .mapToObj(
+        number -> "Disciplina: Matéria " + number + "\nAssunto " + number
+      )
+      .collect(java.util.stream.Collectors.joining("\n"));
+    var preview = EditalService.parse(
+      document + "\nDisciplina: Última disciplina\n"
+    );
+    assertEquals(81, preview.groups().size());
+    assertEquals("Assunto 80", preview.groups().get(79).topics().getFirst());
+    assertEquals("Última disciplina", preview.groups().getLast().discipline());
+    assertTrue(preview.warnings().isEmpty());
+    String longName = "Nome longo ".repeat(15);
+    var invalid = EditalService.parse(
+      "Disciplina: " + longName + "\nSQL\nDisciplina:\nIP"
+    );
+    assertEquals(2, invalid.groups().size());
+    assertEquals(longName.trim(), invalid.groups().getFirst().discipline());
+    assertEquals(java.util.List.of("IP"), invalid.groups().getLast().topics());
+    assertEquals(2, invalid.warnings().size());
+  }
+
+  @Test
+  void legacyExtractionKeepsAllTopicsAndEmptyRecognizedDisciplines() {
+    String document =
+      "CONTEÚDO PROGRAMÁTICO\nBANCO DE DADOS\n" +
+      java.util.stream.IntStream.rangeClosed(1, 600)
+        .mapToObj(number -> number + " Consulta SQL " + number)
+        .collect(java.util.stream.Collectors.joining("\n"));
+    var preview = EditalService.parse(document + "\nMATEMÁTICA\n");
+    assertEquals(600, preview.groups().getFirst().topics().size());
+    assertEquals(
+      "Consulta SQL 600",
+      preview.groups().getFirst().topics().getLast()
+    );
+    assertEquals("Matemática", preview.groups().getLast().discipline());
   }
 
   @Test

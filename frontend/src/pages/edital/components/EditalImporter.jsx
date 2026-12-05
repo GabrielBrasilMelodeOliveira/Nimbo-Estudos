@@ -188,9 +188,10 @@ export default function EditalImporter({
                 {canEdit && (
                   <>
                     <Typography variant="body2" color="text.secondary">
-                      Cada bloco abaixo é uma disciplina. Acrescente quantas
-                      precisar, até 60 por vez. Assuntos repetidos na mesma
-                      disciplina serão ignorados.
+                      {state.groups.length} disciplinas na prévia. Cada bloco
+                      abaixo é uma disciplina; acrescente quantas precisar.
+                      Todas serão conferidas e incluídas de uma vez. Assuntos
+                      repetidos na mesma disciplina serão ignorados.
                     </Typography>
                     <EditalGroupEditor
                       groups={state.groups}

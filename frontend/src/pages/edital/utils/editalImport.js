@@ -1,5 +1,3 @@
-export const maximumDisciplines = 60;
-export const maximumTopics = 350;
 export const exampleSyllabus = `CONTEÚDO PROGRAMÁTICO
 
 Disciplina: Língua Portuguesa
@@ -22,8 +20,6 @@ export function curriculumKey(value = "") {
 
 export function reviewGroups(drafts, disciplines = [], topics = []) {
   if (!drafts.length) return { error: "Adicione pelo menos uma disciplina." };
-  if (drafts.length > maximumDisciplines)
-    return { error: "Inclua até 60 disciplinas por vez." };
   const groups = [];
   let total = 0;
   for (const [index, draft] of drafts.entries()) {
@@ -46,10 +42,6 @@ export function reviewGroups(drafts, disciplines = [], topics = []) {
     total += titles.length;
     groups.push({ discipline, topics: titles });
   }
-  if (total > maximumTopics)
-    return {
-      error: `São ${total} assuntos. O limite é 350 por vez; divida em mais de uma inclusão.`,
-    };
   const names = new Set(
     disciplines.map((discipline) => curriculumKey(discipline.name)),
   );

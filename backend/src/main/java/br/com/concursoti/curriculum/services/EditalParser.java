@@ -72,11 +72,6 @@ public final class EditalParser {
 
   public static Preview parse(String text) {
     if (
-      text != null && text.length() > 750000
-    ) throw new IllegalArgumentException(
-      "O conteúdo excede 750 mil caracteres. Envie somente o conteúdo programático."
-    );
-    if (
       text != null &&
       Pattern.compile("(?imu)^\\s*Disciplina\\s*:").matcher(text).find()
     ) return parseStructured(text);
@@ -89,7 +84,7 @@ public final class EditalParser {
     String active = null;
     boolean contentSection = false;
     int count = 0;
-    int omitted = 0;
+    int oversizedTopics = 0;
     for (String original : source) {
       String line = original.replaceAll("\\s+", " ").trim();
       if (line.isEmpty() || PAGE.matcher(line).matches()) continue;
@@ -140,10 +135,8 @@ public final class EditalParser {
         active = header;
         contentSection = true;
         found.computeIfAbsent(active, k -> new LinkedHashSet<>());
-        if (colon >= 0 && colon < test.length() - 1) omitted += addTopics(
-          found.get(active),
-          test.substring(colon + 1)
-        );
+        if (colon >= 0 && colon < test.length() - 1) oversizedTopics +=
+          addTopics(found.get(active), test.substring(colon + 1));
         continue;
       }
       // Não confundir regras de inscrição/avaliação com o conteúdo programático.
@@ -151,12 +144,11 @@ public final class EditalParser {
       if (line.isBlank() || looksAdministrative(line)) continue;
       Matcher numbered = NUM.matcher(line);
       if (numbered.matches()) line = numbered.group(1).trim();
-      omitted += addTopics(found.get(active), line);
+      oversizedTopics += addTopics(found.get(active), line);
     }
     List<Group> groups = found
       .entrySet()
       .stream()
-      .filter(e -> !e.getValue().isEmpty())
       .map(e -> new Group(e.getKey(), new ArrayList<>(e.getValue())))
       .toList();
     List<String> warnings = new ArrayList<>();
@@ -166,11 +158,11 @@ public final class EditalParser {
     else warnings.add(
       "Extração automática por regras. Confira disciplina, assunto e possíveis trechos faltantes antes de confirmar: nenhum item é importado sem sua aprovação."
     );
-    if (omitted > 0) warnings.add(
-      omitted +
-        " trechos excederam 200 caracteres e precisam ser divididos em assuntos menores."
+    if (oversizedTopics > 0) warnings.add(
+      oversizedTopics +
+        " assuntos têm mais de 200 caracteres. Eles estão na prévia; ajuste os textos antes de confirmar."
     );
-    return limitedPreview(count, groups, warnings);
+    return new Preview("", count, groups, warnings);
   }
 
   private static boolean looksAdministrative(String line) {
@@ -220,21 +212,20 @@ public final class EditalParser {
 
   private static int addTopics(Set<String> topics, String raw) {
     if (topics == null) return 0;
-    int omitted = 0;
+    int oversizedTopics = 0;
     for (String chunk : raw
       .replaceAll("\\s+", " ")
       .trim()
       .split("\\s*;\\s*|\\s+(?=\\d{1,3}\\.\\s+[A-ZÁÀÉÍÓÚÂÊÔÃÕÇ])")) {
       String title = cleanTopic(chunk);
       if (title.length() > 200) {
-        omitted++;
-        continue;
+        oversizedTopics++;
       }
       if (!canonical(title).isEmpty() && !title.matches("\\d+")) topics.add(
         title
       );
     }
-    return omitted;
+    return oversizedTopics;
   }
 
   private static String cleanTopic(String raw) {
@@ -250,7 +241,9 @@ public final class EditalParser {
     List<String> warnings = new ArrayList<>();
     String active = null;
     int count = 0;
+    int lineNumber = 0;
     for (String original : text.replace('\u00a0', ' ').split("\\R")) {
+      lineNumber++;
       String line = original.trim();
       if (line.isBlank()) continue;
       count++;
@@ -264,15 +257,15 @@ public final class EditalParser {
         ) {
           warnings.add(
             "Linha " +
-              count +
-              ": nome de disciplina vazio ou maior que 120 caracteres. Confira esse bloco."
+              lineNumber +
+              ": nome de disciplina vazio ou maior que 120 caracteres. O bloco foi mantido na prévia; ajuste o nome antes de confirmar."
           );
-          active = null;
-        } else {
-          active = canonical(name);
-          names.putIfAbsent(active, name);
-          found.computeIfAbsent(active, key -> new LinkedHashSet<>());
         }
+        active = canonical(name).isEmpty()
+          ? "__unnamed_block_" + lineNumber
+          : canonical(name);
+        names.putIfAbsent(active, name);
+        found.computeIfAbsent(active, key -> new LinkedHashSet<>());
         continue;
       }
       if (
@@ -284,10 +277,11 @@ public final class EditalParser {
       if (title.length() > 200) {
         warnings.add(
           "Linha " +
-            count +
-            ": assunto maior que 200 caracteres. Divida em linhas menores; esse trecho não entrou na prévia."
+            lineNumber +
+            ": assunto maior que 200 caracteres. O texto está na prévia; ajuste antes de confirmar."
         );
-      } else if (!canonical(title).isEmpty()) found.get(active).add(title);
+      }
+      if (!canonical(title).isEmpty()) found.get(active).add(title);
     }
     List<Group> groups = found
       .entrySet()
@@ -299,33 +293,6 @@ public final class EditalParser {
     if (groups.isEmpty()) warnings.add(
       "Nenhuma disciplina válida. Use Disciplina: nome e escreva os assuntos abaixo, um por linha."
     );
-    return limitedPreview(count, groups, warnings);
-  }
-
-  private static Preview limitedPreview(
-    int count,
-    List<Group> groups,
-    List<String> warnings
-  ) {
-    List<Group> accepted = new ArrayList<>();
-    int remaining = 350;
-    boolean limited = false;
-    for (Group group : groups) {
-      if (accepted.size() == 60) {
-        limited = true;
-        break;
-      }
-      int take = Math.min(remaining, group.topics().size());
-      if (take < group.topics().size()) limited = true;
-      if (remaining == 0 && !group.topics().isEmpty()) continue;
-      accepted.add(
-        new Group(group.discipline(), group.topics().subList(0, take))
-      );
-      remaining -= take;
-    }
-    if (limited) warnings.add(
-      "A prévia foi limitada a 60 disciplinas e 350 assuntos. Importe os demais em outro arquivo; não substituímos o que já existe."
-    );
-    return new Preview("", count, accepted, warnings);
+    return new Preview("", count, groups, warnings);
   }
 }

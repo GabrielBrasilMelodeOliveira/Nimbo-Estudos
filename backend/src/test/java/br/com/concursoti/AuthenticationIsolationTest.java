@@ -482,6 +482,40 @@ class AuthenticationIsolationTest {
     assertEquals(0, second.last.size());
     owner.call(get("/api/edital/imports"), 200);
     assertEquals(1, owner.last.size());
+
+    var completeSyllabus = java.util.stream.IntStream.rangeClosed(1, 65)
+      .mapToObj(number ->
+        Map.of(
+          "discipline",
+          "Matéria importada " + number,
+          "topics",
+          java.util.stream.IntStream.rangeClosed(1, 12)
+            .mapToObj(topic -> "Assunto " + topic)
+            .toList()
+        )
+      )
+      .toList();
+    owner.call(
+      post("/api/edital/import").content(
+        json(Map.of("assetId", wordId, "groups", completeSyllabus))
+      ),
+      200
+    );
+    assertEquals(65, owner.last.path("addedDisciplines").asInt());
+    assertEquals(780, owner.last.path("addedTopics").asInt());
+    owner.call(get("/api/topics"), 200);
+    assertEquals(787, owner.last.size());
+    second.call(get("/api/topics"), 200);
+    assertEquals(2, second.last.size());
+    owner.call(
+      post("/api/edital/import").content(
+        json(Map.of("assetId", wordId, "groups", completeSyllabus))
+      ),
+      200
+    );
+    assertEquals(0, owner.last.path("addedDisciplines").asInt());
+    assertEquals(0, owner.last.path("addedTopics").asInt());
+    assertEquals(780, owner.last.path("skippedTopics").asInt());
   }
 
   @org.junit.jupiter.api.AfterAll

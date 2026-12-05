@@ -19,6 +19,51 @@ import org.junit.jupiter.api.Test;
 
 class EditalAppendTest {
 
+  @Test
+  void pdfPreviewReadsAllPagesAndTopicsFromOneFile() throws Exception {
+    try (
+      var document = new org.apache.pdfbox.pdmodel.PDDocument();
+      var output = new java.io.ByteArrayOutputStream()
+    ) {
+      var font = new org.apache.pdfbox.pdmodel.font.PDType1Font(
+        org.apache.pdfbox.pdmodel.font.Standard14Fonts.FontName.HELVETICA
+      );
+      for (int pageNumber = 1; pageNumber <= 351; pageNumber++) {
+        var page = new org.apache.pdfbox.pdmodel.PDPage();
+        document.addPage(page);
+        try (
+          var content = new org.apache.pdfbox.pdmodel.PDPageContentStream(
+            document,
+            page
+          )
+        ) {
+          content.beginText();
+          content.setFont(font, 12);
+          content.newLineAtOffset(40, 700);
+          if (pageNumber == 1) {
+            content.showText("Disciplina: Redes");
+            content.newLineAtOffset(0, -20);
+          }
+          content.showText("Assunto pagina " + pageNumber);
+          content.endText();
+        }
+      }
+      document.save(output);
+      var asset = new br.com.concursoti.assets.entities.StoredAsset();
+      asset.originalName = "edital-completo.pdf";
+      when(assets.type("complete")).thenReturn("application/pdf");
+      when(assets.bytes("complete")).thenReturn(output.toByteArray());
+      when(assets.get("complete")).thenReturn(asset);
+      var preview = service.preview("complete");
+      assertEquals("edital-completo.pdf", preview.fileName());
+      assertEquals(351, preview.groups().getFirst().topics().size());
+      assertEquals(
+        "Assunto pagina 351",
+        preview.groups().getFirst().topics().getLast()
+      );
+    }
+  }
+
   private final AssetService assets = mock(AssetService.class);
   private final DisciplineRepository disciplines = mock(
     DisciplineRepository.class
@@ -122,20 +167,42 @@ class EditalAppendTest {
   }
 
   @Test
-  void invalidLongTopicOrOversizeBatchIsRejectedBeforeAnyWrite() {
-    for (List<String> titles : List.of(
-      List.of("x".repeat(201)),
-      java.util.Collections.nCopies(351, "SQL")
-    )) {
-      assertThrows(IllegalArgumentException.class, () ->
-        service.appendReviewed(
-          new EditalService.AppendRequest(
-            List.of(new EditalService.Group("Dados", titles))
-          )
+  void invalidLongTopicIsRejectedBeforeAnyWrite() {
+    assertThrows(IllegalArgumentException.class, () ->
+      service.appendReviewed(
+        new EditalService.AppendRequest(
+          List.of(new EditalService.Group("Dados", List.of("x".repeat(201))))
         )
-      );
-    }
+      )
+    );
     verify(disciplines, never()).save(any());
     verify(topics, never()).save(any());
+  }
+
+  @Test
+  void savesAnEntireLargeSyllabusInOneRequestAndSkipsDuplicatesOnRetry() {
+    var groups = new ArrayList<EditalService.Group>();
+    for (int discipline = 1; discipline <= 80; discipline++) {
+      var titles = java.util.stream.IntStream.rangeClosed(
+        1,
+        discipline == 1 ? 400 : 10
+      )
+        .mapToObj(number -> "Assunto " + number)
+        .toList();
+      groups.add(new EditalService.Group("Matéria " + discipline, titles));
+    }
+    var request = new EditalService.AppendRequest(groups);
+    assertEquals(
+      new EditalService.AppendResult(80, 1190, 0),
+      service.appendReviewed(request)
+    );
+    assertEquals(80, savedDisciplines.size());
+    assertEquals(1190, savedTopics.size());
+    assertEquals("Matéria 80", savedTopics.getLast().discipline.name);
+    assertEquals("Assunto 10", savedTopics.getLast().title);
+    assertEquals(
+      new EditalService.AppendResult(0, 0, 1190),
+      service.appendReviewed(request)
+    );
   }
 }

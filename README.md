@@ -1,6 +1,6 @@
-# Nimbo 5.17.0 — Inclusão e importação de edital
+# Nimbo 5.17.1 — Importação completa do edital
 
-A versão **5.17.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
+A versão **5.17.1** aparece no menu lateral. Para atualizar uma instalação Docker existente:
 
 ```bash
 git pull --ff-only origin main
@@ -12,11 +12,12 @@ Recarregue a página após a reconstrução. Apenas `git pull` não substitui o 
 
 Nesta versão:
 
+- **Edital completo em uma inclusão:** removidos os cortes de 60 disciplinas e 350 assuntos na extração, na interface e na gravação. Todas as disciplinas identificadas ficam disponíveis na prévia e são confirmadas juntas. A leitura de Word/PDF não exige dividir arquivos por quantidade de páginas ou caracteres; permanece o limite de upload de 20 MB.
 - **Duas entradas visíveis em Meu edital:** Adicionar disciplinas permite empilhar várias disciplinas e seus assuntos sem arquivo; Importar arquivo abre o fluxo de Word/PDF. Ambas acrescentam conteúdo ao edital atual.
 - **Inclusão manual:** digite uma nova disciplina ou procure uma existente, cole um assunto por linha e use Adicionar outra disciplina. É possível criar só a disciplina e preencher os assuntos depois. A opção Disciplina avulsa continua disponível para escolher sua cor.
 - **Word explicado e com modelo:** antes de enviar, veja o exemplo e baixe um `.docx` pronto. Cada bloco começa com `Disciplina: nome da matéria`, seguido de um assunto por linha usando Enter. Aceita também estilo Título 1 e tabelas com duas colunas chamadas Disciplina e Assuntos, com um assunto por parágrafo na célula. Arquivos `.doc` devem ser salvos como `.docx` no Word.
 - **Prévia editável e confirmação:** ajuste disciplinas/assuntos, confira quantos serão acrescentados e quantos já existem, depois confirme. Nomes equivalentes por maiúsculas e acentos reutilizam a disciplina; assuntos repetidos dentro dela são ignorados. C++ e C# continuam distintos. Status, revisões e registros existentes são preservados.
-- **Leitura mais previsível:** assuntos curtos como SQL e IP são mantidos; parágrafos de tabelas Word ficam separados. Limites e trechos não incluídos aparecem em avisos. PDF precisa ter texto selecionável; não há OCR para arquivos escaneados. Limites: 20 MB, 60 disciplinas e 350 assuntos por inclusão, nome de até 120 caracteres e assunto de até 200.
+- **Leitura mais previsível:** assuntos curtos como SQL e IP são mantidos; parágrafos de tabelas Word ficam separados. Disciplinas sem assuntos também aparecem. Nomes acima de 120 caracteres e assuntos acima de 200 permanecem na prévia com aviso para correção antes de salvar, sem descartar o texto. PDF precisa ter texto selecionável; não há OCR para arquivos escaneados.
 
 Exemplo para o Word:
 
@@ -33,7 +34,7 @@ Normalização
 
 Novas rotas autenticadas: `POST /api/edital/append` recebe `{ "groups": [{ "discipline": "Banco de Dados", "topics": ["SQL"] }] }`; `GET /api/edital/template` baixa o modelo Word. As rotas de prévia e importação por arquivo continuam disponíveis. A inclusão manual não cria um registro fictício de arquivo importado.
 
-Esta versão não altera o esquema do banco. A validação do lote ocorre antes de qualquer gravação e a inclusão é transacional. Testes cobrem leitura de Word, deduplicação, preservação do progresso, erros/repetição do envio e isolamento entre contas em PostgreSQL.
+Esta versão não altera o esquema do banco. A validação do lote ocorre antes de qualquer gravação e a inclusão é transacional. Testes cobrem Word com 80 disciplinas e 4.800 assuntos, PDF com 351 páginas, prévia/envio completo pela interface, importação de 65 disciplinas e 780 assuntos em uma única chamada com PostgreSQL, deduplicação, preservação do progresso e isolamento entre contas.
 
 Recursos da versão 5.16.0 preservados:
 

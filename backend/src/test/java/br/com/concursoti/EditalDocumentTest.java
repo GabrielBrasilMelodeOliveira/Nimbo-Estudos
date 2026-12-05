@@ -12,6 +12,46 @@ import org.junit.jupiter.api.Test;
 class EditalDocumentTest {
 
   @Test
+  void largeWordFileKeepsEveryDisciplineAndTopicPastFormerCharacterLimits() throws Exception {
+    try (
+      var document = new XWPFDocument();
+      var output = new ByteArrayOutputStream()
+    ) {
+      var random = new java.util.Random(5171);
+      String lastTopic = null;
+      for (int discipline = 1; discipline <= 80; discipline++) {
+        document
+          .createParagraph()
+          .createRun()
+          .setText("Disciplina: Matéria " + discipline);
+        for (int topic = 1; topic <= 60; topic++) {
+          var text = new StringBuilder("Assunto " + topic + " ");
+          while (text.length() < 180)
+            text.append((char) ('a' + random.nextInt(26)));
+          lastTopic = text.toString();
+          document.createParagraph().createRun().setText(lastTopic);
+        }
+      }
+      document.write(output);
+      var extracted = EditalDocument.readDocx(output.toByteArray());
+      assertTrue(extracted.length() > 750000);
+      var preview = EditalService.parse(extracted);
+      assertEquals(80, preview.groups().size());
+      assertEquals(
+        4800,
+        preview
+          .groups()
+          .stream()
+          .mapToInt(group -> group.topics().size())
+          .sum()
+      );
+      assertEquals("Matéria 80", preview.groups().getLast().discipline());
+      assertEquals(lastTopic, preview.groups().getLast().topics().getLast());
+      assertTrue(preview.warnings().isEmpty());
+    }
+  }
+
+  @Test
   void downloadableWordTemplateCanBeImportedWithoutInstructionsBecomingTopics() {
     var preview = EditalService.parse(
       EditalDocument.readDocx(EditalDocument.template())

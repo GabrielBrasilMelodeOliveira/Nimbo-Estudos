@@ -65,16 +65,9 @@ public class EditalService {
     );
     if (type.equals("application/pdf")) {
       try (PDDocument doc = Loader.loadPDF(assets.bytes(id))) {
-        if (doc.getNumberOfPages() > 300) throw new IllegalArgumentException(
-          "O PDF excede 300 páginas. Separe o anexo de conteúdo programático."
-        );
         PDFTextStripper stripper = new PDFTextStripper();
         stripper.setSortByPosition(true);
-        String text = stripper.getText(doc);
-        if (text.length() > 750000) throw new IllegalArgumentException(
-          "O PDF excede 750 mil caracteres. Separe o conteúdo programático em arquivos menores."
-        );
-        return text;
+        return stripper.getText(doc);
       } catch (IOException e) {
         throw new IllegalArgumentException(
           "Não consegui ler o texto do PDF. Confira se não está protegido."
@@ -145,11 +138,7 @@ public class EditalService {
     if (groups == null || groups.isEmpty()) throw new IllegalArgumentException(
       "Inclua ao menos uma disciplina."
     );
-    if (groups.size() > 60) throw new IllegalArgumentException(
-      "Máximo de 60 disciplinas por vez."
-    );
     List<Group> normalized = new ArrayList<>();
-    int total = 0;
     for (int index = 0; index < groups.size(); index++) {
       Group group = groups.get(index);
       if (
@@ -173,9 +162,6 @@ public class EditalService {
           "Em " +
             group.discipline().trim() +
             ", cada assunto precisa de um texto de até 200 caracteres."
-        );
-        if (++total > 350) throw new IllegalArgumentException(
-          "Limite de 350 assuntos por vez. Divida o conteúdo em mais de uma inclusão."
         );
         titles.add(title);
       }

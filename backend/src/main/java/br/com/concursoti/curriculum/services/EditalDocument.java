@@ -39,9 +39,6 @@ public final class EditalDocument {
         } else if (element instanceof XWPFTable table) {
           appendTable(text, table);
         }
-        if (text.length() > 250000) throw new IllegalArgumentException(
-          "O Word excede 250 mil caracteres. Separe o conteúdo programático em arquivos menores."
-        );
       }
       return text.toString();
     } catch (IOException | org.apache.poi.ooxml.POIXMLException exception) {
