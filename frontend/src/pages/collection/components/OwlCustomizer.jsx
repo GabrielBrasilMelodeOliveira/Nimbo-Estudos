@@ -1,4 +1,6 @@
 import { SearchableSelect } from "../../../shared/components/FormControls.jsx";
+import AccessoryPicker from "./AccessoryPicker.jsx";
+import { spriteAccessories } from "../../../shared/components/pet/spriteAccessories.js";
 import { useState } from "react";
 import {
   Alert,
@@ -21,6 +23,8 @@ import {
 import { PetArt } from "../../../shared/components/Pet.jsx";
 import {
   bodyAccessories,
+  weaponAccessories,
+  offhandAccessories,
   companionClassName,
   headAccessories,
   isHexColor,
@@ -272,36 +276,37 @@ export default function OwlCustomizer({ pet, action, working, onClose }) {
                 onChange={(value) => update("eyeColor", value)}
                 disabled={busy}
               />
-              <SearchableSelect
-                label="Acessório de cabeça"
-                value={draft.headAccessory}
-                onChange={(event) =>
-                  update("headAccessory", event.target.value)
-                }
-                disabled={busy}
-                fullWidth
-              >
-                {headAccessories.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
+              <Stack spacing={2}>
+                <Typography variant="subtitle1" fontWeight={700}>
+                  Guarda-roupa da coruja
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {spriteAccessories.length} novos acessórios em pixel art.
+                  Combine cabeça, capa, arma e escudo livremente. As peças novas
+                  mantêm suas cores originais; as cores acima personalizam a
+                  coruja e seus equipamentos de classe.
+                </Typography>
+                {[
+                  ["headAccessory", "Acessório de cabeça", headAccessories],
+                  ["bodyAccessory", "Acessório do corpo", bodyAccessories],
+                  ["weaponAccessory", "Arma", weaponAccessories],
+                  ["offhandAccessory", "Escudo", offhandAccessories],
+                ].map(([slot, label, options]) => (
+                  <AccessoryPicker
+                    key={slot}
+                    slot={slot}
+                    label={label}
+                    options={options}
+                    value={draft[slot]}
+                    onChange={(value) => update(slot, value)}
+                    disabled={busy}
+                  />
                 ))}
-              </SearchableSelect>
-              <SearchableSelect
-                label="Acessório do corpo"
-                value={draft.bodyAccessory}
-                onChange={(event) =>
-                  update("bodyAccessory", event.target.value)
-                }
-                disabled={busy}
-                fullWidth
-              >
-                {bodyAccessories.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </SearchableSelect>
+                <Typography variant="caption" color="text.secondary">
+                  “Da classe” acompanha sua evolução. As armas são guardadas
+                  durante os cuidados e voltam depois.
+                </Typography>
+              </Stack>
               <Button
                 onClick={() => setDraft({ ...owlDefaults })}
                 disabled={busy}

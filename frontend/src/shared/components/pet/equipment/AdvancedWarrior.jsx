@@ -187,56 +187,66 @@ export function WarriorHelmet({ rank }) {
   );
 }
 
-export function WarriorWeapons({ rank }) {
+export function WarriorWeapons({
+  rank,
+  showWeapon = true,
+  showOffhand = true,
+}) {
   return (
     <g data-career="WARRIOR">
-      <g
-        transform={
-          rank === 7 ? "rotate(34 45 49) translate(-1 -1)" : "rotate(15 45 49)"
-        }
-      >
-        <g className="hero-weapon" data-equipment="sword">
+      {showWeapon && (
+        <g
+          transform={
+            rank === 7
+              ? "rotate(34 45 49) translate(-1 -1)"
+              : "rotate(15 45 49)"
+          }
+        >
+          <g className="hero-weapon" data-equipment="sword">
+            <path
+              d="M44 17h2v3h2v25h4v4h-5v9h-5v-9h-5v-4h5V20h2z"
+              fill={steel.outline}
+            />
+            <path d="M44 20h2v25h-2z" fill={steel.highlight} />
+            <path d="M46 22h1v23h-1z" fill={steel.silver} />
+            <path d="M38 46h13v2H38zM43 55h3v2h-3z" fill={steel.silver} />
+            <path d="M44 49h1v6h-1z" fill="#775039" />
+            <path d="M39 46h4v1h-4zM47 46h3v1h-3z" fill={steel.highlight} />
+          </g>
+        </g>
+      )}
+      {showOffhand && (
+        <g
+          data-equipment="shield"
+          transform={
+            rank === 7 ? "rotate(-8 12 47) translate(-1 -1)" : "translate(0 1)"
+          }
+        >
           <path
-            d="M44 17h2v3h2v25h4v4h-5v9h-5v-9h-5v-4h5V20h2z"
+            d="M3 36h6v-1h7v1h6v18h-2v4h-3v3h-4v2h-3v-2H7v-3H4v-4H2V37h1z"
             fill={steel.outline}
           />
-          <path d="M44 20h2v25h-2z" fill={steel.highlight} />
-          <path d="M46 22h1v23h-1z" fill={steel.silver} />
-          <path d="M38 46h13v2H38zM43 55h3v2h-3z" fill={steel.silver} />
-          <path d="M44 49h1v6h-1z" fill="#775039" />
-          <path d="M39 46h4v1h-4zM47 46h3v1h-3z" fill={steel.highlight} />
+          <path
+            d="M4 37h5v-1h7v1h5v16h-2v4h-3v3h-4v1h-1v-1H8v-3H5v-4H3V38h1z"
+            fill={steel.silver}
+          />
+          <path
+            d="M5 39h5v-1h5v1h4v13h-2v4h-3v3h-3v-2H8v-4H6v-3H5z"
+            fill="#9D293D"
+          />
+          <path
+            d="M7 40h4v-1h3v1h4v12h-2v3h-3v2h-2v-2H9v-4H7z"
+            fill={steel.blue}
+          />
+          <path
+            d="M4 38h1v15H4zM9 37h7v1H9zM18 55h1v2h-1z"
+            fill={steel.highlight}
+          />
+          <g data-equipment="heraldic-eagle" fill={steel.highlight}>
+            <path d="M12 42h3v1h2v1h-3v2h-2v2h2v2h2v1h-3v2h-2v2H9v-1h2v-3H9v-2H7v-1h4v-2H9v-2H7v-2h2v1h2v1h1zM13 47h3v-2h1v3h-3v1h-1z" />
+          </g>
         </g>
-      </g>
-      <g
-        data-equipment="shield"
-        transform={
-          rank === 7 ? "rotate(-8 12 47) translate(-1 -1)" : "translate(0 1)"
-        }
-      >
-        <path
-          d="M3 36h6v-1h7v1h6v18h-2v4h-3v3h-4v2h-3v-2H7v-3H4v-4H2V37h1z"
-          fill={steel.outline}
-        />
-        <path
-          d="M4 37h5v-1h7v1h5v16h-2v4h-3v3h-4v1h-1v-1H8v-3H5v-4H3V38h1z"
-          fill={steel.silver}
-        />
-        <path
-          d="M5 39h5v-1h5v1h4v13h-2v4h-3v3h-3v-2H8v-4H6v-3H5z"
-          fill="#9D293D"
-        />
-        <path
-          d="M7 40h4v-1h3v1h4v12h-2v3h-3v2h-2v-2H9v-4H7z"
-          fill={steel.blue}
-        />
-        <path
-          d="M4 38h1v15H4zM9 37h7v1H9zM18 55h1v2h-1z"
-          fill={steel.highlight}
-        />
-        <g data-equipment="heraldic-eagle" fill={steel.highlight}>
-          <path d="M12 42h3v1h2v1h-3v2h-2v2h2v2h2v1h-3v2h-2v2H9v-1h2v-3H9v-2H7v-1h4v-2H9v-2H7v-2h2v1h2v1h1zM13 47h3v-2h1v3h-3v1h-1z" />
-        </g>
-      </g>
+      )}
     </g>
   );
 }

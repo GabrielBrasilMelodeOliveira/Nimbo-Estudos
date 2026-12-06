@@ -1,3 +1,5 @@
+import SpriteAccessory from "./SpriteAccessory.jsx";
+import { spriteAccessory } from "./spriteAccessories.js";
 import {
   WarriorArmor,
   WarriorHelmet,
@@ -20,14 +22,37 @@ const armorColors = (rank, palette) => ({
 });
 
 export function OwlMantle({ rank, appearance, palette }) {
+  if (spriteAccessory(appearance.bodyAccessory, "bodyAccessory"))
+    return (
+      <>
+        <g className="hero-cape" data-body-accessory={appearance.bodyAccessory}>
+          <SpriteAccessory
+            value={appearance.bodyAccessory}
+            slot="bodyAccessory"
+          />
+        </g>
+        <ClassMantle
+          rank={rank}
+          appearance={appearance}
+          palette={palette}
+          hideCape
+        />
+      </>
+    );
+  return <ClassMantle rank={rank} appearance={appearance} palette={palette} />;
+}
+
+function ClassMantle({ rank, appearance, palette, hideCape = false }) {
   if (rank >= 6 && appearance.path === "WARRIOR")
-    return <WarriorMantle rank={rank} appearance={appearance} />;
+    return !hideCape && <WarriorMantle rank={rank} appearance={appearance} />;
   if (rank >= 6 && appearance.path === "RANGER")
-    return <RangerMantle rank={rank} appearance={appearance} />;
+    return (
+      <RangerMantle rank={rank} appearance={appearance} hideCape={hideCape} />
+    );
   const hasCape = appearance.bodyAccessory === "CAPE";
   return (
     <>
-      {(hasCape || rank >= 4) && (
+      {!hideCape && (hasCape || rank >= 4) && (
         <g
           className="hero-cape"
           data-body-accessory={hasCape ? "CAPE" : undefined}
@@ -169,6 +194,8 @@ export function OwlArmor({ rank, appearance, palette }) {
 }
 
 export function OwlHeadwear({ accessory, path, rank, palette, appearance }) {
+  // Imported headwear is composed beneath the permanent facial layers in PixelOwl.
+  if (spriteAccessory(accessory, "headAccessory")) return null;
   if (rank >= 6 && accessory === "AUTO" && path === "WARRIOR")
     return <WarriorHelmet rank={rank} />;
   if (rank >= 6 && accessory === "AUTO" && path === "RANGER")
@@ -284,10 +311,57 @@ export function OwlHeadwear({ accessory, path, rank, palette, appearance }) {
 }
 
 export function OwlEquipment({ rank, appearance, palette }) {
+  const weapon = appearance.weaponAccessory || "AUTO";
+  const offhand = appearance.offhandAccessory || "AUTO";
+  return (
+    <>
+      <ClassEquipment
+        rank={rank}
+        appearance={appearance}
+        palette={palette}
+        showWeapon={weapon === "AUTO"}
+        showOffhand={offhand === "AUTO"}
+      />
+      <g transform={rank >= 5 ? "rotate(8 45 49)" : undefined}>
+        <g className="hero-weapon">
+          <SpriteAccessory value={weapon} slot="weaponAccessory" />
+          {spriteAccessory(weapon, "weaponAccessory") && (
+            <g data-equipment="accessory-grip">
+              {/* DCSS hand layers intentionally leave space at source rows 16–18 for the wielder's hand. */}
+              <path d="M41 44h4v1h3v1h2v5h-2v1h-5v-2h-2z" fill={palette.ink} />
+              <path
+                d="M42 45h3v1h3v1h1v3h-2v1h-3v-2h-2z"
+                fill={palette.feather}
+              />
+              <path d="M43 46h2v1h3v1h-4v1h-1z" fill={palette.featherLight} />
+            </g>
+          )}
+        </g>
+      </g>
+      <g transform={rank >= 5 ? "rotate(-6 12 48)" : undefined}>
+        <SpriteAccessory value={offhand} slot="offhandAccessory" />
+      </g>
+    </>
+  );
+}
+
+function ClassEquipment({
+  rank,
+  appearance,
+  palette,
+  showWeapon,
+  showOffhand,
+}) {
   if (rank >= 6 && appearance.path === "WARRIOR")
-    return <WarriorWeapons rank={rank} />;
+    return (
+      <WarriorWeapons
+        rank={rank}
+        showWeapon={showWeapon}
+        showOffhand={showOffhand}
+      />
+    );
   if (rank >= 6 && appearance.path === "RANGER")
-    return <RangerWeapons rank={rank} />;
+    return showWeapon && <RangerWeapons rank={rank} />;
   const metal = armorColors(rank, palette);
   const weaponPose =
     rank === 3
@@ -301,7 +375,7 @@ export function OwlEquipment({ rank, appearance, palette }) {
             : "rotate(23 45 49) translate(0 -6)";
   return (
     <g data-career={appearance.path}>
-      {rank === 2 && (
+      {rank === 2 && showWeapon && (
         <g className="owl-book" data-equipment="book">
           <path d="M23 43h8v1h8v-1h6v14h-7v1h-8v-1h-7z" fill={palette.ink} />
           <path
@@ -317,19 +391,21 @@ export function OwlEquipment({ rank, appearance, palette }) {
       )}
       {rank >= 3 && appearance.path === "WARRIOR" && (
         <>
-          <g transform={weaponPose}>
-            <g className="hero-weapon" data-equipment="sword">
-              <path
-                d="M44 22h2v3h2v21h4v3h-5v9h-4v-9h-5v-3h4V25h2z"
-                fill={palette.ink}
-              />
-              <path d="M44 25h2v21h-2z" fill={metal.light} />
-              <path d="M46 27h1v19h-1z" fill={metal.base} />
-              <path d="M39 47h12v1H39zM44 55h2v2h-2z" fill={palette.gold} />
-              <path d="M44 49h2v6h-2z" fill={palette.leatherLight} />
+          {showWeapon && (
+            <g transform={weaponPose}>
+              <g className="hero-weapon" data-equipment="sword">
+                <path
+                  d="M44 22h2v3h2v21h4v3h-5v9h-4v-9h-5v-3h4V25h2z"
+                  fill={palette.ink}
+                />
+                <path d="M44 25h2v21h-2z" fill={metal.light} />
+                <path d="M46 27h1v19h-1z" fill={metal.base} />
+                <path d="M39 47h12v1H39zM44 55h2v2h-2z" fill={palette.gold} />
+                <path d="M44 49h2v6h-2z" fill={palette.leatherLight} />
+              </g>
             </g>
-          </g>
-          {rank >= 4 && (
+          )}
+          {rank >= 4 && showOffhand && (
             <g
               data-equipment="shield"
               transform={
@@ -355,7 +431,7 @@ export function OwlEquipment({ rank, appearance, palette }) {
           )}
         </>
       )}
-      {rank >= 3 && appearance.path === "MAGE" && (
+      {rank >= 3 && appearance.path === "MAGE" && showWeapon && (
         <>
           <g transform={rank >= 5 ? "rotate(12 46 49)" : ""}>
             <g className="hero-weapon" data-equipment="staff">
@@ -371,7 +447,7 @@ export function OwlEquipment({ rank, appearance, palette }) {
               <path d="M44 20h1v3h-1z" fill="#F2FFFF" />
             </g>
           </g>
-          {rank >= 4 && (
+          {rank >= 4 && showOffhand && (
             <g
               className="owl-spell"
               data-equipment="arcane-runes"
@@ -385,7 +461,7 @@ export function OwlEquipment({ rank, appearance, palette }) {
           )}
         </>
       )}
-      {rank >= 3 && appearance.path === "RANGER" && (
+      {rank >= 3 && appearance.path === "RANGER" && showWeapon && (
         <g
           transform={
             rank === 5 ? "translate(3 -6)" : rank >= 6 ? "rotate(15 46 44)" : ""

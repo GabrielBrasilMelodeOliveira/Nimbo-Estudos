@@ -1,6 +1,6 @@
 # Arte da coruja
 
-A base do personagem reproduz a referência de coruja azul fornecida pelo usuário para o Nimbo, convertida em geometria vetorial editável sobre uma grade de 51 × 73 pixels. A paleta indexada preserva o contorno, o rosto em três quartos e os detalhes do cachecol e da bolsa da imagem enviada. Não se atribui uma licença de terceiros à referência fornecida. As penas, rosto, asas, cachecol, acessórios e equipamentos são camadas independentes. Os pixels permanecem nítidos com `shapeRendering="crispEdges"` e movimentos em passos. O sprite é local, sem carregar imagens de terceiros.
+A base do personagem reproduz a referência de coruja azul fornecida pelo usuário para o Nimbo, convertida em geometria vetorial editável sobre uma grade de 51 × 73 pixels. A paleta indexada preserva o contorno, o rosto em três quartos e os detalhes do cachecol e da bolsa da imagem enviada. Não se atribui uma licença de terceiros à referência fornecida. As penas, rosto, asas, cachecol, acessórios e equipamentos são camadas independentes. Os pixels permanecem nítidos com `shapeRendering="crispEdges"` e movimentos em passos. A arte é local, sem requisições de imagens a terceiros durante o uso.
 
 Arquivos principais:
 
@@ -15,14 +15,14 @@ Arquivos principais:
 - `petMotion.js`: keyframes de respiração, piscadas e gestos por articulação, mantendo os pivôs das poses.
 - `useOwlGesture.js`: sequências embaralhadas sem repetição consecutiva, intervalos variáveis e pausa com aba oculta, personagem fora da tela ou movimento reduzido.
 
-Armaduras, mantos, acessórios e armas são geometria adicional em camadas. O rosto permanece visível; os equipamentos crescem em presença da terceira à sétima classe. Nenhuma imagem remota ou pacote externo é carregado durante o uso.
+Os equipamentos originais são geometria adicional em camadas; o guarda-roupa também oferece sprites CC0 incorporados localmente. O rosto permanece visível; os equipamentos crescem em presença da terceira à sétima classe. Nenhuma imagem remota ou pacote externo é carregado durante o uso.
 
 ## Conjuntos avaliados em 20/11/2026
 
 - [Tiny Dungeon — Kenney](https://kenney-assets.itch.io/tiny-dungeon): gratuito, CC0, com personagens, itens e armas em tiles de 16 × 16. A licença permite o uso em projetos comerciais. É uma alternativa para ícones de inventário, mas não fornece a coruja em camadas nem a proporção da referência. Não foi incorporado nesta versão.
 - [Owlpack — SeethingSwarm](https://seethingswarm.itch.io/owlpack): coruja com animações, porém pago e com restrição à distribuição dos arquivos individuais. Não foi incorporado.
 
-A versão usa a arte em código para manter o visual da referência, permitir recoloração e combinar acessórios sem depender de um pacote externo. Nenhum arquivo dos conjuntos pesquisados está incluído no repositório.
+A base continua em código para manter o visual da referência e permitir recoloração. Os dois conjuntos acima não foram incorporados. Na versão 5.18.0, o guarda-roupa passou a incluir sprites do export CC0 do Crawl Stone Soup, conforme descrito abaixo.
 
 ## Continuidade nas animações (5.14.0)
 
@@ -31,3 +31,9 @@ A versão usa a arte em código para manter o visual da referência, permitir re
 ## Cenas de cuidado (5.15.0)
 
 `OwlCareProps.jsx` acrescenta livro, páginas, pizza, migalhas, cobertor, letras de sono e confetes na grade original. `owlCareMotion.js` anima leitura, mordidas, respiração e comemoração. O treino usa os óculos editáveis existentes; durante as cenas de cuidado, armas e acessórios que atrapalhariam as ações ficam temporariamente ocultos. Nenhuma classe ou personalização é alterada no banco. A preferência de movimento reduzido é respeitada.
+
+## Guarda-roupa CC0 (5.18.0)
+
+91 novos acessórios prontos do Crawl Stone Soup/RLTiles são incorporados como PNGs transparentes, com licença, origem fixada e hashes em [art/accessories/ATTRIBUTION.md](art/accessories/ATTRIBUTION.md). O catálogo é agrupado em cabeça, corpo, arma e escudo. `SpriteAccessory.jsx` enquadra a imagem sem modificar seus bytes; `spriteAccessories.js` valida o slot. A cabeça segue o pescoço, a capa segue o corpo e as armas seguem os movimentos dos equipamentos. O rosto e as bases anatômicas permanecem presentes. As sete evoluções continuam usando suas próprias armaduras e poses.
+
+As novas cores dos sprites são originais do pacote, não recoloridas pelo seletor de penas/cachecol. `AUTO` mantém a evolução do equipamento da classe, `NONE` retira arma/escudo, e cada slot pode receber uma escolha independente. Armas e escudos ficam guardados durante treino, comida e sono; chapéus dão lugar aos óculos no treino e são retirados no sono, retornando sem alterar a aparência salva.

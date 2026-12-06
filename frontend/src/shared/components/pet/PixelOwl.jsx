@@ -1,3 +1,4 @@
+import SpriteAccessory from "./SpriteAccessory.jsx";
 import OwlCareProps from "./OwlCareProps.jsx";
 import { memo } from "react";
 import OwlBodyFoundation, { OwlLegJoint } from "./OwlBodyFoundation.jsx";
@@ -102,6 +103,18 @@ function PixelOwl({ rank, mood, appearance, activity = "IDLE" }) {
               <g transform={pose.head}>
                 <g className="hero-head">
                   {layer("head")}
+                  {!caring && (
+                    <SpriteAccessory
+                      value={appearance.headAccessory}
+                      slot="headAccessory"
+                    />
+                  )}
+                  {activity === "EATING" && (
+                    <SpriteAccessory
+                      value={appearance.headAccessory}
+                      slot="headAccessory"
+                    />
+                  )}
                   <PixelOwlFace mood={mood} palette={palette} colors={colors} />
                   <OwlHeadwear
                     appearance={appearance}

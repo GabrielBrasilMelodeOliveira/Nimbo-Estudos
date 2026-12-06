@@ -30,6 +30,8 @@ class CompanionAppearanceTest {
     assertEquals("WARRIOR", appearance.path());
     assertEquals("#AB8DD8", appearance.featherColor());
     assertEquals("SATCHEL", appearance.bodyAccessory());
+    assertEquals("AUTO", appearance.weaponAccessory());
+    assertEquals("AUTO", appearance.offhandAccessory());
     assertEquals(1700, pet.xp);
     assertEquals(82, pet.bond);
     assertNull(pet.heroPath);
@@ -100,6 +102,66 @@ class CompanionAppearanceTest {
   }
 
   @Test
+  void newEquipmentRejectsUnknownAndWrongSlotIdsWhileAcceptingLegacyRequests() {
+    for (var invalid : List.of(
+      new CompanionAppearance(
+        "WARRIOR",
+        "#55BDD5",
+        "#17475F",
+        "#244B62",
+        "AUTO",
+        "NONE",
+        "S_KNIGHT_BLUE",
+        "AUTO"
+      ),
+      new CompanionAppearance(
+        "WARRIOR",
+        "#55BDD5",
+        "#17475F",
+        "#244B62",
+        "AUTO",
+        "NONE",
+        "AUTO",
+        "W_SPEAR"
+      ),
+      new CompanionAppearance(
+        "WARRIOR",
+        "#55BDD5",
+        "#17475F",
+        "#244B62",
+        "AUTO",
+        "NONE",
+        "UNKNOWN",
+        "AUTO"
+      ),
+      new CompanionAppearance(
+        "WARRIOR",
+        "#55BDD5",
+        "#17475F",
+        "#244B62",
+        "W_SPEAR",
+        "NONE",
+        "AUTO",
+        "AUTO"
+      )
+    )) {
+      assertThrows(IllegalArgumentException.class, invalid::validated);
+    }
+    var legacy = new CompanionAppearance(
+      "WARRIOR",
+      "#55BDD5",
+      "#17475F",
+      "#244B62",
+      "AUTO",
+      "NONE",
+      null,
+      null
+    ).validated();
+    assertEquals("AUTO", legacy.weaponAccessory());
+    assertEquals("AUTO", legacy.offhandAccessory());
+  }
+
+  @Test
   void everyPathUsesTheSameXpThresholdsWithoutGivingExperienceForChangingClass() {
     for (String path : List.of("WARRIOR", "MAGE", "RANGER")) {
       assertEquals(7, CompanionClass.journey(path).size());
@@ -155,14 +217,18 @@ class CompanionAppearanceTest {
       "#aabbcc",
       "#17475F",
       "#244B62",
-      "HAT",
-      "CAPE"
+      "H_WIZARD_BLUE",
+      "B_BLUE",
+      "W_STAFF_MAGE",
+      "S_KNIGHT_BLUE"
     );
     var result = service.customize(4L, appearance);
     assertEquals("#AABBCC", pet.featherColor);
     assertEquals("MAGE", pet.heroPath);
-    assertEquals("HAT", pet.headAccessory);
-    assertEquals("CAPE", pet.bodyAccessory);
+    assertEquals("H_WIZARD_BLUE", pet.headAccessory);
+    assertEquals("B_BLUE", pet.bodyAccessory);
+    assertEquals("W_STAFF_MAGE", pet.weaponAccessory);
+    assertEquals("S_KNIGHT_BLUE", pet.offhandAccessory);
     assertEquals(1700, pet.xp);
     assertEquals(82, pet.bond);
     assertFalse(pet.active);

@@ -1,6 +1,6 @@
-# Nimbo 5.17.1 — Importação completa do edital
+# Nimbo 5.18.0 — Guarda-roupa ampliado
 
-A versão **5.17.1** aparece no menu lateral. Para atualizar uma instalação Docker existente:
+A versão **5.18.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
 
 ```bash
 git pull --ff-only origin main
@@ -11,6 +11,15 @@ docker compose logs api
 Recarregue a página após a reconstrução. Apenas `git pull` não substitui o frontend que já está no container. Os volumes existentes são preservados.
 
 Nesta versão:
+
+- **91 novos acessórios prontos em pixel art:** 40 peças de cabeça, 11 capas, 24 armas e 16 escudos, incluindo variações de cor. Sprites gratuitos CC0 do export oficial Crawl Stone Soup/RLTiles, incorporados ao aplicativo para funcionar sem carregar imagens externas.
+- **Quatro escolhas independentes:** em Meu Nimbo → Personalizar minha coruja, procure cada peça pelo nome e veja sua miniatura e a composição na prévia. Arma e escudo podem seguir a classe, ser personalizados ou ficar ocultos. Os acessórios existentes permanecem disponíveis.
+- **Evolução e cuidados preservados:** as armaduras e poses de cada classe continuam. Chapéus acompanham a cabeça; capas e equipamentos acompanham os movimentos. Durante treino/comida/sono, peças incompatíveis são guardadas temporariamente e depois voltam. Personalizar não concede XP nem muda sinais vitais.
+- **Persistência por conta:** duas colunas opcionais, `weapon_accessory` e `offhand_accessory`, são adicionadas a `pet_companions` pelo sincronizador existente, inclusive nos schemas de contas anteriores. Valores antigos recebem o equipamento da classe por padrão. Nenhuma tabela ou histórico é excluído.
+
+Licença, origem fixada e inventário: [créditos dos sprites](frontend/src/shared/components/pet/art/accessories/ATTRIBUTION.md). O catálogo conserva os bytes originais e o hash de cada PNG. Testes cobrem integridade, escolhas válidas por slot, todas as evoluções, substituição independente, cenas de cuidado, busca/salvamento, atualização de schemas antigos e isolamento entre contas.
+
+Recursos da versão 5.17.1 preservados:
 
 - **Edital completo em uma inclusão:** removidos os cortes de 60 disciplinas e 350 assuntos na extração, na interface e na gravação. Todas as disciplinas identificadas ficam disponíveis na prévia e são confirmadas juntas. A leitura de Word/PDF não exige dividir arquivos por quantidade de páginas ou caracteres; permanece o limite de upload de 20 MB.
 - **Duas entradas visíveis em Meu edital:** Adicionar disciplinas permite empilhar várias disciplinas e seus assuntos sem arquivo; Importar arquivo abre o fluxo de Word/PDF. Ambas acrescentam conteúdo ao edital atual.
@@ -34,7 +43,7 @@ Normalização
 
 Novas rotas autenticadas: `POST /api/edital/append` recebe `{ "groups": [{ "discipline": "Banco de Dados", "topics": ["SQL"] }] }`; `GET /api/edital/template` baixa o modelo Word. As rotas de prévia e importação por arquivo continuam disponíveis. A inclusão manual não cria um registro fictício de arquivo importado.
 
-Esta versão não altera o esquema do banco. A validação do lote ocorre antes de qualquer gravação e a inclusão é transacional. Testes cobrem Word com 80 disciplinas e 4.800 assuntos, PDF com 351 páginas, prévia/envio completo pela interface, importação de 65 disciplinas e 780 assuntos em uma única chamada com PostgreSQL, deduplicação, preservação do progresso e isolamento entre contas.
+A versão 5.17.1 não alterou o esquema do banco. A validação do lote ocorre antes de qualquer gravação e a inclusão é transacional. Testes cobrem Word com 80 disciplinas e 4.800 assuntos, PDF com 351 páginas, prévia/envio completo pela interface, importação de 65 disciplinas e 780 assuntos em uma única chamada com PostgreSQL, deduplicação, preservação do progresso e isolamento entre contas.
 
 Recursos da versão 5.16.0 preservados:
 

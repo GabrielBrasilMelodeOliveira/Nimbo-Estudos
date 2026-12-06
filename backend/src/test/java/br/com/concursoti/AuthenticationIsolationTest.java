@@ -303,6 +303,50 @@ class AuthenticationIsolationTest {
       "TRAINING",
       owner.last.path("vitals").path("activity").asText()
     );
+    owner.call(
+      put("/api/pet/" + ownerPet + "/appearance").content(
+        json(
+          Map.of(
+            "path",
+            "MAGE",
+            "featherColor",
+            "#55BDD5",
+            "scarfColor",
+            "#17475F",
+            "eyeColor",
+            "#244B62",
+            "headAccessory",
+            "H_WIZARD_BLUE",
+            "bodyAccessory",
+            "B_BLUE",
+            "weaponAccessory",
+            "W_STAFF_MAGE",
+            "offhandAccessory",
+            "S_KNIGHT_BLUE"
+          )
+        )
+      ),
+      200
+    );
+    owner.call(get("/api/pet"), 200);
+    assertEquals(
+      "W_STAFF_MAGE",
+      owner.last.path("appearance").path("weaponAccessory").asText()
+    );
+    assertEquals(
+      "S_KNIGHT_BLUE",
+      owner.last.path("appearance").path("offhandAccessory").asText()
+    );
+    assertEquals(0, owner.last.path("xp").asInt());
+    assertEquals(
+      "TRAINING",
+      owner.last.path("vitals").path("activity").asText()
+    );
+    second.call(get("/api/pet"), 200);
+    assertEquals(
+      "AUTO",
+      second.last.path("appearance").path("weaponAccessory").asText()
+    );
     String secondSchema = jdbc.queryForObject(
       "select schema_name from public.nimbo_accounts where email='second@example.test'",
       String.class
@@ -310,10 +354,28 @@ class AuthenticationIsolationTest {
     jdbc.execute(
       "alter table " + secondSchema + ".pet_companions drop column care_points"
     );
+    jdbc.execute(
+      "alter table " +
+        secondSchema +
+        ".pet_companions drop column weapon_accessory, drop column offhand_accessory"
+    );
     accountSchemas.synchronize(secondSchema);
     accountSchemas.synchronize(secondSchema);
     second.call(get("/api/pet"), 200);
     assertEquals(0, second.last.path("vitals").path("carePoints").asInt());
+    assertEquals(
+      "AUTO",
+      second.last.path("appearance").path("weaponAccessory").asText()
+    );
+    assertEquals(
+      "AUTO",
+      second.last.path("appearance").path("offhandAccessory").asText()
+    );
+    owner.call(get("/api/pet"), 200);
+    assertEquals(
+      "W_STAFF_MAGE",
+      owner.last.path("appearance").path("weaponAccessory").asText()
+    );
     assertEquals(
       "EATING",
       second.last.path("vitals").path("activity").asText()

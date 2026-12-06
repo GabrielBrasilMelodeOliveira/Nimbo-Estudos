@@ -12,36 +12,38 @@ const rangerGreen = (appearance) =>
     ? "#687C39"
     : appearance.scarfColor;
 
-export function RangerMantle({ rank, appearance }) {
+export function RangerMantle({ rank, appearance, hideCape = false }) {
   const green = rangerGreen(appearance);
   return (
     <>
-      <g
-        className="hero-cape"
-        data-equipment="class-mantle"
-        data-body-accessory={
-          appearance.bodyAccessory === "CAPE" ? "CAPE" : undefined
-        }
-      >
-        <path
-          d="M17 33h23v5h3v13h-3v7h-5v3H23v-2h-6v3h-6v-3H6v2H1v-6h2v-8h5v-6h4v-5h5z"
-          fill={leather.outline}
-        />
-        <path
-          d="M18 35h20v4h3v11h-3v6h-4v3H24v-2h-8v3h-4v-3H7v2H3v-3h2v-8h4v-6h5v-5h4z"
-          fill={green}
-        />
-        <path
-          d="M16 39h4v13h-4v4h-4v-2H8v3H5v-2h2v-6h4v-6h5zM36 40h3v11h-3v6h-3v-2h2v-6h1z"
-          fill={mixColor(green, "#293621", 0.48)}
-        />
-        {rank === 7 && (
+      {!hideCape && (
+        <g
+          className="hero-cape"
+          data-equipment="class-mantle"
+          data-body-accessory={
+            appearance.bodyAccessory === "CAPE" ? "CAPE" : undefined
+          }
+        >
           <path
-            d="M9 46h5v2h-3v3H8v3H5v-3h2v-3h2zM20 55h7v2h-7zM33 56h3v2h-3z"
-            fill={mixColor(green, "#D4D68A", 0.35)}
+            d="M17 33h23v5h3v13h-3v7h-5v3H23v-2h-6v3h-6v-3H6v2H1v-6h2v-8h5v-6h4v-5h5z"
+            fill={leather.outline}
           />
-        )}
-      </g>
+          <path
+            d="M18 35h20v4h3v11h-3v6h-4v3H24v-2h-8v3h-4v-3H7v2H3v-3h2v-8h4v-6h5v-5h4z"
+            fill={green}
+          />
+          <path
+            d="M16 39h4v13h-4v4h-4v-2H8v3H5v-2h2v-6h4v-6h5zM36 40h3v11h-3v6h-3v-2h2v-6h1z"
+            fill={mixColor(green, "#293621", 0.48)}
+          />
+          {rank === 7 && (
+            <path
+              d="M9 46h5v2h-3v3H8v3H5v-3h2v-3h2zM20 55h7v2h-7zM33 56h3v2h-3z"
+              fill={mixColor(green, "#D4D68A", 0.35)}
+            />
+          )}
+        </g>
+      )}
       <g data-equipment="quiver" transform="rotate(-16 14 35)">
         <path d="M9 28h9v25h-2v4H9v-3H7V31h2z" fill={leather.outline} />
         <path d="M10 30h7v22h-2v3h-5v-3H9V32h1z" fill={leather.base} />

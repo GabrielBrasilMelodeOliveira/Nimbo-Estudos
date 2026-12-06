@@ -1,0 +1,916 @@
+{
+  "sourceCommit": "a6ea1655db5c044829d9eea19a232fa6fcac87b0",
+  "license": "CC0-1.0",
+  "items": [
+    {
+      "value": "H_BAND_BLUE",
+      "label": "Faixa azul",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/band_blue.png",
+      "gitBlobSha": "30757ea9ee9e023193abc140a3f87de9e31fb923",
+      "bounds": [14, 4, 4, 1],
+      "placement": [23, 11, 12, 3],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAOElEQVRYhe3MMQHAIAADwdQJTooUpCGldVIndMABCwN30y9Jwumu5WV7Rso9+3uTXte/AAAA2OkHZS8FAi4OvoYAAAAASUVORK5CYIIAAAAASUVORK5CYII="
+    },
+    {
+      "value": "H_BAND_RED",
+      "label": "Faixa vermelha",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/band_red.png",
+      "gitBlobSha": "30db0068fcdf83d520c5ffcfef896d824752cd98",
+      "bounds": [14, 4, 4, 1],
+      "placement": [23, 11, 12, 3],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAKklEQVRYhe3OsQ0AMAzDMP9/ZT5xll6QpQsJaFcCR5O0r0n6+wcAAICzBSgDB7vkF11CAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "H_BAND_YELLOW",
+      "label": "Faixa dourada",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/band_yellow.png",
+      "gitBlobSha": "ed6e53bd685280b35f801cbd983851c275e7a63b",
+      "bounds": [14, 4, 4, 1],
+      "placement": [23, 11, 12, 3],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAN0lEQVRYhe3MoQHAIAADwXQLXBmLERmrdd2CCjbAILhTb5KE012rw6dn3GX2+yW1rX8BAACw1Q9ubwUCVG65NAAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "H_BAND_WHITE",
+      "label": "Faixa branca",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/band_white.png",
+      "gitBlobSha": "88a8c93a6f93c0a48d37369309e9424aa08dceda",
+      "bounds": [14, 4, 4, 1],
+      "placement": [23, 11, 12, 3],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAJ0lEQVRYhe3OMQEAIAzAsPlXV0dwYWAPT6IgM7BUnac6vz8AAACsXbITDtd94QWAAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "H_BANDANA_YBROWN",
+      "label": "Bandana de aventureiro",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/bandana_ybrown.png",
+      "gitBlobSha": "6ebd90df8b5282cd9f8c8c2ba078437710d05e08",
+      "bounds": [13, 2, 9, 5],
+      "placement": [16, -1, 27, 15],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAWElEQVRYhe3OoRmAMBCD0cAUSEa7MZCVyI7AKB0FyRaHqORDEETN/9SdSSLBly/3J5NbfmzSuvTnvKTYvczZHPAoKSG12seZmf+VULaqHDliaDkAAAAAWG7o6RFd2jeZOgAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "H_CAP_BLUE",
+      "label": "Gorro azul",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/cap_blue.png",
+      "gitBlobSha": "db4ea6fb84d8c53b0b39c2e21a150ae1f8e0e3bb",
+      "bounds": [11, 1, 10, 5],
+      "placement": [14, -1, 30, 15],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAV0lEQVRYhe3SwQmAMAxG4ecmjuaojlInSQ/2oCBC0pP4PsghEJIfWvi4GFW2TBwG2mjX8r5KgDjvH9xDNGBL78wGCNgvbXsYyYfIenvzqf8gSZIkSf/UAb3fDgDLblecAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "H_CAP_BLACK1",
+      "label": "Gorro de couro",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/cap_black1.png",
+      "gitBlobSha": "d589a328a20831bb4dcf5e44594279c9b761b59c",
+      "bounds": [11, 0, 10, 8],
+      "placement": [14, -8, 30, 22],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAhUlEQVRYhe3SzQ3DIAyG4TedwCMwgkfICIzACIzMCN6AXppIadNKsZrb91wQQvgPFvLm237JBEldAqa7Y2ZEBBHBGCMV7/GP5ABmBp9TuaUAgEPybc1IFeDulFL2ItZ1pdaaLuKK2VqbnI/619lX6Sc48/oHt9s6Pei9X+5eREREREQE4Aly+zMfxazANgAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "H_CLOWN1",
+      "label": "Chapéu de bobo",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/clown1.png",
+      "gitBlobSha": "cef8177addad76c604372339773bc1d80076e4cc",
+      "bounds": [9, 0, 14, 5],
+      "placement": [8, -1, 42, 15],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAh0lEQVRYhe3RwQkDMQxE0e9UpBJUosvI0aWoBJXgDpRDdsGQhaxzymEeGIMsNALDnjrOr+8fHjvhEcEY4yqogHJ3zAw2l7gVns93SERURNQY41yi3L3cvcys1t47g9vOEkd/RQQAmUnvnTknAEe9Lb1f7XzBObCZGZkJcBW+3iIiIiIiIvL/Xm0RQUK1JmL0AAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "H_CONE_BLUE",
+      "label": "Barrete azul",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/cone_blue.png",
+      "gitBlobSha": "8831143dc04ce6c35287d8a746f26c534e9f6f4e",
+      "bounds": [13, 0, 10, 5],
+      "placement": [14, -1, 30, 15],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAWklEQVRYhe3QMQ6AMAxDUZf7Dz2Sb/YZoFIGGFBLJ78tGWIrTXN42LUvB465cASjB7JfSy0HCAkksIXkezY7SpQw19BS5t8S4OsLWLirBm75QERERERERCxzArzzOKi8sb4gAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "H_CONE_RED",
+      "label": "Barrete vermelho",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/cone_red.png",
+      "gitBlobSha": "dea00e0db41ffc9f6057c0c3c51731e8d551324f",
+      "bounds": [13, 0, 7, 6],
+      "placement": [18, -4, 21, 18],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAaUlEQVRYhe3SwQmAMAwF0F9xsI7iKI7gGI7RUbLJ92AjohcTxdN/kEMKzQ+lBe/w0pfogPCFc/gMoAKwfjAlZo5fhHtlZBc4Aq0vUvc2/KJDdgEP9/ob2UAStBVsC4j7hxQREREREZFHNkHbGdx3ElNxAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "H_CROWN_GOLD1",
+      "label": "Coroa real",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/crown_gold1.png",
+      "gitBlobSha": "1cba6559c551a36429b40661e4da43576116c89d",
+      "bounds": [12, 0, 8, 5],
+      "placement": [17, -1, 24, 15],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAATUlEQVR4Ae3OwQmAMBAF0S3ZEizHMlLKdjLCB2/ehJXAPAib25/6iLwfZJhV9FVMh2Q4l4LziZmLAF4CmAxYGc7tI//cBOxGkiRJknQDs/E6uIsKeB8AAAAASUVORK5CYII="
+    },
+    {
+      "value": "H_CROWN_GOLD2",
+      "label": "Coroa solar",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/crown_gold2.png",
+      "gitBlobSha": "7d198c025b0578ae6bdf2d7c99c68bb9ca13690f",
+      "bounds": [12, 1, 8, 4],
+      "placement": [17, 2, 24, 12],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAATElEQVR42u3Q0QkAIAhFUddoq1Zou8ZoFDcxw8IJCoJ7QJ7080j5lWXm/qzcRhSbnT1T7oti7Z7VpxUvj7eHV8jfa1+zywEAAAAAP5oYGDH6NKkvlgAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "H_CROWN_GOLD3",
+      "label": "Coroa imperial",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/crown_gold3.png",
+      "gitBlobSha": "3697ed1118bf75f4ac40052db087c964aeb7f555",
+      "bounds": [12, 0, 8, 4],
+      "placement": [17, 2, 24, 12],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAQ0lEQVR4Ae3OsQ3AUAgDUUbOCBknY/xR2ORSRAKlpaC6JyG7MzFE56+vgPMNQ/XK2FDjd5DX5niD05fP/AFJkiRJkl47sCx1b4N9IQAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "H_FEATHER_GREEN",
+      "label": "Chapéu com pena verde",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/feather_green.png",
+      "gitBlobSha": "e210813dc1d83a5fcb36c52e7e311730c5c08fad",
+      "bounds": [11, 0, 11, 5],
+      "placement": [12, -1, 33, 15],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAaUlEQVRYhe3QwQ2AIBBE0dFKLIVSKIUSKMGStgQ7wQOL0ZtAjJf/kgl7YjYrzSse3d7X1unyICnU2cyGlugvbW/yRBUzq5eIj4t8UJ68IHiiSs75mnvLl8ElpMPTbJL24T8BAAAAAP85ARSIJ7tA93yrAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "H_FEATHER_RED",
+      "label": "Chapéu com pena vermelha",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/feather_red.png",
+      "gitBlobSha": "033963f4d5289c039d4e6368846fdc3143cdf364",
+      "bounds": [11, 0, 11, 5],
+      "placement": [12, -1, 33, 15],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAZklEQVRYhe3OwRGAIAxE0a+VpBRLoxRLoQRKSCd4MDgcjVw87JvJBDiwC+t6DNN+bV8NL0CJc2vtU4l06Ngec97hfbxlSmzZcAcMqIDHABzxbsl/swWeEjUuNu1suIiIiIiIiPzCBUOnIBaX6gN5AAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "H_STRAW",
+      "label": "Chapéu de palha",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/straw.png",
+      "gitBlobSha": "2461e73f54ba59833e241e7da5e8ed6d217a62bf",
+      "bounds": [10, 1, 12, 6],
+      "placement": [11, -4, 36, 18],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAiUlEQVRYhWNgGGDASIHe/9Qwh1yN/w9MYGB48AKCGxaQbxYTmQ5gOHAB4YAED4ijGFBDhShAqqv/MzAwMCyoQAg8eIHKXrCDNHNJccD/AxMYGOwNGBgOXkDQChIQixUkIKHiYMDAoBBBvNlkhQAOvVRJlKNgFIyCUTAKRsEoGAWjYBSMglFAdwAASyUjziikJ4gAAAAASUVORK5CYIIAAAAASUVORK5CYII="
+    },
+    {
+      "value": "H_WIZARD_BLUE",
+      "label": "Chapéu arcano azul",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/wizard_blue.png",
+      "gitBlobSha": "b94de5b697951caf9acbdc88bec5707789a3d956",
+      "bounds": [9, 0, 15, 7],
+      "placement": [6, -7, 45, 21],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAjElEQVRYhe2SwRGAIAwEg5VYkiVQAiVYgiVYgiVYCnZAB/i4iYPwIfLxcfuBzCS5S8DJOLm4O2uxuaARX7NIuhBts7nnZBKr4xAhniLEQyzz6vwhA5gUTfMjLgJxBRtA3rJ3mbCs673uGjWi5+G7+lv/ACbyZyusQPhLb7OR9k90vjshhBBCCCGE/IobrNIvK/xpHIcAAAAASUVORK5CYIIAAAAASUVORK5CYII="
+    },
+    {
+      "value": "H_WIZARD_PURPLE",
+      "label": "Chapéu arcano violeta",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/wizard_purple.png",
+      "gitBlobSha": "d564e8f1aed4f2ce66b3c58c53ffc747373d9bb8",
+      "bounds": [9, 0, 13, 7],
+      "placement": [10, -7, 39, 21],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAjUlEQVRYhe3TQRGAIBCF4V8TGMEoRjACEYhEBCMYwQhEoAFewHF0dHQ9eHnfRcZh3y44NnyTd+vGEmAqqs1HAgAdPYHBlNlamztmABKRwIBjprzLN3Un1hvInrgNkIhMOFPmm83byXxpmg5DLOWTvMl9uvF04rreP6syyKNs0w1c1H7+I0RERERERH6xAgqNKxf35HhaAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "H_WIZARD_RED",
+      "label": "Chapéu arcano vermelho",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/wizard_red.png",
+      "gitBlobSha": "64d59f75c3b95349377cc3a539dc7610e1e75698",
+      "bounds": [9, 0, 13, 7],
+      "placement": [10, -7, 39, 21],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAdUlEQVRYhe2TwQ2AMAwDXRaBURiF0RgtTBI+iVQhkFrnwcf3StvEjiy1oYZ3dWMEqKE0dwBXHDZSc6maW5gbgDPeZoTYBNzC1OLiIDVnmv1ZZPy5CLPEaKMbgLUzTlMA2N8XGdKmEviYLf8IIYQQQgghhPiFG2eCHGfkxOPQAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "H_WIZARD_DARKGRE",
+      "label": "Chapéu arcano verde",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/wizard_darkgreen.png",
+      "gitBlobSha": "a3ea3de4c65b3bdbbbb4028542600efa1fe6e46f",
+      "bounds": [9, 0, 13, 7],
+      "placement": [10, -7, 39, 21],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAmUlEQVRYhe2TsQ2FMAxEj46SktIjeISMwAgZLaMwQkagpExJ51+gICgQYJB+c69JivPdxVIavMN298Zj4Bqq4UMCphEAFDnlLzwfhZtGNQliAEyCWK+94biVS7xtTaOiTAVLWQAAc55dnk/E28uGtJ51/bWIp8RdoWlUSMiH4BrYdu0m3BW55e3awMns6x9BCCGEEEIIIX/hB1wkNw8I49XZAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "H_WIZARD_WHITE",
+      "label": "Chapéu arcano branco",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/wizard_white.png",
+      "gitBlobSha": "8c8859d60d5508f0261f09069d6158fad05b767b",
+      "bounds": [9, 0, 13, 7],
+      "placement": [10, -7, 39, 21],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAiklEQVRYhe2TwQ1DIQxD/TsBIzBCRmFURvEIGSEb0BOIf6j6Gw69+ElIHBI7MeLCGWO7XxmBVNM0jwjMY2YpzdeJubvD3WFmIIneO3BP5SvZBAbJtT0AtNZSmr8Ur82m6f4EEZEa4mnhIIla683c3QEApZRVuA3ySDuVwIfe4x8hhBBCCCGEEH/hDenmRidH5M5/AAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "H_WIZARD_BLACKGO",
+      "label": "Chapéu arcano negro",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/wizard_blackgold.png",
+      "gitBlobSha": "adb6a644777c14deba22769c73be9e75f5072be2",
+      "bounds": [9, 0, 13, 7],
+      "placement": [10, -7, 39, 21],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAjklEQVRYhe3TsQ1DIQwE0PsbMAojMIrHyDgpMwYjMIJH8AZO8RWLIpHAFGnuSUgu8GFZ4sIZn+orE5Bq+jwuIjAzmBl676nM7AAuIlBVmBnGGGitRX2Quz7A8wH3DtfXXQNxtuxMGuHz6gFErarbuasXvdYKACilxKPfTIMsZac28KP3+EcQERERERH9xRvZwUN3Vl/aigAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "H_HOOD_BLACK2",
+      "label": "Capuz da noite",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/hood_black2.png",
+      "gitBlobSha": "7edc627df73d06e16d583594f289a14a42d0a1ee",
+      "bounds": [10, 1, 12, 12],
+      "placement": [11, -8, 36, 22],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAuklEQVRYhe2TUQ3DMAxE34agEALhIBTKIAxCoRRKIRRCIISB97Gk6v7mpps2yU/KR6TEd7Ev8OdYXYe59ohLIqXUjHzdAMMw9FwH4HLwno3jSCkFgFIKOeeeen4DkmwBm8FSSt1ZcBtYqglJNp0QRreBszpwZGbb/FsGWhjXdXXX9BowSS+iQFcYPd/Qlt2mdWAvDjDVs+8WdY9gqcXv0iYKcHu+nOnDI9iYq5Fc917hIAiCIAiC4Gd4AC8vVZQBP0G3AAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "H_HOOD_CYAN",
+      "label": "Capuz de gelo",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/hood_cyan.png",
+      "gitBlobSha": "270c0baa7eef636bc425669542877bd5d20b0618",
+      "bounds": [10, 2, 12, 11],
+      "placement": [11, -8, 36, 22],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAl0lEQVRYhWNgGAWUgf9QTDZgpMjyhAMQ1gIHSs0iy3KEzwMWkB0STGQ7QcGebK3UcQCVAPkOeHCQKg4gJ+H8Z2iARveHhwjRDw/ISoykOgBiOcxiAXkI+8MDhAoSHUGKA1AthwFky2HsDQlEm016FMCyn4ACwlJkR2xIoGkUYDoE4Wu6FkSjYBSMglEwCkbBKBgFo4BqAABjrzIXSJgfowAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "H_HOOD_RED",
+      "label": "Capuz rubro",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/hood_red.png",
+      "gitBlobSha": "1e283b88311f1761f5573061b13c8b720dc01097",
+      "bounds": [10, 2, 12, 11],
+      "placement": [11, -8, 36, 22],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAiElEQVRYhe2T0QnAIAwFk07SUTpKR3EUR3GUbGJ/0pJKC03iT+EdCEE07xQlAjm6jjCcCa9a7PleofDr5CVxE0vUQKIbZwnMIiywThKIPJzetBAzKURUAj29Ar2Z4FVrK+KV8Ajcwk/koa6O3p43wBsRy4uECeev4eRZOFL03w/BAAAAAADgfxx+mB+Mu843VQAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "H_HOOD_WHITE",
+      "label": "Capuz de marfim",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/hood_white.png",
+      "gitBlobSha": "3f344a6578654c8310cbf15f0f11d27672fbe6ef",
+      "bounds": [12, 1, 8, 8],
+      "placement": [17, -8, 24, 22],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAd0lEQVRYhe3TsQ2AMAwEwIdJMhYlY1B6BEZIyRgZgRG+zBahiWhowBZCSH9SmhS283KAn2v9uA2R5uQGAEhpctcaI83JCrLCbAacSXgHOJWyR0s81kpZL6/NeXHtQziBKNcAZL1196oeOQDAbA59RRERERER+dQBji8lmD9LKA0AAAAASUVORK5CYIIAAAAASUVORK5CYII="
+    },
+    {
+      "value": "H_HELM_PLUME",
+      "label": "Elmo com penacho",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/helm_plume.png",
+      "gitBlobSha": "2b059b5fc79f8527b292236c8e4d96dc19930e69",
+      "bounds": [13, 0, 9, 9],
+      "placement": [16, -8, 27, 22],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAsklEQVRYhe3SQRGDMBCF4Z8qQEIkICESkIAEJCAhElIHSKAOImHrAAfbQ9PplOmhSTj0sN+FIYG3m9l0tNPDe1fyc9HH34orcAc2QIClMPfSWvwKRMBXhrQ0wI33qbfcxPLcOo7ldBpCUBHREIKO46i5qEp+/hpUewe07/uPhX3fX3laklvdgIiQUiLGCMC6rlV51XcgpcQwDHjvcc7VxjTRaZp0nueimRtjjDHGGGP+zgMAZzh9icwxHwAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "H_HELM_GREEN",
+      "label": "Elmo de esmeralda",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/helm_green.png",
+      "gitBlobSha": "446d2d00d2cfaf6a641fd91c9a423afb7f2e2eaa",
+      "bounds": [13, 2, 6, 7],
+      "placement": [20, -7, 18, 21],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAW0lEQVRYhe3TwQnAIBBE0SGVpBRLSSmWYml2Eg9K8DwTkst/sODJGVhWQuZeYzui8CapPkU+LTDD+5qwhFegboGXvwp/Bef27vYvQYHmh75lrqHklwAAAADgVwPWjxU75qfmBAAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "H_HELM_RED",
+      "label": "Elmo escarlate",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/helm_red.png",
+      "gitBlobSha": "fd1b7ff9ec5ef7d719f9a0b0d123ccfcb34cbfb5",
+      "bounds": [12, 0, 8, 7],
+      "placement": [17, -7, 24, 21],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAfUlEQVRYhe3SoRHDQAxE0R9PCjEUNDRMKS7FpaiUg4GBgS4hMEwBNxOUAK+ZZx9aJO3cCXT1J+8yqMu3+bu4Mo6VUJbXAtUmKqPnjF5m77Cr2uIWkI+e1xnaS5sjFdje0J6QcAEY79QYWgFFLT+eekX7AvUIzczMzMzMzuMDEYQjk0QIS4sAAAAASUVORK5CYIIAAAAASUVORK5CYII="
+    },
+    {
+      "value": "H_HORNED",
+      "label": "Elmo com chifres",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/horned.png",
+      "gitBlobSha": "c765cc9f046155a3e692be69e67129cff8dd7057",
+      "bounds": [9, 2, 14, 6],
+      "placement": [8, -4, 42, 18],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAjElEQVRYhe3SvRHCMAyG4VdMkY6U2QKPw1gZgRHCJk7nMmU6URiTg4MjTuj4njsX/pPks0D28fvY7FCZ7GnuATy83/t1Ae7DI7CX5Ncpj7572VvOfmVrKy2BxwQxwekCNuT7fYe3Z2gbODZgYX3smi8wCzl5TPnlRZyX9ZrkW31qvN0NKSIiIiIi/+kGAkwziHqd6EwAAAAASUVORK5CYIIAAAAASUVORK5CYII="
+    },
+    {
+      "value": "H_YELLOW_WING",
+      "label": "Elmo alado",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/yellow_wing.png",
+      "gitBlobSha": "9013aa3b21ea98f564649d0bb6c9d34b69f1b15b",
+      "bounds": [11, 0, 10, 9],
+      "placement": [14, -8, 30, 22],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAnUlEQVRYhe3TzQ3DIAwF4EcnYKSMwAiM4FE8gkehG3SUbOAeUBBVDwlWeqj0PgmJnwMPA0CMX5w79Yhs7m1sONo099MA7g14vvpAVSEiY7HpeohIBQAAZgYAyDlDREaoVasBUtp6Z9/3jwYAWy9GikW5zs3sq8y11uM9LAldwXHiO4TfgIj43L8z1BkH4Ko6ApRS5i9JRERERET/5Q0UtUAZHj4mbgAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "H_ART_DRAGONHELM",
+      "label": "Elmo dracônico",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/art_dragonhelm.png",
+      "gitBlobSha": "08ae70a4fa80edebd30891a40fd3c0d603953afe",
+      "bounds": [11, 0, 10, 9],
+      "placement": [14, -8, 30, 22],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAeElEQVRYhe3T0QmAMBAD0FQczNEcpaPcZvHDoxylflyhBSHvK6iYqAjM40dOOSZL6ZFdTo858/0lFNyDCwig5G6bW0B/avNMz/HcOgQqAZKtMOa6fEAY0b+BPeVhxOgT7EPg8mLzPDcg+Rc05S20/piIiIiIiPzPAxGsTwrNTKTFAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "H_CHAIN",
+      "label": "Coifa de malha",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/chain.png",
+      "gitBlobSha": "75315b749d8e675c8a2a43df4af4bc8bf00c453e",
+      "bounds": [13, 2, 6, 7],
+      "placement": [20, -7, 18, 21],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAdklEQVRYhe3SQQ1DMQxEQasqkEAwhEAKBEMyFEMwhGWwvfQDaFLltCP5Gj9ZMZMz/M6218lyABYRT8hV7G5mJrubEXF8iZ8D3J0kmZl09/sBmUkAjAhW1XbAe7dgjGFzTjMzA7D7zJmq4lrr+gcUEREREZG/+gB/4Tu8/y5HcgAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "H_VIKING_GOLD",
+      "label": "Coroa viking",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/viking_gold.png",
+      "gitBlobSha": "1ba2f281511a54d6ebb1bce8650e9c3c05e56a7a",
+      "bounds": [10, 1, 12, 5],
+      "placement": [11, -1, 36, 15],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAYElEQVR4Ae3QwQmAMAyF4YzoSI7jEoGOIlnkt9KKxXoSchDeBzk0l/dS+xte3vMuCRExBgJtxp27k1riCqDUWeqsxr4Zc8HEXzhLwF0AWrHs67t+8QPFPoWLiIiIiIjIAStMTQJu/ARlAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "H_TURBAN_WHITE",
+      "label": "Turbante branco",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/turban_white.png",
+      "gitBlobSha": "3350d1c164f60178a7ff4360350f0910e0b9076b",
+      "bounds": [12, 0, 9, 6],
+      "placement": [16, -4, 27, 18],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAkklEQVRYhe3SMRHDMAyF4T/XJTAMwzAMRRAKITA8CkIgGMJjok5d2qEXZay+zYOedZI28uLjvWVCUkVASAJgrYUkzOxO3uXPw93DzEJSSAozC76n8lOm45CEu9Na4zxPAMyMtRZjjEu5j0QDz9Yakhhj0Htn33fmnKk1pG/gOA4AJPG+B3e/k1lKKaWUUkopf+oF5us/CeCzznAAAAAASUVORK5CYIIAAAAASUVORK5CYII="
+    },
+    {
+      "value": "H_TURBAN_PURPLE",
+      "label": "Turbante violeta",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/turban_purple.png",
+      "gitBlobSha": "a55b929c2cd78d542915259b42ab797ae98aa480",
+      "bounds": [12, 0, 9, 6],
+      "placement": [16, -4, 27, 18],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAk0lEQVRYhe3SQRWCQBQF0IvHADaQCDSQCDaAKEQwAjQwAhGIMDSYBrhhpQsP49J/d7OY9/75M5Vy29u5KgkpuoRt2PuzVZaM2qK8U2l5tlpMLq5qN3cjn1v56lwwAMiSWmsxgUan1nqoNwc2UfIEW2+WJY1uH2aVzJ76w5nFf6A37+VJlsBs+CUzhBBCCCGEEP7UC4X9JoiuE3zuAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "H_TURBAN_BROWN",
+      "label": "Turbante do deserto",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/turban_brown.png",
+      "gitBlobSha": "edc280a187afbc7bb3a5c30c154bd4f29d3db449",
+      "bounds": [12, 0, 9, 6],
+      "placement": [16, -4, 27, 18],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAkUlEQVRYhe3STQ0CMRCG4XdRgANWAhIqYR2AE4oDJHQdIKESKqHroA6GwyQcuHWufE/SpD/pN82kC3H2s14iIaFLgFn2yTGgdri/Y3mnaPFjwLPC5Qy3K+TkZ7NhkQ6YZdgbpBVK881H8ketr7nc0APKBn14UfDCpUGu85nhP1A2n/ThA77diGaKiIiIiIj8qQ80fykVb5ZY+AAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "H_BLACK_HORN",
+      "label": "Elmo sombrio",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/black_horn.png",
+      "gitBlobSha": "0413470a773b2c0aef4ca849ca760a96ab48ecd1",
+      "bounds": [12, 0, 8, 9],
+      "placement": [17, -8, 24, 22],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAmklEQVRYhe3S0QmDIQwE4GvpAI6QETJCRnAER3UER/hHuA3sixVaKPS/lj7lA8EImkMCaOZa7+qPXZXmtVa4+278Up9yEwKglAIAMLOnWqH8AI7jAEm4O8wMvXc5wEW8N1trGGPsg7VX3zsfYIWYEfEYQGkI5QCttd3Y3eUA0hACAElEBEiCpPrMd8xsmtlfvz6llFJKKaX0c3fV2jbY3FNLLwAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "H_BLUE_HORN_GOLD",
+      "label": "Elmo azul e ouro",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/blue_horn_gold.png",
+      "gitBlobSha": "576acc56db7b0ffb1f549a6503b411fe2e1109db",
+      "bounds": [11, 2, 10, 6],
+      "placement": [14, -4, 30, 18],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAdUlEQVRYhe3SsQ3AIAwEwHcmySiMwggZgREykkeBLiUbOA1CiBTBRVL9VdhIvGUBkJ9N57l22bzhpkNwMiBqr4e7ZeIcoA8h2nJqAWqGxQAJ/je9GwAAlKsFJxGcu/TeTwxHfq456vwfPh5irUdERERERPTqBvqCKRnKZJoKAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "H_BROWN_GOLD",
+      "label": "Elmo de bronze",
+      "slot": "headAccessory",
+      "sourcePath": "releases/Nov-2015/player/head/brown_gold.png",
+      "gitBlobSha": "578cde6c3f137f2e8fedd888d9f0bc6ff193f3ab",
+      "bounds": [13, 2, 6, 7],
+      "placement": [20, -7, 18, 21],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAeklEQVRYhe3ToRGEMBBG4TfMFUAplJASTiKRlEEJlHASSQkpZSUyEhdEGArYnTnM/83sJCp5IgGJqfe4dZHLf19Y0hPy14BqG1hpk1d/xMcZQN5gmsEOyLv3lECAFUhj26fBH+B+A1baevrvjuuh9sFfICIiIiIir7sA1lIbV6b7qDcAAAAASUVORK5CYIIAAAAASUVORK5CYII="
+    },
+    {
+      "value": "B_BLACK",
+      "label": "Capa da noite",
+      "slot": "bodyAccessory",
+      "sourcePath": "releases/Nov-2015/player/cloak/black.png",
+      "gitBlobSha": "b38732d9faba121b3092550e1d61e343a808de46",
+      "bounds": [6, 7, 20, 25],
+      "placement": [5, 31, 46, 34],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA8UlEQVRYhe2WwRHEIAhF2Z0UQAmWQP9VWIIl0IF7SA4eFD/oZmdn8q8E/D5EQ/To0aMf6xXMq7vqRQxUZu4GVNVd8+1dPKU0DF6xEZ1lA+biURMuAhfirfK2wDQRMYgemOHB64mZqZQC1UcIQL1vpaqUUiIGzgLUAs/u2xykIZCBtreoGVUl5Mv/I4AKJXBM4lVE3IsTnQRYhHLOlYxpmBKIXj5o3tRApP+evGUCzNxd7GsE0MK3EVjNswxUETnnGSg2IjV7nk0CO57fWStMA9EJaDXbxBIBxOCtBCLjaF7Fqtr+XLiLj0x5VMn5l+vN/wCEGGdFWHOZ2AAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "B_BLUE",
+      "label": "Capa azul",
+      "slot": "bodyAccessory",
+      "sourcePath": "releases/Nov-2015/player/cloak/blue.png",
+      "gitBlobSha": "39ecfff43121fa4674de7505c45e361350b9f8c1",
+      "bounds": [6, 7, 20, 25],
+      "placement": [5, 31, 46, 34],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAxElEQVRYhe2W0Q2DMAxEj6qDdARGyUiMwAgeoSMwAhulH/UHQiXJOQ60Ve4HidjnJ8eBAF1dXRdrMOZFLz8LQATGg6WV9rzxxafE8qQxbQAyxW0QZAeeXLg/QA6CBywdmMTgfVKAbkXWv6QDERCiOPDuhGhuPUBTGQDC1QC++nqAzQCO4Nsv6mEHaK5/AAioORnOn+JTAHyVAticgAXAI2O134ZZn6JePMAp+nWA+v+Ccwd4oHtZmBy8X+mCrCLIWy6b/wL9xiGSjSlPrgAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "B_BROWN",
+      "label": "Capa de viajante",
+      "slot": "bodyAccessory",
+      "sourcePath": "releases/Nov-2015/player/cloak/brown.png",
+      "gitBlobSha": "8b028df52b86f03fe8ed36f75622afb94fdc9fb5",
+      "bounds": [6, 7, 20, 25],
+      "placement": [5, 31, 46, 34],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAw0lEQVRYhe2WwRGEMAhFWWcLSAmUYAnp/2QJKcEOsgejhx2T8BGVQ/6VAG9+wEg0NDT0sj7KvGxVTwOQQzgPrCtec0Kbz3M9WGI1dy4DNJtrISAHUkJO3wDQg9AASgemOnhnYiZaFll9iQM5Rnlzos2JktOdBfgKrAUDML8MYC33AMcAhoDbLxlE9w74B2C+thmmn+JHAKzVAjg2IKVtC1r6v4byFnQ3wbUD/gEs3gVTBzRAX8mh2urtg3anMoF/uWj+D93XKyKhLVDAAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "B_CYAN",
+      "label": "Capa turquesa",
+      "slot": "bodyAccessory",
+      "sourcePath": "releases/Nov-2015/player/cloak/cyan.png",
+      "gitBlobSha": "b6eab5b29a4efa819191a0d26e996f7b4d3d30b0",
+      "bounds": [6, 7, 20, 25],
+      "placement": [5, 31, 46, 34],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAy0lEQVRYhe2W0Q2FIAxF7zNvEEdglI7kCI7gCI7gCG6EH40xMQJt7Xtiwv3ho9CeXFoFaGpqelgf47nolc8CEBHCdWRd1Tk7dfFhSEc5lnLnNkC+uBFC58A8q7b7A5QgDIDShkk33pWI9qso5pc4EDFN8uIAO8Fnir2gvwJn6QGIHgZwVvUARwOGoLdf0IjVO/ACAKJbk+H7Kf4LgLNyAMcELAvQ9/lM52sYR14Lk1C1Ay8AcPgv+DpgAPqKdqXeA/wK/qkilK9c7fkNY1UyApCF96gAAAAASUVORK5CYIIAAAAASUVORK5CYII="
+    },
+    {
+      "value": "B_DRAGONSKIN",
+      "label": "Capa de escamas",
+      "slot": "bodyAccessory",
+      "sourcePath": "releases/Nov-2015/player/cloak/dragonskin.png",
+      "gitBlobSha": "a2cf6179574374009b501fd569a8d862030454d9",
+      "bounds": [6, 7, 20, 25],
+      "placement": [5, 31, 46, 34],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAAXNSR0IArs4c6QAAAr5QTFRFAAAAAAAAADQAADoXADsAADwAAD0AAEAAAEEAAEMAAEMVAEQRAEQVAEUAAEcJAEcNAEcVAEgWAEgbAEoAAEosAEsAAEwAAEwdAEwsAEwwAE0AAE0gAE0xAE4AAE4PAE4iAE4sAE8dAE8jAFAAAFEdAFIAAFIQAFIWAFQAAFQZAFRFAFUAAFUbAFYOAFYXAFcOAFgAAFgRAFkgAFoAAFoNAFoPAF0CAF4AAGEAAGEdAGFHAGIAAGIGAGMAAGMiAGMsAGUAAGUiAGgAAGliAGoXAG9YAHIiAHMnAHYAAHZvAHghAHkxAHoAAHsgAH09AIIAAIIBAIZDAIcAAIojAJg6AJo3AKElAMUAAj8AAlAAAlBiBDcKBDkABEsDBF0FBlUABmgACGAfCHxLCH1tCIgICLVWCUYFCkoACl0hC1cADE4VDkcAD0sAED8XEEwXEVElEVsAEW0AEW8AE0AqF1cvGDkAGV0AGjEXGkIiGkglGlAAGlIAGncSGzYmHDdzHz0AIUQaIVEMI2QAJVEHJWg0JlUzJpFVJz8NJ0EAJ1UAKKcAKUkpKU8DKmMAKngALEAALEkALEwALE4AL05HL1ADMFAAMJ0IMVMUMVQUMVcAMWMUMWgUMmMTOUMDOmYOOmoXPU4zP0oAQzw9Q1gARTgORUgASUsES0YATHVyT2ogUGQAVkNGVkgAVkoAVlcAWGwAWG0iWG4iWHsiWH0iWH8iWIMiWVQAWVYAWWMAWWoAWk8LWoCFW0IAW08LW3lbW3pZW45bYIt8ZnVmcJcucZ8Acn4AdIACdVwmdo8AeIs2eZUIiy9gizB5izVgizZ5i0OSi09gi1yDjTVgjZQ2jjV1jkBkjkCGj4EAkidykqaSmzV4nTdko06RrTp7sUdnuKBUvEdkxIIAyNNNypsAy0l5zkua01B95WWD6HG+6WGHoUVECwAAAAF0Uk5TAEDm2GYAAAGWSURBVDjLY2AYgYARDPDIH+OrZ6q6jFMF49XEJRtLOVWn4VDBmFLH0iDYX34z6RR2FYzPfMRyqgX2sV05hEPBQa99aiUb+TmUX2JVwJh820F745TWpn17YlKxqGB8dLJyQaxTd7a+zdL2G48wVTAGX6tZrCS8UXrtpI3CC7WwKLjlK2uWKdXsuF1BTnvVaSwKdserlE3VE67aOCNX6MlRLAqOeB63SMsw4OQt2BhhfR9DAWPCvdCd9sJV87j2ic+UWe56ghHDjf59W2fnipdM7uDO17x5bj6GgpYLtsZFGyOaXdg3sooWP8XwJ+OjKLsDljMlhefsYq5V33fXA0PBkfMrOrnzo+emxzXy6Nt4P8RQ0BZyXWMj695F+xVnyizrufiYEd2GByA3ZuvarK7IMuEW7n10GFUFY7gzyI3SayZsMlo3caOBrEcXmoKA3SA3Om4TMXXbISG3Vv5FIJqCoDsrOg3zqzbMytPZPN1xu9V6dzQFLX5hGltZOXkLt0Ram1dtXHkWLSAYn19iRAGPzqB7AxcfANcUkSBX5nzqAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "B_GRAY",
+      "label": "Capa cinza",
+      "slot": "bodyAccessory",
+      "sourcePath": "releases/Nov-2015/player/cloak/gray.png",
+      "gitBlobSha": "54ad2b5e79229d900ce0c818bcb637942652cfe9",
+      "bounds": [6, 7, 20, 25],
+      "placement": [5, 31, 46, 34],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAx0lEQVRYhe2WwRXDIAiGaV8HYRRGcRRHcRRGcRN7qMmhL0YgtOHgf0Xge78QA7C0tHSzHsa85lXPAtAQ8TBQa1XXfGqbp5SGwR4buXMZ4LS5FULlADNrjvsDzCAsgNKBGQ7ekYgISimi+hIHWs5Z3Bzg40TPmc6C+gq8pQYgonsBvBUeYB9ARFTbLxnE8A7EByCiS5vh+in+C4C3zgD2DWBmmL0F39fQ34LpJoR2ID6Ax7vg6oAF6CU5NFq9bdB+qQbKv1xt/hsbcT4iC63EgwAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "B_MAGENTA",
+      "label": "Capa violeta",
+      "slot": "bodyAccessory",
+      "sourcePath": "releases/Nov-2015/player/cloak/magenta.png",
+      "gitBlobSha": "681971c99be11fa44375df1a5dab764780f027c9",
+      "bounds": [6, 7, 20, 25],
+      "placement": [5, 31, 46, 34],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAyklEQVRYhe2WwRHDIAwEN5kU4hIoRSW5BJfgElyCS3BH5BHiR8YYRJRYD46nkNg5iQHo6uq6WLfGvGhVrwUgBsJhYGNT17xrDx8Zs8EUy7nzNcDp4a0QKgcWFs12e4ASRAtg7cBkB+9IgrxbUaxf40CcmasPh5cTKac4C+oWWEsNIMi1ANZyD7APYCCo7a8ZRPcO+AeQtP4GYP0euG7BfgNWVgaG00KfbZiYgPJNcO2AfwCLd8HUgRagR82m3H8g/YJ/qojyl6vNfwJzxTICVZXNNAAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "B_RATSKIN",
+      "label": "Capa de caçador",
+      "slot": "bodyAccessory",
+      "sourcePath": "releases/Nov-2015/player/cloak/ratskin.png",
+      "gitBlobSha": "774dca6393a9dd34f15b94c0bb034f6f0e443fa4",
+      "bounds": [6, 7, 20, 25],
+      "placement": [5, 31, 46, 34],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH2QYZECMNh4qiXgAAAapJREFUWMPtVr9Lw0AU/gyF0jmgJIMNFArpaLeAk7h1C3RzderW1cG/w00ENzcnHYUOQlcDhUB0SKCQuVSEc7hGc8ml9yMRlzwISe7y7r73ve+9C9Baa639sx3oODkWCG88StTX6+hs7hyxY73uzyNRBWEo7k/80/LgZkvvuznyJwAcC2Q+BcbD6m8sE5hP1UAoMfD2Xj232QJJuh9gEynA3bMewFoAHAvEPWbzXSFCXN8C91fyaZABQCYeEMb8zYtpGNgUxMyXAyHHwKF444yFDKTIR1kDtknv4yFLeV1TEmGc8vPO00a0brgTykStw4yIATLzaTRhDFxOaLMpRlzMPwB4rpwQlVKQpOKoRZWiDMBzxSBkfbUZyBbitdmzE2DUZ5kY2MAiaLAK8ovx2m2mi31+2gAWQbmp5PPMS0kYN6MBslMxbh5pBSxXfAEmKXBxzjatp1f6LDoXjCa6WdURLNOOpatARv3FkozWbPesxYBl/oqt16XXqE/H4lSfPUMUfaZkHgN59S9XVAeq7bgjU36fX8DDS3k++GDfed/IHkqVlaD6l6vq/w34cIEzw86mbgAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "B_RED",
+      "label": "Capa rubra",
+      "slot": "bodyAccessory",
+      "sourcePath": "releases/Nov-2015/player/cloak/red.png",
+      "gitBlobSha": "4a77949f18090360072920a25fca18b2f9c050f3",
+      "bounds": [6, 7, 20, 25],
+      "placement": [5, 31, 46, 34],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAx0lEQVRYhe2WwQ2DMAxFP1UH6QiMkpE6AiMwQkdgBDZKD7VyQHWSb9ziQ/4FCcf2048DAYaGhi7WZMzLXvUsAHlWAruh5o1t/qwEJaa5cxqg2twKQTnwYhb/AqAFYQHsHRh18L4poWxFs36PA3klmgMfJySnOQv0FniLBkhXA3grPEAZwBm8/ZJbHcTwDsQHSDh3Mlw/xX8B8FYNoJyADcCjUei4DYs8pYZ6EkI7EB/A47/g6oAF6N6zaFXe74aGrDLIWy6b/wYetSGSa9lrLQAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "B_WHITE",
+      "label": "Capa de neve",
+      "slot": "bodyAccessory",
+      "sourcePath": "releases/Nov-2015/player/cloak/white.png",
+      "gitBlobSha": "d554188d879dea9d532a279d3ddb318853c7b4a8",
+      "bounds": [6, 7, 20, 25],
+      "placement": [5, 31, 46, 34],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA2ElEQVRYhe2XzQ3DIAyFX6sO4lEYxaMwCqMwCpvQQymHKPzYcUsi5V0tm0/PNiHArVu3FuuhzMtW9TQAmZl3AyEEcc2n9PAYYzNYYi13DgN0D9dCiBwoFptK2oIuhAZwdmCag7cnZoZzbqr+jAM5pTR9OPBxouQMZ0HcAmuJASSt+AmAtZYDvAbxOoDOORCRqHhKCUSU0dmG5Q5cH4CZD22G6VX8FwBr9QDqBsQYhxuwbYP3HgCGV/KpHTg/gMV3wdQBDVDvwVCHUHoFf7XJV/0CZAhfudL8N5zzTKKJVZeTAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "B_YELLOW",
+      "label": "Capa dourada",
+      "slot": "bodyAccessory",
+      "sourcePath": "releases/Nov-2015/player/cloak/yellow.png",
+      "gitBlobSha": "e9dd8464f94e277ce033135f650693dd17ed3a0e",
+      "bounds": [6, 7, 20, 25],
+      "placement": [5, 31, 46, 34],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAyUlEQVRYhe2WwRGEIAxF484WYgmUkpIswRIswRIswY7YgwyHHYH8GDUH/oVDIHnzSRSirq6ulzUoz0WrfBqAGMJ5YN/xnB+0+DSVgylWcucyQLW4FgJyYF2R3TcAtCA0gNKGKTbemZjzVTTzSxyIyyIvTnQ4kc40ewG+AmvBAMwvA1jLPUBuwBBw+yWN6N4B/wDM1ybD9FP8CIC1agB5AraNaBzrif6vYZ6PtTUJrh3wD2DxXzB1QAP0lWwqvQfSK/hWRQJfuej5H4Q1MgLSsj7zAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "W_SHORT_SWORD",
+      "label": "Espada curta",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/short_sword.png",
+      "gitBlobSha": "1208e74e09a98657807f29d21c27195660cc0dd9",
+      "bounds": [5, 6, 3, 16],
+      "placement": [44.5, 31.5, 4.5, 24.0],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAYElEQVRYhe3TsRHAMAgDQC77D5URGIERYAKlcGuSyqiIfgHpjGUmIj1MhFxduLuPldgWyExQCwAYKdCdwKrqdPar/7xAWyAiuAXYEOv+tBkKHTD0B/oV3Kejv2kBIiIjHvtAKRkZJDLUAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "W_LONG_SWORD_SLA",
+      "label": "Espada longa",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/long_sword_slant.png",
+      "gitBlobSha": "fe62ef5ed9cd24c90b906f88e94a1c45a73c77d8",
+      "bounds": [0, 0, 9, 21],
+      "placement": [37.0, 22.5, 13.5, 31.5],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAJ1BMVEUAAAAAAAAAAAAvLy9AEABkZGR9fX2NaBG2trbQ0NDj4+PkrCb///9ow1qsAAAAAnRSTlMAmmZJt2IAAABLSURBVHja7Y+xEcAgDMSeN2AC++/LBlaXNFFr3essWTUeBmGSsAIasWjiIWFjY2PjhT8mCtjAiRGuhTjZqnueDgl3EWQ4TYZ+vuYCtiAA9+aXivkAAAAASUVORK5CYII="
+    },
+    {
+      "value": "W_BLACK_SWORD",
+      "label": "Espada negra",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/black_sword.png",
+      "gitBlobSha": "ded1551eaa8495a12cbb6ca69a18eb7cc29dd968",
+      "bounds": [4, 0, 6, 22],
+      "placement": [43.0, 22.5, 9.0, 33.0],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAjklEQVRYhe2WwQ3AIAhFf5oO4CiM4EiM4AiO4iiOwAhuYC/trXiDmpSXePHyXwQDgM68jymHFl5rBTM/Iu4CAIAxhmX2WiClZB6+FPAiSrB3Cf4t4NGASwEAEJHvBLZ4ga8EZmsNIoKcM4gIMBxI59tl792tBMG2zFLKZGbztUz9hkTkNhE1XJbSIAiC4ALdvSwn1hIJugAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "W_SWORD_TWIST",
+      "label": "Espada ondulada",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/sword_twist.png",
+      "gitBlobSha": "b96b78324c509a080227e3c09d7a0b2cbc651f8e",
+      "bounds": [4, 0, 5, 22],
+      "placement": [43.0, 22.5, 7.5, 33.0],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAh0lEQVRYhe2Uyw3AIAxD3U7AiB2NETJCRmEENnAPFbeGU0mqNu+GQLJxPoANJ3ePsVviIuJiwjKAUspqbROqKhFZgsjfD9hac0nB7IE34JLCNIHe+0rtKW6T8MoeiN8DkbUfUETcUrg1AKdFtBnigOp1Og7rXfJtiFqDp4AMNYBo8SRJkv9wAv9cPw/kv0UtAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "W_RAPIER",
+      "label": "Rapieira",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/rapier.png",
+      "gitBlobSha": "59f4d140d86a6dd606f4832cae36fa7a70ac106a",
+      "bounds": [3, 2, 7, 19],
+      "placement": [41.5, 25.5, 10.5, 28.5],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAANlBMVEUAAACYeSm2trbQ0NDj4+MAAABkZGRlURt9fX2HZhiYeSmYmJiyji+2trbLojfQ0NDj4+P///8rijkpAAAABXRSTlMAAAAAAMJrBrEAAABNSURBVHja7c9BDoAgEEPRolYQVLj/abnB/IUmbuy2L+mM3ompH95icHl5CLpXkcArGfAE/QGgESgE9hj4rkfcWyIA4hQkuWaasf58nAmXbQGzKsMNtgAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "W_SCIMITAR",
+      "label": "Cimitarra",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/scimitar.png",
+      "gitBlobSha": "231727d3d716dfc74726d77f007ddec716e21a9c",
+      "bounds": [0, 0, 9, 21],
+      "placement": [37.0, 22.5, 13.5, 31.5],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAP1BMVEUAAAA7OztkZGRlURt9fX3j4+MAAAAAAAAAAAAAAAA7OztAEABkZGR9fX2NaBG2trbj4+PkrCbt4HXw8PD///9gyWaVAAAACXRSTlMAAAAAAACBhprukK+BAAAAZElEQVR42u2PSRKAIBADgxsGWeX/fxV8QOboxb6mK5nBhNCwcpd5SdxE7muM0mBPgU4U9HdBF3gnX5gDUhgLWohcoA19A3wxK4YBwwg8rY52SKHdlHnGBQmnoFktg5mWgZ+veQB7ZwOMnUloSwAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "W_KATANA_SLANT",
+      "label": "Katana",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/katana_slant.png",
+      "gitBlobSha": "ac4056a4216a25a57d20a4bc158a6eb18b22d44f",
+      "bounds": [2, 0, 8, 24],
+      "placement": [40.0, 22.5, 12.0, 36.0],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAfklEQVRYhe2VsQ3AIBADDZNmtIzCKIzABk4BBYkgSYM/iv4aGiSfDDzAGUJM7MNJyiXi8xYXcAEX0MKcMyGcBeYNuMAI6T0YNlBKUWTPBSr6n7FLJoHN7AgCEBTZb0jLW7h7hgT2ttrA1oCZAAAwVYFlEp+chFdMj8BxnP9zAHuVJ1eoGBkrAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "W_AXE_DOUBLE",
+      "label": "Machado duplo",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/axe_double.png",
+      "gitBlobSha": "f240cc4e1af6e96188b9caf1414a74e28f53aba3",
+      "bounds": [1, 7, 10, 21],
+      "placement": [38.5, 33.0, 15.0, 31.5],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA8ElEQVRYhe2Wuw3CMBCGfyMGSJkCCY9gNknBEJRsEI/gUW6EbMCN4IKCIZCOAvIODyEOkOKvSc6R8n/S2bkAiUTiD5En9UdZDMOYuQ6VQa0uIMyMqqoAAH5vAQBEBE0JMwyPMSLGiHx5wOm8gbUWWZahLEsYY8zDt73BsAU/RZhZQggCQPzeXq/ei4iobsSeAG6brxYAoCrQbYFxzgHtvmgfKPR+SqAXfjrKaC0xK2S3XdenQJXRLKhv8pWZXNcUuDd4hIjUJEaf4hBCr/bea+Q2vDyMnHMoimKmw4iIvnIiGgl0/oi+Gd5IPKkTiY9yAXMdjI7F411lAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "W_BATTLEAXE",
+      "label": "Machado de batalha",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/battleaxe.png",
+      "gitBlobSha": "2996e997b4deee43b542d65d3b0b73f111946530",
+      "bounds": [0, 0, 12, 27],
+      "placement": [37.0, 22.5, 18.0, 40.5],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAANlBMVEUAAAAAAAAfHx8hISEvCwAvLy82HARAQEBDQ0NVKAdkZGSEhISPRQ+UlJTBwcHb29ve3t7///+F0zmKAAAAAXRSTlMAQObYZgAAAHZJREFUeAHVjzsOwzAMxR6rfhQ5jnP/0zbILnkwOpSLh0cQliR0gxI4kLifZHcDxzwxOJuHd/c2MiGaW7cWY1Y400I0C4sY1S8f+FHdeQn5LqFLQBW8UAkftFjwWiB6TIwN1Tz1a4H32hXzgthnwrZcCFSD/pov1E8DKrvyW1MAAAAASUVORK5CYII="
+    },
+    {
+      "value": "W_LARGE_MACE",
+      "label": "Maça pesada",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/large_mace.png",
+      "gitBlobSha": "d30bf24e1a81d2b150ad5f38575cb11da07053a0",
+      "bounds": [3, 3, 7, 19],
+      "placement": [41.5, 27.0, 10.5, 28.5],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAkElEQVRYhe2W0QnAIAxEr6UDOIojOIIjO4ojZAP7USxV1P40UUrel0jgjlwMAsrCJAmRvSOcnHP3mdPAVotba4sLIkKMsVX7Ca0OiHLUF0Q0w0dBnoGcP+sMtCKos2bJfmQAAGCM4dR9NyDFugakXsP0DrQmPHnvAVxdCCH06pR/81zFrEzfhCNEfkSKoijKCcjzJE3zgJMuAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "W_MACE_RUBY",
+      "label": "Maça de rubi",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/mace_ruby.png",
+      "gitBlobSha": "6b857349d152fa2423bb44b3b2f4d8d337c8eae1",
+      "bounds": [3, 3, 7, 21],
+      "placement": [41.5, 27.0, 10.5, 31.5],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAIVBMVEUAAAAAAABubm5vb2+Pj4+fAQCfn5+vr6/Pz8/f39//AwIIOtTbAAAAAXRSTlMAQObYZgAAAEhJREFUKM9jYCAHMAqiCYiUCKAq8JyuiCqwtHQhmopIVBUMQkmoZjCItaEJMBoyEBIoJCjgSMgMcsLDkKAt6AJCTQIEwnRQAABPIwiFRFzoiQAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "W_MORNINGSTAR",
+      "label": "Estrela da manhã",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/morningstar.png",
+      "gitBlobSha": "dc5c408ad013a5891938e8e744e8c2cda4cf654e",
+      "bounds": [2, 2, 9, 20],
+      "placement": [40.0, 25.5, 13.5, 30.0],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAMFBMVEUAAAAAAAAfHx8vLy82HAQ/Pz9AQEBPT09vb2+FhYWPRQ+Pj4+vr6/Nzc3U1NT///9fv1XaAAAAAXRSTlMAQObYZgAAAFlJREFUeAHtzkEWAjEIBNEuEDGTjPc/rjfoLDQ7/7oetH4FWXDjEt4dvTBBV0ZhDlTekcMUnZHlXqzOGHYlA+QQyCJ3wfPLC8z12hQX8h46HOw3MJGHTvv7AJfVATnKOoObAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "W_SPEAR",
+      "label": "Lança",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/spear.png",
+      "gitBlobSha": "dd4759c4eab97164d9858e172df80c0b4acfd4fa",
+      "bounds": [4, 1, 5, 31],
+      "placement": [43.5, 28.0, 6.25, 38.75],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAALVBMVEUAAAAAAAA2Hg43Hg5AQEBIJxFOOSdqOhpwcHCAgICRaEqUlJTW1tbb29v////Ybeo+AAAAAXRSTlMAQObYZgAAAE1JREFUeAFjIBIwEpLnZiSggIcRvzwHLwcjQQWUWcHCwUJABTshX7AyMtDaBCbau4GLUHRyEUoPbAwUmsDINiyCmnIFzLQ3gZOR7NwNANbDASoZjFiRAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "W_TRIDENT",
+      "label": "Tridente",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/trident.png",
+      "gitBlobSha": "a47a8ab0c2d6eca2e44a6f4347c9a005b6802bbd",
+      "bounds": [3, 1, 7, 31],
+      "placement": [42.25, 28.0, 8.75, 38.75],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAj0lEQVRYhe3XwQ3DIBAF0UkqoARKppQthRK2k80ltrAc58aHw45kyZx4Mghk2LhQTPJ+mDh67+e7EhDuDkApBYDveBri1xe4AGZ3A5gZ7n4+ZiaBjAUQrbVj/aV7AOAFUGu9jJUAaQnYF3AcSMsAqhKQbdt4GU1t+SZ8BAy34RqAqgQkIAH7AlQH0b8kf8cfhv8rUzwa3WYAAAAASUVORK5CYIIAAAAASUVORK5CYII="
+    },
+    {
+      "value": "W_BOW",
+      "label": "Arco vermelho",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/bow.png",
+      "gitBlobSha": "b48f183687726863eef194722938d6485b16eedf",
+      "bounds": [5, 4, 6, 25],
+      "placement": [44.5, 28.5, 9.0, 37.5],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAZ0lEQVRYhe3W0RHAIAwCUM5JOrqjuQmdwJgfgr3mDSDIhyfQWg5VB49MOMUlTuFUhmcWsOES3x64YAF7gZ2S+YFggaVOPhWo0gu0a3G634Eq2wKPu0AV+wKRf/wHIvL/4HdKOMOb3AuVPSI+/McEQAAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "W_GREAT_BOW",
+      "label": "Arco longo",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/great_bow.png",
+      "gitBlobSha": "d702034d7b7c95a1002159a3669fc4048afa598a",
+      "bounds": [4, 4, 7, 25],
+      "placement": [43.0, 28.5, 10.5, 37.5],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAfklEQVRYhe2WURHAIAxDc1OCVCQhAQlIqAQcZApg/JRwo08AydHQAATBGvQ6+FkRZ/U1MRVvrVElDgDsvcsMbBGfZsDMPLXPMDCCpRTd7FlBZmjTv+sGhhlIKXlrT5GPIJAjz8C2Fhw+Q+kavmoTHm3ijg/JF2TVd0IU0r95Aci1XUUrjXLdAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "W_STORM_BOW",
+      "label": "Arco da tempestade",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/storm_bow.png",
+      "gitBlobSha": "4ab4699dd24cadfd22bf7e1b439c525f2790cb46",
+      "bounds": [3, 6, 6, 23],
+      "placement": [41.5, 31.5, 9.0, 34.5],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAdElEQVRYhe2WwQ2AMAwDDybqiIzYTmQ+8CNP4kjNvSvZstLE0DRNjDJEzkhcUpqJCM055TQhLtkMpIlHM2AlNfqiCSSmcHyII4m1FgBjjK93v2L9+yVITaDwDOywhqHoIoLdj9GLdRDB3Ij0lEJvJ3SKN2ncz35PtMGf044AAAAASUVORK5CYIIAAAAASUVORK5CYII="
+    },
+    {
+      "value": "W_HAND_CROSSBOW",
+      "label": "Besta de mão",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/hand_crossbow.png",
+      "gitBlobSha": "14a53e04ea90d337052fc107788aea35db9c9ab1",
+      "bounds": [0, 14, 10, 8],
+      "placement": [37.0, 43.5, 15.0, 12.0],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAHlBMVEUAAAAAAABAEABfLB2AIACDVy2pdUG3mU/AMADAwMAjsD8uAAAAAXRSTlMAQObYZgAAADNJREFUKM9jYBhpgBGdKyGAIiAm2OKEoiBRREUJRSBIBdUIyRJFVCMExcsF0GwRHKKhBQCIqAPKa0PT9gAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "W_STAFF_MAGE",
+      "label": "Cajado dourado",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/staff_mage.png",
+      "gitBlobSha": "1734197c642d7adaabe5ebfc473110650332b172",
+      "bounds": [4, 0, 5, 32],
+      "placement": [43.5, 26.75, 6.25, 40.0],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAfklEQVRYhe2WsQ2AMBADX0xBx8oZgzEyCnRs8SwQf4XOkci1KXyyksgRmizOPmNT4b1xEorsLdIl4Q2/Ti58eAeOnYiuyexMC+oVYNgFRmD1R4gG7oeILgRI7AIK7Ce0N2AXWEzLf15BBTJM7A3MLUBMM3sDirUJl8AUIKv4BTHDMBpvpTPvAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "W_STAFF_RUBY",
+      "label": "Cajado de rubi",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/staff_ruby.png",
+      "gitBlobSha": "8b7d20c5f61190a0faa428536a4cf6ee18ce3272",
+      "bounds": [0, 0, 11, 32],
+      "placement": [38.5, 26.75, 13.75, 40.0],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABJUlEQVRYhe2WsXGDQBBFP4yLcGYHKoACFBAqVAlXhsMrgRIIKcHhqgJTgIJTpi6+g4WzZEBSsisCvRnmliPYnb//uAWmcHhcKP4lRtjpS/s9+W7C25icosGh1/XzHYhtVsK0EFJU9vYLrDYaSwPGAIadbUvKMag2uv4cARn2YqtKWFICwOkM9EdNdsBfAXWlRcQAwNiYTB1YVyr9kIzS6F4MPicje0Ea9ULqdLX0QXkRF0UNULQV+y3wYdz/JXILKI6n4IICDj+gWwVkTmevMqYwdVfud23BHGYtWSwgOcn/iAJuhnyxKvI8AONLaNGE1nPAPZg6nyt4TgFS8lBqzqN/QjdIuZqKzJlVQHqP1AsFPPMKHnE7AcAKTTjiZsTVKgA4eeAXa96Au51ugoUAAAAASUVORK5CYIIAAAAASUVORK5CYII="
+    },
+    {
+      "value": "W_STAFF_RING_BLU",
+      "label": "Cajado de safira",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/staff_ring_blue.png",
+      "gitBlobSha": "d19fe5d2e97ed7c07fc5d6ceb8ad06823296c6b5",
+      "bounds": [3, 0, 7, 32],
+      "placement": [42.25, 26.75, 8.75, 40.0],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAgElEQVRYhWNkwA7+I7EZcaihCsBm+H+GBiT7Gxhp7gh0y/8zQEIAggsewNg0AUy0MnjIOAAbQAR7wgGaBj9+R9DJ8gGPgkHsAAGFAXYAnQBuB3x4MMAOoBMYDYEBD4FRMGjBfwaHhpFeGY3WBaMhMOAOGI2CAa+OR4oD8AG69IgAwK8p2wY3pOYAAAAASUVORK5CYIIAAAAASUVORK5CYII="
+    },
+    {
+      "value": "W_STAFF_ORGANIC",
+      "label": "Cajado da floresta",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/staff_organic.png",
+      "gitBlobSha": "5748074f53988f1e1c89e78f5f0efadb225d32da",
+      "bounds": [1, 1, 10, 31],
+      "placement": [39.75, 28.0, 12.5, 38.75],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA7klEQVRYhe2XwQ2DMAxFH1UH6AgZoSMwAiNkBEboCIzgUTKKR+gG7oGSptBW6iEOB76EFCKk9/3jQIAdyjxhpzVcNZtYrqrqSvgg82DqYXpOTmHzXBVZTNg1zlWrYqHHBsFG9UnCYnoD5SVoaSLPhb5RCjHNy6FOCVDCF7BX9Rsjg/jA1++BrEsATUDlLfjbgAIN4gf8Gu9TAqYKY6qN/m6gCwHu2s7AoUMA1t/abUNXfTUQA4gALT5EIh/PBr4mvAzsqgc21Xr2gIm8TkMi+d6nBwpYBns34bpqGzwTWEwUQDcD52Jc/ffrX7nE/wD+HpYBUf3nJAAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "W_ROD_MOON",
+      "label": "Bastão lunar",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/rod_moon.png",
+      "gitBlobSha": "2be82f373c98115181f9bb0a98e8e03c9da9b3f3",
+      "bounds": [3, 7, 7, 16],
+      "placement": [41.5, 33.0, 10.5, 24.0],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAGFBMVEUAAAAAAAA2IaBkPaTSRQDXsQD/5nT///8Uu1fRAAAAAXRSTlMAQObYZgAAADhJREFUeNrtjrENACAMw2JK+//JfNAOGRjAq6PIegomH/Q+STpfaFgEC6/Bf6jc6DJMCSx7APp4HOYhAF8cjE/mAAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "W_PICK_AXE",
+      "label": "Picareta",
+      "slot": "weaponAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand1/pick_axe.png",
+      "gitBlobSha": "4492bd0c72c16c3520d1fec10106aadb6c92a22f",
+      "bounds": [0, 5, 14, 18],
+      "placement": [37.0, 30.0, 21.0, 27.0],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAv0lEQVRYhe2WwQ3CMAxFP4iBMlpG6AgeoaOEDTxCmcQ9lIQ0wpUAJ/TgJ/UQK9J/ku2ogOOcGHl+Xblq4TOA6SXSjUsbDADMvCuGELT7P3Orw3NwSml3KddDCGItkQWEmUtwjBEzgAVbG4ioiPSQEGYWIspDJwBkAWSqzgCEiISZzYezDi+1RuDoro1Ee5ZtE96FmYbnNfykp6b9194BPCxTvhFYBgk4p+VoDU1Rh3AUqsB9pIXCkB8Sx3Gcv7MC3JpZjnxoDDsAAAAASUVORK5CYIIAAAAASUVORK5CYII="
+    },
+    {
+      "value": "S_BUCKLER_GREEN",
+      "label": "Broquel de jade",
+      "slot": "offhandAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand2/buckler_green.png",
+      "gitBlobSha": "a0bbc9f11d83f349f5af8ed59319309b43b74142",
+      "bounds": [21, 13, 8, 9],
+      "placement": [4, 43, 16, 18],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAHlBMVEUAAAAAAAAAPwIAXwUAfwlfX19vb2+Pj4+vr6/Pz8+nLSOdAAAAAXRSTlMAQObYZgAAADZJREFUKM9jYBghgFFQAFWAY3ogqkCTmSqqksnu5qgCbZWVKAKMxWgqGIPQzRBFtwXDHYMbAAAlzQeIR5Vg7wAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "S_BUCKLER_RB",
+      "label": "Broquel rubro e azul",
+      "slot": "offhandAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand2/buckler_rb.png",
+      "gitBlobSha": "0a9c8972c0a6ceeab079aeaa3ae7aaa72eb511ca",
+      "bounds": [21, 13, 8, 9],
+      "placement": [4, 43, 16, 18],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAHlBMVEUAAAAAAAAFUJ4McN5/AQCPj4+fAQCvr6/Pz8////+tioIcAAAAAXRSTlMAQObYZgAAADVJREFUKM9jYBghgFFQAFWAc0YhqsAUZ3VUJVOS0AQmq7miCDA2ows0qaAKMIiXBhJwx+AGACFPB3hoR7p2AAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "S_BUCKLER_ROUND",
+      "label": "Broquel de cobre",
+      "slot": "offhandAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand2/buckler_round.png",
+      "gitBlobSha": "2b00655b5edde75ad7a3c468808401599251e806",
+      "bounds": [21, 13, 8, 9],
+      "placement": [4, 43, 16, 18],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAoElEQVRYhe3U0Q3CIBDG8X+NA7BBHcFRGKVOoCMxQrsBtwFu0A0+HzRNTDE+XfpyvycIhO9yASCEEEI42OB8vv7lnVzTJSRRa6WU0ivIrwOS9LwNjOk9XxqsuZBz/sp17cCYgLuwXGlrf49rAQBmto1ba7v1s1OuzIy1QQLmeSb92OhVwKY+riTgkqB21j2foT43f2v9NE27zMP/gRBCCC+vETM/CWQyWQAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "S_BUCKLER_SPIRAL",
+      "label": "Broquel espiral",
+      "slot": "offhandAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand2/buckler_spiral.png",
+      "gitBlobSha": "60e9f93664072e15e7d8574b5a887fbada4f8582",
+      "bounds": [21, 13, 8, 9],
+      "placement": [4, 43, 16, 18],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAGFBMVEUAAAAAAAA/FgBfIQF5c0GPiE2knFm7tYFt6ZKhAAAAAXRSTlMAQObYZgAAADZJREFUKM9jYBghgFFQAFWA2VgRVUC51AhViblRMKqAcnEyigCjE5oKRpVUNDOElBQJuGNwAwD7twVEv04P6wAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "S_BUCKLER_SPRIGG",
+      "label": "Broquel de espinhos",
+      "slot": "offhandAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand2/buckler_spriggan.png",
+      "gitBlobSha": "7287e03b09b470f09d30873ec3223c2bc947e4df",
+      "bounds": [19, 9, 11, 14],
+      "placement": [2, 34, 21, 27],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAIVBMVEX///8AAAA2Ly09PT1mZmZzY1d5AACBgYGZhnWeCw7HsplPj7uDAAAAAXRSTlMAQObYZgAAAFtJREFUeNrtkcEOgDAIQ+1amfj/H+zmnS7G65rA5ZUGwrH1T1jxG6Oh5rgwq+S9J3kaLqVIY0hJQcAmiK1aAjl4KGxCSDRXvjs0Y6BEonaADBJwEUH/jTm99UkP9bUBcE0zCUwAAAAASUVORK5CYII="
+    },
+    {
+      "value": "S_BULLSEYE",
+      "label": "Escudo de alvo",
+      "slot": "offhandAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand2/shield_bullseye.png",
+      "gitBlobSha": "0eada8da1f088c8316495cb3c0c6f48deef5fd74",
+      "bounds": [21, 13, 8, 9],
+      "placement": [4, 43, 16, 18],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAf0lEQVRYhe2UwQ0CMQwEB0QfuDRKu1JMJ5tKzIPjxMOCl3WfnZelWNlxogSMMcaYk7kM71//8q7T6QUIyF5oTqCgnpksCSTIbCVGTyAiuEdABJLanlEBgPVVdwpTArXgmDp/NN6GBA5y24D3dahZn3yGlXvxCX40maf/A8YYY155jiNuVdRDNgAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "S_KITE1",
+      "label": "Escudo do leão",
+      "slot": "offhandAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand2/shield_kite1.png",
+      "gitBlobSha": "aaaf4c4793a46f9d3dc59e994224ce0403c59165",
+      "bounds": [20, 11, 10, 15],
+      "placement": [3, 34, 18, 27],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAIVBMVEUAAAAAAAAQEBBAQEBQUFBgSABgYGBwcHCAgICgeADAkAAhTbEgAAAAAXRSTlMAQObYZgAAAFdJREFUeNrtzTEOwCAMBEG8YMD+/4Mj6H1tpCjb3kjX/t7OTmLfe605rd651WIT4AwBcLIGtoB0CYJAAhLoJZgEZA3aBHc0SEIAG/rhCrUf0c8uhbUP9QDjIgGVauecPgAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "S_KITE2",
+      "label": "Escudo da noite",
+      "slot": "offhandAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand2/shield_kite2.png",
+      "gitBlobSha": "907cbaa2e610e63e23ff2b57f3b7a49493c31935",
+      "bounds": [20, 11, 10, 15],
+      "placement": [3, 34, 18, 27],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAElBMVEUAAAAAAAAAIEAAMGCAYACgeABPakNGAAAAAXRSTlMAQObYZgAAAD9JREFUKM9jYBgWgFFQEFXA2EhJAJnPDBRQRBEINXLBLyCMrkXYOISgAMm2MKK7lEHYSBHNc0YCaN4VpFvAAgDMxAmkpjmvZgAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "S_KNIGHT_BLUE",
+      "label": "Escudo azul e ouro",
+      "slot": "offhandAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand2/shield_knight_blue.png",
+      "gitBlobSha": "1c0aa9c98e9f5b905969cdb1aae8a71cb6bb3830",
+      "bounds": [20, 11, 10, 15],
+      "placement": [3, 34, 18, 27],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA9ElEQVRYhe2VQW3EMBBFn6sFUAYxhEBYCIHQMmgRZINgKSyEQkgYGMKYgRn8HiIljeS2p0lVye8UWaP8p5mJA41Go9H4Y4Lz+/VbppuApC0857ydxxgPuRev8PC67AfFtkczI8YoPLsvSbyZJGSGeJklIYaHzEx8Gc2TmwUQJtF1YLcry1Kv8RDYF69kwnTcw1KKu8DOc4fGddTXD6uW+AoAOUO8zcxDPE8g5wzF0BgwW3fguw54fIYBEMUIk9AYCO8GNleLfUdgyypxj64xNZRSEsPjcAeklA53wHkSP4S7/4xSSgD0fX9GXl2CE9veaPw/PgHe3nvLF+HRvAAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "S_KNIGHT_RW",
+      "label": "Escudo rubro e prata",
+      "slot": "offhandAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand2/shield_knight_rw.png",
+      "gitBlobSha": "e436dee8c606c7b062ff5639ac79a012936821fb",
+      "bounds": [20, 11, 10, 15],
+      "placement": [3, 34, 18, 27],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAIVBMVEUAAAAAAACgoKCwsLDAAADAwMDgAADg4ODw8PD/AAD////fB5cdAAAAAXRSTlMAQObYZgAAAExJREFUKM9jYBgWgFFQEFUgNNhYAJnP6jKj3RBFwG0WAQFhbAKKKAIVK1NQBISq0ASYMAU6UQUYNcqcUFzKIFSiiOY5JQE07wrSLWABV6MRqzfEKAYAAAAASUVORK5CYII="
+    },
+    {
+      "value": "S_OF_RESISTANCE",
+      "label": "Escudo de resistência",
+      "slot": "offhandAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand2/shield_of_resistance.png",
+      "gitBlobSha": "fbda5d456755e021817187c7c7f64e0a8f04f8d9",
+      "bounds": [20, 11, 12, 15],
+      "placement": [1, 34, 22, 27],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABBklEQVRYhe2VsXHDMAxFn5ImJUfACB4BZcqM4FE4QkbQCBnBI7BMydKlNmAKCBTjxo1wbvgb6ng6/YcvgISpqampqRdrCf5+e+YZC6DSUIG6HXtr+ef7Fmae1aqXBCp0kOsFhmRiALI2rhfI6hXbun4ZgEqHOB8ga0OSVevRO4TvSTI4aO+nA0Cm3M1kLbZ+f0K5w88vpA973mHOT0CSxexVZ4VbtX04nu03BDahNZsZ7mYdcFAcgCfgEK5xJEMA6mbmYwJjQ/o47lAxPeCRZz3M6mZj+PDO+QBrWZBEH0U4gHwE6wb5BrBEHcV2ELkh2OoTMBzHkXdB630w6uEuePltODU19QeDnWan/oLHcQAAAABJRU5ErkJgggAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "S_LGOLD",
+      "label": "Escudo torre dourado",
+      "slot": "offhandAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand2/lshield_gold.png",
+      "gitBlobSha": "f41aefb29e1d3ee1819d4c51ad508c6314249b40",
+      "bounds": [20, 6, 11, 20],
+      "placement": [4, 34, 15, 27],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAHlBMVEUAAAAAAABVJwFfRwNzNgKRRAO/jwzfpxD+vxX+6DnV/JVLAAAAAXRSTlMAQObYZgAAAHFJREFUeNrdkjEOxEAIA4O9eOH/Hz5lU5tIV8aUjAaEuD6duDP1wSQ8EUwUkpZYyFPLEYTQEBj/GhbVqk0P7GOQBwQWYYFYSrWyPLBBjYazw2TgVqlpgfc7oFGQB/gY5lNrGhE8BsbwUExGvPzc9Z38ADvMAo/0L4W6AAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "S_LGREEN",
+      "label": "Escudo torre verde",
+      "slot": "offhandAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand2/lshield_green.png",
+      "gitBlobSha": "dece1f0487504557f326705bd7aaf79c5709260a",
+      "bounds": [20, 6, 11, 20],
+      "placement": [4, 34, 15, 27],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAGFBMVEUAAAAAAAAAXwUAfwkAnw6np6e/v7/s7OyqZ4GUAAAAAXRSTlMAQObYZgAAAG5JREFUeNrd0kESwCAIA8AmAfL/H1e8Q+/NlTU6jM+vg842p0rEMr9gFqQOWISpcIieAB0NPDb0+YrUAsJpzSDtcp4MALeh5gZQ+xtA6wB5BKW7B9V8xW0Q8bXqHXADVG4ADeZ5CzAJfPy55z95AczMAkyyJk+0AAAAAElFTkSuQmCC"
+    },
+    {
+      "value": "S_LLONG_RED",
+      "label": "Escudo torre rubro",
+      "slot": "offhandAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand2/lshield_long_red.png",
+      "gitBlobSha": "eb3ab9c6f237b87be48914b49498f87564f335f5",
+      "bounds": [20, 6, 11, 20],
+      "placement": [4, 34, 15, 27],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAHlBMVEUAAAAAAACfAQC/AgG/jwzfAgHfpxD+vxX+/h//AwIEEKwPAAAAAXRSTlMAQObYZgAAAF5JREFUeNrd0jESwCAQAsCgBsj/PxxNkU4s7KR1B2fu7jo6GEnvss25AB+K91y4fqBORenAHZQAZC3AbkMGaJRtsQUgK4D/ix2wPwfGBo6GtCyYFGmEg7INLG7uOicv594DYkS6R/sAAAAASUVORK5CYII="
+    },
+    {
+      "value": "S_LQUARTERED",
+      "label": "Escudo heráldico",
+      "slot": "offhandAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand2/lshield_quartered.png",
+      "gitBlobSha": "9793e252c63a6c5a3971e69e26e05c1584322f2d",
+      "bounds": [20, 6, 11, 20],
+      "placement": [4, 34, 15, 27],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAJ1BMVEUAAAAAAAAFUJ4GXqwMcN4PgP2/jwy/v7/Pz8/fpxDf39/v7+/+vxUh3PwiAAAAAXRSTlMAQObYZgAAAHJJREFUeNrd0kESwCAIA0AxYKnw//dWeie9l2t2gs4wfj1Sw/IJTBeWq2JfrTh5AW/FyU0R6T0wM411f4DtHNAVWuBe0v7yEPQr5PIdEVAwkKGmBOSiIHnDyMXfMN4GCtxPCTA7ICV2m5coIvJxc+M/8wCy4QPyCxC2uQAAAABJRU5ErkJggg=="
+    },
+    {
+      "value": "S_LTEAL",
+      "label": "Escudo torre turquesa",
+      "slot": "offhandAccessory",
+      "sourcePath": "releases/Nov-2015/player/hand2/lshield_teal.png",
+      "gitBlobSha": "c94d0855103e8d30537a9658cc578636df4899eb",
+      "bounds": [20, 6, 11, 20],
+      "placement": [4, 34, 15, 27],
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAKlBMVEUAAAAAAAAAKykANDIAQT8ATUoAXVpWVlZgYGB7e3t9fX2MjIyysrLS0tIp98sBAAAAAXRSTlMAQObYZgAAAHlJREFUeNrdkjESAzEIAw+Bcw7Y//9uIEkr3J8otbMeM1yPjlS6fu8VIbx/Q3MmJRbUcuCM2GqjiKCAjVcS4IAWYEqfWCdD/A0MkDgYJA2jDM4Bqx4UWEhAOwOy7X7hv56vOvDtGwOg6AC5bwBzSnNQHi5yuLnrOfkA8ewDU98LvjoAAAAASUVORK5CYII="
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import { accessoriesForSlot } from "./spriteAccessories.js";
+
 export const owlDefaults = {
   path: "WARRIOR",
   featherColor: "#55BDD5",
@@ -5,6 +7,8 @@ export const owlDefaults = {
   eyeColor: "#244B62",
   headAccessory: "AUTO",
   bodyAccessory: "SATCHEL",
+  weaponAccessory: "AUTO",
+  offhandAccessory: "AUTO",
 };
 export const owlPaths = [
   {
@@ -30,12 +34,31 @@ export const headAccessories = [
   { value: "HAT", label: "Chapéu de mago" },
   { value: "HOOD", label: "Capuz" },
   { value: "CROWN", label: "Coroa" },
+  ...accessoriesForSlot("headAccessory"),
 ];
 export const bodyAccessories = [
   { value: "SATCHEL", label: "Bolsa de viagem" },
   { value: "CAPE", label: "Capa" },
   { value: "NONE", label: "Sem acessório" },
+  ...accessoriesForSlot("bodyAccessory"),
 ];
+export const weaponAccessories = [
+  { value: "AUTO", label: "Da classe" },
+  { value: "NONE", label: "Sem arma" },
+  ...accessoriesForSlot("weaponAccessory"),
+];
+export const offhandAccessories = [
+  { value: "AUTO", label: "Da classe" },
+  { value: "NONE", label: "Sem escudo" },
+  ...accessoriesForSlot("offhandAccessory"),
+];
+const appearanceOptions = {
+  path: owlPaths,
+  headAccessory: headAccessories,
+  bodyAccessory: bodyAccessories,
+  weaponAccessory: weaponAccessories,
+  offhandAccessory: offhandAccessories,
+};
 const identities = [
   ["nori", "Orvalho", "#55BDD5"],
   ["luma", "Lavanda", "#AB8DD8"],
@@ -122,12 +145,7 @@ export function resolveOwlAppearance(appearance = {}, species = "nori") {
   return Object.fromEntries(
     Object.entries(defaults).map(([key, fallback]) => {
       const value = appearance?.[key];
-      const allowed =
-        key === "path"
-          ? owlPaths
-          : key === "headAccessory"
-            ? headAccessories
-            : bodyAccessories;
+      const allowed = appearanceOptions[key];
       return [
         key,
         key.endsWith("Color")

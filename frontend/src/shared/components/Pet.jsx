@@ -11,6 +11,7 @@ import {
 import PixelOwl from "./pet/PixelOwl.jsx";
 import useOwlGesture from "./pet/useOwlGesture.js";
 import { resolveOwlAppearance } from "./pet/owlAppearance.js";
+import { spriteAccessory } from "./pet/spriteAccessories.js";
 
 export const speciesInfo = (species) =>
   owlIdentities[species] || owlIdentities.nori;
@@ -32,6 +33,16 @@ export function PetArt({
     [appearance, species],
   );
   const elementRef = useRef(null);
+  const hasImportedHeadwear = Boolean(
+    spriteAccessory(owlAppearance.headAccessory, "headAccessory"),
+  );
+  const viewBox = hasImportedHeadwear
+    ? mood === "dead"
+      ? "-18 -18 96 96"
+      : "-9 -18 74 91"
+    : mood === "dead"
+      ? "-14 -9 86 86"
+      : "-9 -10 74 83";
   const gesture = useOwlGesture({
     path: owlAppearance.path,
     rank,
@@ -47,7 +58,7 @@ export function PetArt({
       data-activity={activity}
       sx={[petMotion(mood, gesture, rank), owlCareMotion(activity)]}
       className={`nimbo-art ${large ? "nimbo-big" : ""} nimbo-${mood}`}
-      viewBox={mood === "dead" ? "-14 -9 86 86" : "-9 -10 74 83"}
+      viewBox={viewBox}
       shapeRendering="crispEdges"
       role="img"
       aria-label={`Coruja em pixel art de 16 bits: ${displayName(species, rank, owlAppearance.path)} · ${{ TRAINING: "treinando com óculos e livro", EATING: "comendo pizza", SLEEPING: "dormindo", CELEBRATING: "comemorando" }[activity] || moodLabels[mood] || "neutro"}`}

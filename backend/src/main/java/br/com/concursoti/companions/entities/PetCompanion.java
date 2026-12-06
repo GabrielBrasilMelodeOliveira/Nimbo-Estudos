@@ -72,6 +72,12 @@ public class PetCompanion {
   @Column(length = 16)
   public String bodyAccessory;
 
+  @Column(length = 16)
+  public String weaponAccessory;
+
+  @Column(length = 16)
+  public String offhandAccessory;
+
   // Nullable values initialize existing companions without retroactive penalties.
   public Double satiety;
   public Double stamina;
