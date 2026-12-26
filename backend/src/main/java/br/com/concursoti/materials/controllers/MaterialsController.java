@@ -26,6 +26,11 @@ public class MaterialsController {
     return service.addMaterial(request);
   }
 
+  @PutMapping("/materials/{id}/text")
+  public Material editText(@PathVariable Long id, @RequestBody TextEdit request) {
+    return service.editText(id, request);
+  }
+
   @PatchMapping("/materials/{id}/status")
   public Material statusMaterial(
     @PathVariable Long id,

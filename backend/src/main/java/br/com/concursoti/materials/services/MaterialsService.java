@@ -68,6 +68,8 @@ public class MaterialsService {
     String notes
   ) {}
 
+  public record TextEdit(String title, String textContent) {}
+
   public record DocumentEdit(String content) {}
 
   public List<Material> materials() {
@@ -128,6 +130,18 @@ public class MaterialsService {
             .description()
             .substring(0, Math.min(400, request.description().length()));
     return materials.save(m);
+  }
+
+  public Material editText(Long id, TextEdit request) {
+    Material material = materials.findById(id).orElseThrow();
+    if (material.textContent == null || material.assetId != null || !material.url.isBlank())
+      throw new IllegalArgumentException("Apenas materiais de texto podem ser editados aqui.");
+
+    String title = required(request.title(), "Título", 140);
+    String content = required(request.textContent(), "Texto do material", 100000);
+    material.title = title;
+    material.textContent = content;
+    return materials.save(material);
   }
 
   public Material statusMaterial(Long id, MaterialStatus request) {

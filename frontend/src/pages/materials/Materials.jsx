@@ -13,6 +13,7 @@ import {
   Typography,
 } from "@mui/material";
 import { ChevronDown } from "lucide-react";
+import TextMaterialEditor from "./components/TextMaterialEditor.jsx";
 import MaterialPreview from "./components/MaterialPreview.jsx";
 import {
   Input,
@@ -50,6 +51,7 @@ import { icons, blank, mastery, fmt } from "./utils/pageDefinitions.jsx";
 import { useMaterials } from "./hooks/useMaterials.jsx";
 export default function Materials({ data, action, working }) {
   const [readerExpanded, setReaderExpanded] = useState(false);
+  const [editingText, setEditingText] = useState(false);
   const [editingDocument, setEditingDocument] = useState(false);
   const {
     mode,
@@ -453,7 +455,16 @@ export default function Materials({ data, action, working }) {
           </form>
         </Modal>
       )}
-      {active && (
+      {active && editingText && (
+        <TextMaterialEditor
+          key={active.id}
+          material={active}
+          action={action}
+          working={working}
+          onClose={() => setEditingText(false)}
+        />
+      )}
+      {active && !editingText && (
         <Modal
           title={active.title}
           subtitle={active.topic?.title || "Material geral"}
@@ -478,6 +489,17 @@ export default function Materials({ data, action, working }) {
                 label={materialLabels[active.type]}
               />
               <Box sx={{ flex: 1 }} />
+              {active.type === "TEXT" && (
+                <Button
+                  variant="outlined"
+                  size="small"
+                  startIcon={<PencilLine size={16} />}
+                  disabled={working || editorBusy}
+                  onClick={() => setEditingText(true)}
+                >
+                  Editar texto
+                </Button>
+              )}
               {active.assetId && (
                 <Button
                   href={fileUrl(active.assetId, true)}

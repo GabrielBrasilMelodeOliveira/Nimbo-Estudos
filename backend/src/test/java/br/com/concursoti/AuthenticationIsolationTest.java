@@ -172,7 +172,7 @@ class AuthenticationIsolationTest {
       200
     );
     long ownerTopic = owner.last.path("id").asLong();
-    verifyMaterials(owner);
+    verifyMaterials(owner, ownerTopic);
     owner.call(
       post("/api/flashcards/manual").content(
         json(
@@ -590,13 +590,35 @@ class AuthenticationIsolationTest {
     return mapper.writeValueAsString(value);
   }
 
-  private void verifyMaterials(Client owner) throws Exception {
+  private void verifyMaterials(Client owner, long topicId) throws Exception {
     String text = "Resumo de ordenação\nSegunda linha com acentos.";
     owner.call(post("/api/materials").content(json(Map.of(
-      "title", "Resumo", "type", "OTHER", "textContent", text
+      "title", "Resumo", "type", "OTHER", "textContent", text, "topicId", topicId
     ))), 200);
     owner.call(get("/api/materials"), 200);
     assertEquals(text, owner.last.get(0).path("textContent").asText());
+
+    long id = owner.last.get(0).path("id").asLong();
+    String path = "/api/materials/" + id;
+    owner.call(patch(path + "/status").content(json(Map.of(
+      "notes", "Minha anotação", "mastery", "STRONG"
+    ))), 200);
+    String updated = "Ordenação estável\nExemplo: <b>merge sort</b>";
+    String edit = json(Map.of("title", "Resumo atualizado", "textContent", updated));
+    owner.call(put(path + "/text").content(edit), 200);
+    owner.call(put(path + "/text").content(json(Map.of(
+      "title", "Não salvar", "textContent", "  "
+    ))), 400);
+    owner.call(get("/api/materials"), 200);
+    assertEquals(1, owner.last.size());
+    var saved = owner.last.get(0);
+    assertEquals(id, saved.path("id").asLong());
+    assertEquals("Resumo atualizado", saved.path("title").asText());
+    assertEquals(updated, saved.path("textContent").asText());
+    assertEquals(topicId, saved.path("topic").path("id").asLong());
+    assertEquals("Minha anotação", saved.path("notes").asText());
+    assertEquals("STRONG", saved.path("mastery").asText());
+    assertFalse(saved.path("readDone").asBoolean());
 
     byte[] html = "<button onclick='this.textContent=42'>Calcular</button>"
       .getBytes(java.nio.charset.StandardCharsets.UTF_8);
@@ -613,6 +635,8 @@ class AuthenticationIsolationTest {
     ))), 200);
     assertEquals("OTHER", owner.last.path("type").asText());
     assertEquals(asset.path("id"), owner.last.path("assetId"));
+    owner.call(put("/api/materials/" + owner.last.path("id").asLong() + "/text")
+      .content(edit), 400);
     var content = mvc.perform(get(asset.path("contentUrl").asText()).cookie(owner.cookie))
       .andReturn().getResponse();
     assertEquals(200, content.getStatus());

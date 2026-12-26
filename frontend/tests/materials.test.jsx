@@ -32,6 +32,7 @@ it("opens YouTube inside the site and preserves the same player when expanding a
   );
   fireEvent.click(screen.getByRole("button", { name: "Abrir Aula de Java" }));
   const player = screen.getByTitle("Vídeo Aula de Java");
+  expect(screen.queryByRole("button", { name: "Editar texto" })).toBeNull();
   expect(player.getAttribute("src")).toContain(
     "youtube-nocookie.com/embed/M7lc1UVf-VE",
   );
@@ -192,4 +193,63 @@ it("isolates uploaded HTML and preserves the running frame in fullscreen", async
   fireEvent.click(screen.getByRole("button", { name: "Tela cheia" }));
   expect(screen.getByTitle("HTML interativo — Ordenação")).toBe(frame);
   expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it("edits the existing text, keeps failed edits and leaves personal notes alone", async () => {
+  const action = vi
+    .fn()
+    .mockResolvedValueOnce(false)
+    .mockResolvedValueOnce(true);
+  const material = {
+    id: 42,
+    type: "OTHER",
+    title: "Ordenação",
+    textContent: "Resumo antigo",
+    notes: "Ler amanhã",
+  };
+  show(
+    <Materials
+      data={{ materials: [material], topics: [] }}
+      action={action}
+      working={false}
+    />,
+  );
+  const click = (name) => fireEvent.click(screen.getByRole("button", { name }));
+  click("Abrir Ordenação");
+  click("Editar texto");
+  expect(screen.getByDisplayValue("Resumo antigo")).toBeTruthy();
+  fireEvent.change(screen.getByDisplayValue("Resumo antigo"), {
+    target: { value: "Descartar" },
+  });
+  click("Cancelar");
+  expect(screen.getByText("Resumo antigo")).toBeTruthy();
+  expect(action).not.toHaveBeenCalled();
+
+  click("Editar texto");
+  const content = screen.getByDisplayValue("Resumo antigo");
+  fireEvent.change(content, { target: { value: "  " } });
+  expect(
+    screen.getByRole("button", { name: "Salvar alterações" }).disabled,
+  ).toBe(true);
+  fireEvent.change(content, {
+    target: { value: "Resumo revisado\nSegunda linha" },
+  });
+  fireEvent.change(screen.getByDisplayValue("Ordenação"), {
+    target: { value: "Ordenação estável" },
+  });
+  click("Salvar alterações");
+  await screen.findByRole("alert");
+  expect(content.value).toBe("Resumo revisado\nSegunda linha");
+  click("Salvar alterações");
+  await screen.findByRole("button", { name: "Editar texto" });
+  expect(action).toHaveBeenLastCalledWith(
+    "materials/42/text",
+    "PUT",
+    {
+      title: "Ordenação estável",
+      textContent: "Resumo revisado\nSegunda linha",
+    },
+    expect.any(String),
+  );
+  expect(screen.getByDisplayValue("Ler amanhã")).toBeTruthy();
 });

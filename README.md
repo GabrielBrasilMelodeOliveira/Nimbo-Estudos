@@ -1,6 +1,6 @@
-# Nimbo 5.19.0 — Materiais interativos e revisão
+# Nimbo 5.19.1 — Materiais interativos e revisão
 
-A versão **5.19.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
+A versão **5.19.1** aparece no menu lateral. Para atualizar uma instalação Docker existente:
 
 ```bash
 git switch main
@@ -15,7 +15,7 @@ Recarregue a página após a reconstrução. Apenas `git pull` não substitui o 
 
 - Em **Meu edital**, as disciplinas e os assuntos aparecem primeiro. Expanda **Monte ou amplie seu edital** no fim da página para importar um arquivo ou adicionar várias disciplinas.
 - Em **Materiais → Novo material → Arquivo**, selecione o próprio arquivo HTML ou HTM. Use um arquivo em UTF-8 de até 20 MB com JavaScript, imagens e estilos incorporados. Para proteger a conta, o leitor executa o HTML em um quadro isolado, sem acesso ao armazenamento do Nimbo nem a bibliotecas externas. Arquivos vizinhos no computador não acompanham o envio. Abra apenas materiais de confiança.
-- Em **Texto**, cole o conteúdo e salve. Sem título, o Nimbo usa a primeira linha. Um endereço local como `file:///C:/...` salvo como texto é apenas uma anotação. Para abrir o HTML, envie o arquivo. Em **Link**, use endereços HTTP ou HTTPS.
+- Em **Texto**, cole o conteúdo e salve. Sem título, o Nimbo usa a primeira linha. Para corrigir um texto salvo, abra o material, clique em **Editar texto**, ajuste o título ou o conteúdo e clique em **Salvar alterações**. As anotações, o assunto e o progresso são mantidos. Um endereço local como `file:///C:/...` salvo como texto é apenas uma anotação. Para abrir o HTML, envie o arquivo. Em **Link**, use endereços HTTP ou HTTPS.
 - Em **Flashcards**, clique em **Ampliar imagem** na pergunta ou na resposta. Use as lupas para mudar o zoom ou clique na imagem aberta para alternar entre 100% e 200%.
 - Use o contador flutuante para registrar acertos e erros por disciplina e assunto. No caderno de erros, selecione um assunto e anexe um ou dois prints para salvar sem preencher os textos.
 
