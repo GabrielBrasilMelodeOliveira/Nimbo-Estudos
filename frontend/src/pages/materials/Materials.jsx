@@ -1,39 +1,28 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import {
   Alert,
-  Chip,
   Stack,
   Paper,
   ToggleButton,
   ToggleButtonGroup,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  Box,
-  Typography,
 } from "@mui/material";
-import { ChevronDown } from "lucide-react";
-import TextMaterialEditor from "./components/TextMaterialEditor.jsx";
-import MaterialPreview from "./components/MaterialPreview.jsx";
+import MaterialReader from "./components/MaterialReader.jsx";
+import { openMaterial } from "./hooks/useMaterialRoute.js";
 import {
   Input,
   SearchableSelect,
 } from "../../shared/components/FormControls.jsx";
-import { Button, TextareaAutosize } from "@mui/material";
+import { Button } from "@mui/material";
 import {
   LibraryBig,
   Plus,
-  ExternalLink,
   Link2,
   FileText,
   Search,
   UploadCloud,
   Eye,
-  Download,
   CheckCircle2,
   SlidersHorizontal,
-  PencilLine,
-  Save,
 } from "lucide-react";
 import {
   Panel,
@@ -46,13 +35,11 @@ import {
   DeleteButton,
 } from "../../shared/components/UI.jsx";
 import { materialLabels } from "../../shared/utils/utils.js";
-import { fileUrl, previewUrl } from "../../shared/services/api.js";
+import { previewUrl } from "../../shared/services/api.js";
 import { icons, blank, mastery, fmt } from "./utils/pageDefinitions.jsx";
 import { useMaterials } from "./hooks/useMaterials.jsx";
 export default function Materials({ data, action, working }) {
-  const [readerExpanded, setReaderExpanded] = useState(false);
-  const [editingText, setEditingText] = useState(false);
-  const [editingDocument, setEditingDocument] = useState(false);
+  const model = useMaterials({ data, action, working });
   const {
     mode,
     setMode,
@@ -73,28 +60,36 @@ export default function Materials({ data, action, working }) {
     formError,
     setFormError,
     viewing,
-    setViewing,
-    draft,
-    setDraft,
-    editorBusy,
-    setEditorBusy,
-    editorError,
-    setEditorError,
     visible,
     counts,
-    active,
-    currentType,
-    hasTextEditor,
-    documentLoading,
     save,
     attach,
-    updateStatus,
-    saveDocument,
-  } = useMaterials({
-    data,
-    action,
-    working,
-  });
+  } = model;
+  const position = useRef(null);
+  function read(id) {
+    position.current = { id, top: window.scrollY };
+    openMaterial(id);
+  }
+  useLayoutEffect(() => {
+    if (viewing) {
+      if (window.scrollY) window.scrollTo(0, 0);
+    } else if (position.current) {
+      const { id, top } = position.current;
+      document
+        .querySelector(`[data-material-id="${id}"]`)
+        ?.focus({ preventScroll: true });
+      if (top) window.scrollTo(0, top);
+    }
+  }, [viewing]);
+  if (viewing)
+    return (
+      <MaterialReader
+        key={viewing}
+        model={model}
+        action={action}
+        working={working}
+      />
+    );
   return (
     <div className="view-stack material-vault">
       <div className="section-toolbar">
@@ -201,7 +196,8 @@ export default function Materials({ data, action, working }) {
                 >
                   <Button
                     className="vault-preview"
-                    onClick={() => setViewing(m.id)}
+                    data-material-id={m.id}
+                    onClick={() => read(m.id)}
                     aria-label={`Abrir ${m.title}`}
                     type="button"
                   >
@@ -262,7 +258,7 @@ export default function Materials({ data, action, working }) {
                     </div>
                     <div className="vault-card-foot">
                       <span>{mastery[m.mastery || "WEAK"]}</span>
-                      <Button onClick={() => setViewing(m.id)} type="button">
+                      <Button onClick={() => read(m.id)} type="button">
                         Detalhes <Eye size={14} />
                       </Button>
                     </div>
@@ -453,282 +449,6 @@ export default function Materials({ data, action, working }) {
               </PrimaryButton>
             </div>
           </form>
-        </Modal>
-      )}
-      {active && editingText && (
-        <TextMaterialEditor
-          key={active.id}
-          material={active}
-          action={action}
-          working={working}
-          onClose={() => setEditingText(false)}
-        />
-      )}
-      {active && !editingText && (
-        <Modal
-          title={active.title}
-          subtitle={active.topic?.title || "Material geral"}
-          fullScreen={readerExpanded}
-          onToggleFullScreen={() => setReaderExpanded(!readerExpanded)}
-          wide
-          onClose={() => {
-            setViewing(null);
-            setReaderExpanded(false);
-            setEditingDocument(false);
-          }}
-        >
-          <div className="vault-reader">
-            <Stack
-              direction="row"
-              sx={{ alignItems: "center", flexWrap: "wrap", gap: 1, mb: 2 }}
-            >
-              <Chip
-                size="small"
-                color="primary"
-                variant="outlined"
-                label={materialLabels[active.type]}
-              />
-              <Box sx={{ flex: 1 }} />
-              {active.type === "TEXT" && (
-                <Button
-                  variant="outlined"
-                  size="small"
-                  startIcon={<PencilLine size={16} />}
-                  disabled={working || editorBusy}
-                  onClick={() => setEditingText(true)}
-                >
-                  Editar texto
-                </Button>
-              )}
-              {active.assetId && (
-                <Button
-                  href={fileUrl(active.assetId, true)}
-                  size="small"
-                  startIcon={<Download size={16} />}
-                >
-                  Baixar atual
-                </Button>
-              )}
-              {active.originalAssetId &&
-                active.originalAssetId !== active.assetId && (
-                  <Button
-                    href={fileUrl(active.originalAssetId, true)}
-                    size="small"
-                  >
-                    Original
-                  </Button>
-                )}
-              {active.url && (
-                <Button
-                  href={active.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  size="small"
-                  startIcon={<ExternalLink size={16} />}
-                >
-                  Abrir link
-                </Button>
-              )}
-            </Stack>
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: {
-                  xs: "minmax(0, 1fr)",
-                  md: readerExpanded
-                    ? "minmax(0, 1fr)"
-                    : "minmax(0, 1fr) 250px",
-                },
-                gap: 3,
-              }}
-            >
-              <Box sx={{ minWidth: 0 }}>
-                <MaterialPreview material={active} expanded={readerExpanded} />
-                {!readerExpanded &&
-                  active.assetId &&
-                  active.type === "DOCX" && (
-                    <Accordion
-                      expanded={editingDocument}
-                      onChange={(_, expanded) => setEditingDocument(expanded)}
-                      sx={{ mt: 2 }}
-                    >
-                      <AccordionSummary expandIcon={<ChevronDown size={18} />}>
-                        <Typography>Editar texto do DOCX (opcional)</Typography>
-                      </AccordionSummary>
-                      <AccordionDetails>
-                        <div className="docx-editor">
-                          <div className="docx-editor-header">
-                            <PencilLine size={18} /> Editor de texto DOCX
-                          </div>
-                          <TextareaAutosize
-                            aria-label="Texto editável do documento Word"
-                            disabled={documentLoading || !!editorError}
-                            spellCheck
-                            value={draft}
-                            onChange={(e) => setDraft(e.target.value)}
-                            placeholder="Carregando texto do documento..."
-                          />
-                          <p>
-                            Ao salvar, será criada uma nova versão DOCX em
-                            formatação simples. O arquivo original permanece
-                            disponível para download. Tabelas, imagens e
-                            formatação avançada não são preservadas no texto
-                            editado.
-                          </p>
-                        </div>
-                      </AccordionDetails>
-                    </Accordion>
-                  )}
-                {!readerExpanded && (!hasTextEditor || editingDocument) && (
-                  <Stack
-                    component="section"
-                    spacing={1.5}
-                    sx={{
-                      mt: 3,
-                      pt: 2.5,
-                      borderTop: "1px solid",
-                      borderColor: "divider",
-                    }}
-                  >
-                    {!hasTextEditor && (
-                      <>
-                        <Typography
-                          component="label"
-                          htmlFor="material-notes"
-                          variant="subtitle1"
-                          sx={{
-                            display: "flex",
-                            gap: 1,
-                            alignItems: "center",
-                            fontWeight: 700,
-                          }}
-                        >
-                          <PencilLine size={18} />
-                          {active.type === "PDF" && active.assetId
-                            ? "Anotações no PDF"
-                            : "Anotações pessoais"}
-                        </Typography>
-                        {active.type === "PDF" && active.assetId && (
-                          <Typography variant="body2" color="text.secondary">
-                            As anotações serão adicionadas ao final do PDF. As
-                            páginas originais serão preservadas.
-                          </Typography>
-                        )}
-                        <Input
-                          id="material-notes"
-                          multiline
-                          fullWidth
-                          minRows={5}
-                          maxRows={16}
-                          maxLength={12000}
-                          value={draft}
-                          onChange={(e) => setDraft(e.target.value)}
-                          sx={{
-                            p: 2,
-                            alignItems: "flex-start",
-                            lineHeight: 1.65,
-                          }}
-                          placeholder="Escreva suas anotações..."
-                        />
-                      </>
-                    )}
-                    {editorError && (
-                      <Alert severity="error">{editorError}</Alert>
-                    )}
-                    <Stack
-                      direction="row"
-                      sx={{
-                        justifyContent: "flex-end",
-                        alignItems: "center",
-                        gap: 1,
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      {!hasTextEditor && (
-                        <Typography
-                          variant="caption"
-                          color="text.secondary"
-                          sx={{ mr: "auto" }}
-                        >
-                          {draft.length.toLocaleString("pt-BR")} / 12.000
-                        </Typography>
-                      )}
-                      <PrimaryButton
-                        disabled={
-                          hasTextEditor && (documentLoading || !!editorError)
-                        }
-                        onClick={saveDocument}
-                        loading={editorBusy || working}
-                        startIcon={<Save size={17} />}
-                      >
-                        {active.type === "PDF" && active.assetId
-                          ? "Gravar anotação no PDF"
-                          : hasTextEditor
-                            ? "Salvar nova versão DOCX"
-                            : "Salvar anotações"}
-                      </PrimaryButton>
-                    </Stack>
-                  </Stack>
-                )}
-              </Box>
-              {!readerExpanded && (
-                <Paper
-                  component="aside"
-                  variant="outlined"
-                  sx={{
-                    p: 2,
-                    borderRadius: 2,
-                    alignSelf: "start",
-                    display: "grid",
-                    gap: 1.5,
-                    "& .reader-check": {
-                      display: "flex",
-                      gap: 1,
-                      alignItems: "center",
-                      fontSize: "0.9rem",
-                      cursor: "pointer",
-                    },
-                  }}
-                >
-                  <Typography variant="subtitle1" fontWeight={700}>
-                    Meu acompanhamento
-                  </Typography>
-                  <label className="reader-check">
-                    <input
-                      type="checkbox"
-                      checked={!!active.readDone}
-                      onChange={(e) =>
-                        updateStatus(active, "readDone", e.target.checked)
-                      }
-                    />{" "}
-                    Já li este material
-                  </label>
-                  <label className="reader-check">
-                    <input
-                      type="checkbox"
-                      checked={!!active.reviewed}
-                      onChange={(e) =>
-                        updateStatus(active, "reviewed", e.target.checked)
-                      }
-                    />{" "}
-                    Já revisei
-                  </label>
-                  <Field label="Quanto domino?">
-                    <SearchableSelect
-                      value={active.mastery || "WEAK"}
-                      onChange={(e) =>
-                        updateStatus(active, "mastery", e.target.value)
-                      }
-                    >
-                      <option value="WEAK">🔴 Fraco</option>
-                      <option value="MEDIUM">🟡 Médio</option>
-                      <option value="STRONG">🟢 Forte</option>
-                    </SearchableSelect>
-                  </Field>
-                </Paper>
-              )}
-            </Box>
-          </div>
         </Modal>
       )}
     </div>

@@ -1,5 +1,5 @@
 import React from "react";
-import { it, expect, vi } from "vitest";
+import { it, expect, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ThemeProvider } from "@mui/material";
 import { theme } from "../src/shared/theme/theme.js";
@@ -8,6 +8,8 @@ import MaterialPreview from "../src/pages/materials/components/MaterialPreview.j
 import { useMaterials } from "../src/pages/materials/hooks/useMaterials.jsx";
 import JSZip from "jszip";
 import { renderDocumentPreview } from "../src/pages/materials/services/documentPreview.js";
+beforeEach(() => window.history.replaceState(null, "", "/"));
+
 const show = (element) =>
   render(<ThemeProvider theme={theme}>{element}</ThemeProvider>);
 
@@ -39,11 +41,13 @@ it("opens YouTube inside the site and preserves the same player when expanding a
   expect(player.hasAttribute("allowfullscreen")).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "Tela cheia" }));
   expect(screen.getByTitle("Vídeo Aula de Java")).toBe(player);
-  expect(document.querySelector(".MuiDialog-paperFullScreen")).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "Sair da tela cheia" }),
+  ).toBeTruthy();
   expect(screen.queryByText("Meu acompanhamento")).toBeNull();
-  fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape", keyCode: 27 });
+  fireEvent.keyDown(window, { key: "Escape", keyCode: 27 });
   expect(screen.getByTitle("Vídeo Aula de Java")).toBe(player);
-  expect(document.querySelector(".MuiDialog-paperFullScreen")).toBeNull();
+  expect(screen.getByRole("button", { name: "Tela cheia" })).toBeTruthy();
   expect(open).not.toHaveBeenCalled();
 });
 it("renders local PDFs and images directly with the download source", () => {
@@ -251,5 +255,42 @@ it("edits the existing text, keeps failed edits and leaves personal notes alone"
     },
     expect.any(String),
   );
+  click("Anotações e progresso");
   expect(screen.getByDisplayValue("Ler amanhã")).toBeTruthy();
+});
+
+it("opens a dedicated page and returns to the filtered library", async () => {
+  const materials = [
+    { id: 23, title: "Vetores", textContent: "Um resumo" },
+    { id: 24, title: "Recursão", textContent: "Funções" },
+  ];
+  show(<Materials data={{ materials, topics: [] }} action={vi.fn()} />);
+  fireEvent.change(screen.getByPlaceholderText("Buscar título ou assunto"), {
+    target: { value: "vetor" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Detalhes" }));
+  expect(window.location.hash).toBe("#/materiais/23");
+  expect(screen.getByRole("heading", { name: "Vetores" })).toBeTruthy();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.queryByText("Meus materiais")).toBeNull();
+  expect(screen.queryByText("Meu acompanhamento")).toBeNull();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Voltar para materiais" }),
+  );
+  await screen.findByDisplayValue("vetor");
+  expect(screen.queryByText("Recursão")).toBeNull();
+  expect(window.location.hash).toBe("#/materiais");
+  window.history.forward();
+  await screen.findByText("Um resumo");
+});
+
+it("handles a direct link to an unavailable material without leaving Nimbo", () => {
+  window.history.replaceState(null, "", "#/materiais/91");
+  show(<Materials data={{ materials: [], topics: [] }} action={vi.fn()} />);
+  expect(screen.getByText(/material não está disponível/)).toBeTruthy();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Voltar para materiais" }),
+  );
+  expect(screen.getByText("Meus materiais")).toBeTruthy();
+  expect(window.location.hash).toBe("#/materiais");
 });

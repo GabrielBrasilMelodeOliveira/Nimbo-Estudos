@@ -1,6 +1,6 @@
-# Nimbo 5.19.1 — Materiais interativos e revisão
+# Nimbo 5.20.0 — Leitor de materiais
 
-A versão **5.19.1** aparece no menu lateral. Para atualizar uma instalação Docker existente:
+A versão **5.20.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
 
 ```bash
 git switch main
@@ -12,6 +12,8 @@ docker compose ps
 Recarregue a página após a reconstrução. Apenas `git pull` não substitui o frontend que já está no container. Os volumes existentes são preservados.
 
 ## Como usar os novos recursos
+
+- Em **Materiais**, clique na capa ou em **Detalhes** para abrir a página de leitura. Use **Anotações e progresso** para acompanhar os estudos e **Tela cheia** para ocultar a barra de leitura. O botão **Materiais** volta à biblioteca com os filtros da sessão.
 
 - Em **Meu edital**, as disciplinas e os assuntos aparecem primeiro. Expanda **Monte ou amplie seu edital** no fim da página para importar um arquivo ou adicionar várias disciplinas.
 - Em **Materiais → Novo material → Arquivo**, selecione o próprio arquivo HTML ou HTM. Use um arquivo em UTF-8 de até 20 MB com JavaScript, imagens e estilos incorporados. Para proteger a conta, o leitor executa o HTML em um quadro isolado, sem acesso ao armazenamento do Nimbo nem a bibliotecas externas. Arquivos vizinhos no computador não acompanham o envio. Abra apenas materiais de confiança.

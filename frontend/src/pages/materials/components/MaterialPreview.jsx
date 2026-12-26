@@ -13,10 +13,14 @@ export default function MaterialPreview({ material, expanded = false }) {
         sx={{
           whiteSpace: "pre-wrap",
           overflowWrap: "anywhere",
-          lineHeight: 1.75,
-          bgcolor: "action.hover",
+          fontSize: { xs: "1.06rem", sm: "1.2rem" },
+          lineHeight: 1.8,
+          bgcolor: "background.paper",
+          maxWidth: "82ch",
+          mx: "auto",
+          minHeight: "100%",
           borderRadius: 2,
-          p: 2,
+          p: { xs: 2, sm: 5, md: 7 },
         }}
       >
         {material.textContent}
@@ -24,7 +28,7 @@ export default function MaterialPreview({ material, expanded = false }) {
     );
   const source = material.assetId ? fileUrl(material.assetId) : material.url;
   const video = !material.assetId && youtubeVideo(material.url);
-  const height = expanded ? "calc(100dvh - 170px)" : "65vh";
+  const height = "100%";
   if (material.type === "HTML" && material.assetId)
     return (
       <HtmlPreview
@@ -36,7 +40,7 @@ export default function MaterialPreview({ material, expanded = false }) {
     );
   if (video)
     return (
-      <Stack spacing={1}>
+      <Stack spacing={1} sx={{ height }}>
         <Box
           component="iframe"
           title={`Vídeo ${material.title}`}
@@ -46,39 +50,42 @@ export default function MaterialPreview({ material, expanded = false }) {
           referrerPolicy="strict-origin-when-cross-origin"
           sx={{
             width: "100%",
-            aspectRatio: "16 / 9",
-            height: expanded ? height : "auto",
-            minHeight: 240,
+            flex: 1,
+            minHeight: 0,
             border: 0,
             borderRadius: 2,
             bgcolor: designColors.dark,
           }}
         />
-        <Typography variant="caption" color="text.secondary">
-          Se o autor restringir a reprodução incorporada, use “Abrir link” para
-          assistir no YouTube.
-        </Typography>
+        {!expanded && (
+          <Typography variant="caption" color="text.secondary">
+            Se o autor restringir a reprodução incorporada, use “Abrir link”
+            para assistir no YouTube.
+          </Typography>
+        )}
       </Stack>
     );
   if (material.type === "PDF" && source)
     return (
-      <Stack spacing={1}>
+      <Stack spacing={1} sx={{ height }}>
         <Box
           component="iframe"
           title={`Leitura do PDF ${material.title}`}
           src={`${source.split("#")[0]}#toolbar=1&view=FitH`}
           sx={{
             width: "100%",
-            height,
-            minHeight: 360,
+            flex: 1,
+            minHeight: 0,
             border: 0,
             borderRadius: 2,
           }}
         />
-        <Typography variant="caption" color="text.secondary">
-          Se o navegador não exibir o PDF, use o botão de download ou abra o
-          link.
-        </Typography>
+        {!expanded && (
+          <Typography variant="caption" color="text.secondary">
+            Se o navegador não exibir o PDF, use o botão de download ou abra o
+            link.
+          </Typography>
+        )}
       </Stack>
     );
   if (material.type === "DOCX" && source)
@@ -92,7 +99,11 @@ export default function MaterialPreview({ material, expanded = false }) {
           bgcolor: "action.hover",
           borderRadius: 2,
           overflow: "auto",
-          textAlign: "center",
+          height,
+          display: "grid",
+          placeItems: "center",
+          gridTemplateRows: "100%",
+          gridTemplateColumns: "100%",
         }}
       >
         <Box

@@ -41,6 +41,10 @@ import Questions from "./pages/questions/Questions.jsx";
 import StudyCycle from "./pages/studyCycle/StudyCycle.jsx";
 import Reviews from "./pages/reviews/Reviews.jsx";
 import MockExams from "./pages/mockExams/MockExams.jsx";
+import {
+  useMaterialRoute,
+  leaveMaterialRoute,
+} from "./pages/materials/hooks/useMaterialRoute.js";
 import Materials from "./pages/materials/Materials.jsx";
 import ErrorNotes from "./pages/errorNotes/ErrorNotes.jsx";
 import Settings from "./pages/settings/Settings.jsx";
@@ -157,7 +161,7 @@ const initial = {
 export default function App({ account, onLogout }) {
   const { collapsed, toggleCollapsed } = useSidebarPreference();
   const [data, setData] = useState(initial),
-    [page, setPage] = useState("dashboard"),
+    [section, setPage] = useState("dashboard"),
     [focusTopicId, setFocusTopicId] = useState(""),
     [focusDisciplineId, setFocusDisciplineId] = useState(""),
     [loading, setLoading] = useState(true),
@@ -168,6 +172,8 @@ export default function App({ account, onLogout }) {
     [more, setMore] = useState(false),
     [quickOpen, setQuickOpen] = useState(false),
     [quickSearch, setQuickSearch] = useState("");
+  const { inLibrary, materialId } = useMaterialRoute();
+  const page = inLibrary ? "materials" : section;
   const refresh = useCallback(async (first = false) => {
     try {
       const results = await Promise.all(endpoints.map((p) => api(p)));
@@ -258,6 +264,7 @@ export default function App({ account, onLogout }) {
     setFocusTopicId(options?.topicId != null ? String(options.topicId) : "");
     if (extraMenu.some((item) => item.key === key)) setMore(true);
     setPage(key);
+    if (inLibrary) leaveMaterialRoute();
     setQuickOpen(false);
     setMobileNav(false);
     window.scrollTo({
@@ -298,50 +305,60 @@ export default function App({ account, onLogout }) {
         className="app-shell nimbo-theme ux-v54"
         sx={workspaceLayout(collapsed)}
       >
-        <Sidebar
-          mainMenu={mainMenu}
-          extraMenu={extraMenu}
-          page={page}
-          navigate={navigate}
-          pending={pending}
-          version={appVersion}
-          collapsed={collapsed}
-          onToggleCollapsed={toggleCollapsed}
-          mobileOpen={mobileNav}
-          onMobileClose={() => setMobileNav(false)}
-          more={more}
-          onToggleMore={() => setMore((current) => !current)}
-        />
+        {!materialId && (
+          <Sidebar
+            mainMenu={mainMenu}
+            extraMenu={extraMenu}
+            page={page}
+            navigate={navigate}
+            pending={pending}
+            version={appVersion}
+            collapsed={collapsed}
+            onToggleCollapsed={toggleCollapsed}
+            mobileOpen={mobileNav}
+            onMobileClose={() => setMobileNav(false)}
+            more={more}
+            onToggleMore={() => setMore((current) => !current)}
+          />
+        )}
         <Box
           sx={{
             minWidth: 0,
             flex: 1,
-            ml: "var(--sidebar-width)",
+            ml: materialId ? 0 : "var(--sidebar-width)",
           }}
         >
-          <AppHeader
-            title={labels[page]}
-            planName={data.plan?.name}
-            account={account}
-            onLogout={onLogout}
-            onOpenMenu={() => setMobileNav(true)}
-            onOpenSearch={() => {
-              setQuickSearch("");
-              setQuickOpen(true);
-            }}
-          />
+          {!materialId && (
+            <AppHeader
+              title={labels[page]}
+              planName={data.plan?.name}
+              account={account}
+              onLogout={onLogout}
+              onOpenMenu={() => setMobileNav(true)}
+              onOpenSearch={() => {
+                setQuickSearch("");
+                setQuickOpen(true);
+              }}
+            />
+          )}
           <Box
             component="main"
             id="conteudo"
-            className="responsive-workspace"
-            sx={{
-              width: "100%",
-              minWidth: 0,
-              p: { xs: 1.5, sm: 2.5, lg: 3 },
-              pb: "calc(170px + env(safe-area-inset-bottom))",
-              containerType: "inline-size",
-              containerName: "workspace",
-            }}
+            className={
+              materialId ? "reading-workspace" : "responsive-workspace"
+            }
+            sx={
+              materialId
+                ? { minWidth: 0, width: "100%" }
+                : {
+                    width: "100%",
+                    minWidth: 0,
+                    p: { xs: 1.5, sm: 2.5, lg: 3 },
+                    pb: "calc(170px + env(safe-area-inset-bottom))",
+                    containerType: "inline-size",
+                    containerName: "workspace",
+                  }
+            }
           >
             {error && (
               <div className="api-error" role="alert">
@@ -359,9 +376,11 @@ export default function App({ account, onLogout }) {
                 </Button>
               </div>
             )}
-            <div className="page-header">
-              <h1>{labels[page]}</h1>
-            </div>
+            {!materialId && (
+              <div className="page-header">
+                <h1>{labels[page]}</h1>
+              </div>
+            )}
             {loading ? (
               <div className="skeleton-layout">
                 <div />
@@ -380,7 +399,7 @@ export default function App({ account, onLogout }) {
             )}
           </Box>
         </Box>
-        {!loading && (
+        {!loading && !materialId && (
           <PetCompanion
             pet={data.pet}
             data={data}

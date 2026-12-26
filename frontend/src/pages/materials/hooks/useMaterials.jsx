@@ -1,8 +1,10 @@
+import { useMaterialRoute } from "./useMaterialRoute.js";
 import { youtubeVideo } from "../utils/youtube.js";
 import { useEffect, useState } from "react";
 import { api, uploadFile } from "../../../shared/services/api.js";
 import { blank } from "../utils/pageDefinitions.jsx";
 export function useMaterials({ data, action, working }) {
+  const { materialId: viewing } = useMaterialRoute();
   const [documentLoading, setDocumentLoading] = useState(false);
   const [mode, setMode] = useState("link");
   const [open, setOpen] = useState(false),
@@ -13,7 +15,6 @@ export function useMaterials({ data, action, working }) {
     [masteryFilter, setMasteryFilter] = useState("all");
   const [uploading, setUploading] = useState(false),
     [formError, setFormError] = useState(""),
-    [viewing, setViewing] = useState(null),
     [draft, setDraft] = useState(""),
     [editorBusy, setEditorBusy] = useState(false),
     [editorError, setEditorError] = useState("");
@@ -47,7 +48,7 @@ export function useMaterials({ data, action, working }) {
     reviewed: data.materials.filter((m) => m.reviewed).length,
     strong: data.materials.filter((m) => m.mastery === "STRONG").length,
   };
-  const active = viewing ? library.find((m) => m.id === viewing) : null;
+  const active = viewing ? library.find((m) => String(m.id) === viewing) : null;
   const currentType = active?.type;
   const hasTextEditor = currentType === "DOCX" && !!active?.assetId;
   useEffect(() => {
@@ -207,7 +208,6 @@ export function useMaterials({ data, action, working }) {
     formError,
     setFormError,
     viewing,
-    setViewing,
     draft,
     setDraft,
     editorBusy,
