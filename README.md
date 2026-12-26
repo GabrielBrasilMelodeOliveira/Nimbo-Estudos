@@ -1,4 +1,4 @@
-# Nimbo 5.20.0 — Leitor de materiais
+# Nimbo 5.20.0 — Leitor de materiais e tempo por assunto
 
 A versão **5.20.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
 
@@ -14,7 +14,7 @@ Recarregue a página após a reconstrução. Apenas `git pull` não substitui o 
 ## Como usar os novos recursos
 
 - Em **Materiais**, clique na capa ou em **Detalhes** para abrir a página de leitura. Use **Anotações e progresso** para acompanhar os estudos e **Tela cheia** para ocultar a barra de leitura. O botão **Materiais** volta à biblioteca com os filtros da sessão.
-
+- Em **Estudar**, selecione vários assuntos da mesma disciplina antes de iniciar, ao finalizar o cronômetro ou em **Registrar tempo manualmente**. Confira a divisão antes de salvar. O histórico mostra uma linha por assunto. Os segundos restantes vão para os primeiros assuntos selecionados. Sem seleção, o tempo conta como estudo geral.
 - Em **Meu edital**, as disciplinas e os assuntos aparecem primeiro. Expanda **Monte ou amplie seu edital** no fim da página para importar um arquivo ou adicionar várias disciplinas.
 - Em **Materiais → Novo material → Arquivo**, selecione o próprio arquivo HTML ou HTM. Use um arquivo em UTF-8 de até 20 MB com JavaScript, imagens e estilos incorporados. Para proteger a conta, o leitor executa o HTML em um quadro isolado, sem acesso ao armazenamento do Nimbo nem a bibliotecas externas. Arquivos vizinhos no computador não acompanham o envio. Abra apenas materiais de confiança.
 - Em **Texto**, cole o conteúdo e salve. Sem título, o Nimbo usa a primeira linha. Para corrigir um texto salvo, abra o material, clique em **Editar texto**, ajuste o título ou o conteúdo e clique em **Salvar alterações**. As anotações, o assunto e o progresso são mantidos. Um endereço local como `file:///C:/...` salvo como texto é apenas uma anotação. Para abrir o HTML, envie o arquivo. Em **Link**, use endereços HTTP ou HTTPS.

@@ -1,3 +1,4 @@
+import StudyTopics from "./StudyTopics.jsx";
 import { Button, Paper, Stack, Typography, TextField } from "@mui/material";
 import { useFocusTimer } from "../../hooks/FocusTimerContext.jsx";
 import { Modal } from "../UI.jsx";
@@ -74,12 +75,21 @@ export default function FocusTimerOverlay({ page, navigate, working, action }) {
           <form onSubmit={timer.save}>
             <Stack spacing={2} sx={{ pt: 1 }}>
               <Typography>
-                {timer.discipline?.name} ·{" "}
-                {timer.topic?.title || "Estudo geral"}
+                {timer.discipline?.name}
+                {timer.topic && " · " + timer.topic.title}
               </Typography>
               <Typography fontWeight={700}>
                 {fmtTimer(timer.seconds)} · {dateBR(timer.clock.studyDate)}
               </Typography>
+              {timer.clock.kind === "THEORY" && (
+                <StudyTopics
+                  topics={timer.topics}
+                  ids={timer.clock.topicIds}
+                  onChange={timer.selectTopics}
+                  disabled={working || timer.saving}
+                  seconds={timer.seconds}
+                />
+              )}
               {timer.clock.kind === "QUESTIONS" && (
                 <>
                   <TextField
@@ -128,7 +138,12 @@ export default function FocusTimerOverlay({ page, navigate, working, action }) {
               <Button
                 type="submit"
                 variant="contained"
-                disabled={working || timer.saving}
+                disabled={
+                  working ||
+                  timer.saving ||
+                  (timer.clock.kind === "THEORY" &&
+                    timer.seconds < timer.clock.topicIds.length)
+                }
               >
                 Salvar sessão
               </Button>
@@ -138,10 +153,16 @@ export default function FocusTimerOverlay({ page, navigate, working, action }) {
       )}
       {timer.concludeTopic && (
         <AssimilationPicker
+          key={timer.concludeTopic.id}
           title="Atualizar assimilação deste assunto?"
+          submitLabel={
+            timer.remainingTopics > 1
+              ? "Confirmar e avançar"
+              : "Confirmar revisão"
+          }
           subject={timer.concludeTopic.title}
           working={working}
-          onClose={() => timer.setConcludeTopic(null)}
+          onClose={timer.closeAssimilation}
           onConfirm={async (level) => {
             const topic = timer.concludeTopic;
             const success = await action(
@@ -163,7 +184,7 @@ export default function FocusTimerOverlay({ page, navigate, working, action }) {
                   },
               "Assimilação atualizada.",
             );
-            if (success) timer.setConcludeTopic(null);
+            if (success) timer.nextTopic();
           }}
         />
       )}

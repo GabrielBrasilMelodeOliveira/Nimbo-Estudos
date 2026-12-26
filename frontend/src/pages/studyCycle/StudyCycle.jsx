@@ -1,3 +1,4 @@
+import StudyTopics from "../../shared/components/focus/StudyTopics.jsx";
 import { useHistoryPeriod } from "../../shared/hooks/useHistoryPeriod.js";
 import { isWithinHistoryRange } from "../../shared/utils/historyPeriod.js";
 import HistoryPeriodFilter from "../../shared/components/history/HistoryPeriodFilter.jsx";
@@ -17,7 +18,7 @@ import {
 } from "../../shared/components/UI.jsx";
 import { Timer, Plus } from "lucide-react";
 import { Stack } from "@mui/material";
-import { fmtHours, dateBR } from "../../shared/utils/utils.js";
+import { fmtTimer, dateBR } from "../../shared/utils/utils.js";
 import FocusTimer from "../../shared/components/focus/FocusTimer.jsx";
 import CollapsiblePanel from "../../shared/components/CollapsiblePanel.jsx";
 import StudySummary from "../dashboard/sections/StudySummary.jsx";
@@ -37,6 +38,7 @@ export default function StudyCycle({
     setManual,
     saveManual,
     manualTopics,
+    seconds,
     history,
   } = useStudyCycle({ data, action });
   const historyPeriod = useHistoryPeriod();
@@ -115,7 +117,7 @@ export default function StudyCycle({
                       </td>
                       <td>
                         <span className="time-tag">
-                          {fmtHours(s.durationSeconds)}
+                          {fmtTimer(s.durationSeconds)}
                         </span>
                       </td>
                       <td>
@@ -168,7 +170,7 @@ export default function StudyCycle({
                   setManual({
                     ...manual,
                     disciplineId: e.target.value,
-                    topicId: "",
+                    topicIds: [],
                   })
                 }
               >
@@ -180,24 +182,13 @@ export default function StudyCycle({
                 ))}
               </SearchableSelect>
             </Field>
-            <Field label="Assunto (opcional)">
-              <SearchableSelect
-                value={manual.topicId}
-                onChange={(e) =>
-                  setManual({
-                    ...manual,
-                    topicId: e.target.value,
-                  })
-                }
-              >
-                <option value="">Estudo geral</option>
-                {manualTopics.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.title}
-                  </option>
-                ))}
-              </SearchableSelect>
-            </Field>
+            <StudyTopics
+              topics={manualTopics}
+              disabled={!manual.disciplineId || working}
+              ids={manual.topicIds}
+              onChange={(topicIds) => setManual({ ...manual, topicIds })}
+              seconds={seconds}
+            />
             <div className="form-grid">
               <Field label="Horas">
                 <Input
@@ -247,7 +238,11 @@ export default function StudyCycle({
               <SubtleButton type="button" onClick={() => setShowManual(false)}>
                 Cancelar
               </SubtleButton>
-              <PrimaryButton type="submit" loading={working}>
+              <PrimaryButton
+                type="submit"
+                loading={working}
+                disabled={seconds < Math.max(1, manual.topicIds.length)}
+              >
                 Salvar tempo
               </PrimaryButton>
             </div>

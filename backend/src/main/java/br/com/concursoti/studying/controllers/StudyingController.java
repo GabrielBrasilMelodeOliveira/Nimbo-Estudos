@@ -26,6 +26,13 @@ public class StudyingController {
     return service.addSession(request);
   }
 
+  @PostMapping("/study-sessions/split")
+  public List<StudySession> splitSession(
+    @RequestBody SplitSessionInput request
+  ) {
+    return service.splitSession(request);
+  }
+
   @DeleteMapping("/study-sessions/{id}")
   public void deleteSession(@PathVariable Long id) {
     service.deleteSession(id);

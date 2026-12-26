@@ -1,3 +1,4 @@
+import { recordTheory } from "../utils/studyTime.js";
 import { createAccountSessionStorage } from "../utils/accountStorage.js";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { TODAY } from "../utils/utils.js";
@@ -20,16 +21,24 @@ export function FocusTimerProvider({ data, action, working, children }) {
   const [now, setNow] = useState(Date.now());
   const [recordOpen, setRecordOpen] = useState(false);
   const [result, setResult] = useState({ total: "20", correct: "", notes: "" });
-  const [concludeTopic, setConcludeTopic] = useState(null);
+  const [pendingTopics, setPendingTopics] = useState([]);
   const savingReference = useRef(false);
   const [saving, setSaving] = useState(false);
   const running = clock.runningSince !== null;
   const seconds = Math.floor(elapsedMilliseconds(clock, now) / 1000);
   const active = running || clock.elapsedMs > 0;
-  const topic = data.topics?.find((item) => String(item.id) === clock.topicId);
+  const topic =
+    clock.kind === "QUESTIONS" &&
+    data.topics?.find((item) => String(item.id) === clock.topicId);
   const discipline =
     data.disciplines?.find((item) => String(item.id) === clock.disciplineId) ||
     topic?.discipline;
+  const topics = (data.topics || []).filter(
+    (item) => item.discipline.id === discipline?.id,
+  );
+  function selectTopics(topicIds) {
+    setClock((current) => ({ ...current, topicIds }));
+  }
   useEffect(() => {
     try {
       sessionStorage.setItem(focusStorageKey, JSON.stringify(clock));
@@ -90,6 +99,7 @@ export function FocusTimerProvider({ data, action, working, children }) {
       kind: current.kind,
       disciplineId: current.disciplineId,
       topicId: current.topicId,
+      topicIds: current.topicIds,
     }));
     setNow(Date.now());
   };
@@ -105,6 +115,7 @@ export function FocusTimerProvider({ data, action, working, children }) {
     if (
       !discipline ||
       durationSeconds < 1 ||
+      (clock.kind === "THEORY" && durationSeconds < clock.topicIds.length) ||
       (clock.kind === "QUESTIONS" &&
         (!topic ||
           !result.correct.trim() ||
@@ -117,34 +128,36 @@ export function FocusTimerProvider({ data, action, working, children }) {
     setSaving(true);
     try {
       const questionSession = clock.kind === "QUESTIONS";
-      const payload = questionSession
-        ? {
-            topicId: topic.id,
-            total: Number(result.total),
-            correct: Number(result.correct),
-            notes: result.notes,
-            date: clock.studyDate || TODAY(),
-            durationSeconds,
-          }
-        : {
+      const success = questionSession
+        ? await action(
+            "questions",
+            "POST",
+            {
+              topicId: topic.id,
+              total: Number(result.total),
+              correct: Number(result.correct),
+              notes: result.notes,
+              date: clock.studyDate || TODAY(),
+              durationSeconds,
+            },
+            "Sessão registrada! Bom trabalho.",
+          )
+        : await recordTheory(action, {
             disciplineId: discipline.id,
-            topicId: topic?.id || null,
-            kind: "THEORY",
+            topicIds: clock.topicIds,
             studyDate: clock.studyDate || TODAY(),
             durationSeconds,
-          };
-      if (
-        await action(
-          questionSession ? "questions" : "study-sessions",
-          "POST",
-          payload,
-          "Sessão registrada! Bom trabalho.",
-        )
-      ) {
+          });
+      if (success) {
         setRecordOpen(false);
         reset();
         setResult({ total: "20", correct: "", notes: "" });
-        if (!questionSession && topic) setConcludeTopic(topic);
+        if (!questionSession)
+          setPendingTopics(
+            clock.topicIds
+              .map((id) => topics.find((t) => t.id === id))
+              .filter(Boolean),
+          );
       }
     } finally {
       savingReference.current = false;
@@ -171,8 +184,12 @@ export function FocusTimerProvider({ data, action, working, children }) {
         setRecordOpen,
         result,
         setResult,
-        concludeTopic,
-        setConcludeTopic,
+        topics,
+        selectTopics,
+        concludeTopic: pendingTopics[0],
+        remainingTopics: pendingTopics.length,
+        closeAssimilation: () => setPendingTopics([]),
+        nextTopic: () => setPendingTopics((current) => current.slice(1)),
       }}
     >
       {children}

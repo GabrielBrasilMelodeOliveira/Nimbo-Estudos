@@ -1,3 +1,4 @@
+import StudyTopics from "./StudyTopics.jsx";
 import { useEffect } from "react";
 import {
   Box,
@@ -29,19 +30,19 @@ export default function FocusTimer({
       kind,
       ...(selected
         ? {
-            topicId: String(selected.id),
+            topicId: kind === "QUESTIONS" ? String(selected.id) : "",
+            topicIds: kind === "THEORY" ? [selected.id] : [],
             disciplineId: String(selected.discipline.id),
           }
         : focusDisciplineId
-          ? { disciplineId: String(focusDisciplineId), topicId: "" }
+          ? {
+              disciplineId: String(focusDisciplineId),
+              topicId: "",
+              topicIds: [],
+            }
           : {}),
     });
   }, [kind, focusTopicId, focusDisciplineId, timer.active]);
-  const topics = (data.topics || []).filter(
-    (topic) =>
-      String(topic.discipline.id) ===
-      String(timer.discipline?.id || timer.clock.disciplineId),
-  );
   return (
     <Paper
       component="section"
@@ -101,7 +102,11 @@ export default function FocusTimer({
               timer.clock.disciplineId || String(timer.discipline?.id || "")
             }
             onChange={(event) =>
-              timer.configure({ disciplineId: event.target.value, topicId: "" })
+              timer.configure({
+                disciplineId: event.target.value,
+                topicId: "",
+                topicIds: [],
+              })
             }
           >
             <option value="">Selecione a disciplina</option>
@@ -111,29 +116,30 @@ export default function FocusTimer({
               </option>
             ))}
           </SearchableSelect>
-          <SearchableSelect
-            label={
-              timer.clock.kind === "QUESTIONS"
-                ? "Assunto"
-                : "Assunto (opcional)"
-            }
-            disabled={timer.active || !timer.clock.disciplineId || working}
-            value={timer.clock.topicId}
-            onChange={(event) =>
-              timer.configure({ topicId: event.target.value })
-            }
-          >
-            <option value="">
-              {timer.clock.kind === "QUESTIONS"
-                ? "Escolha o assunto"
-                : "Estudo geral da disciplina"}
-            </option>
-            {topics.map((topic) => (
-              <option key={topic.id} value={topic.id}>
-                {topic.title}
-              </option>
-            ))}
-          </SearchableSelect>
+          {timer.clock.kind === "THEORY" ? (
+            <StudyTopics
+              topics={timer.topics}
+              ids={timer.clock.topicIds}
+              onChange={timer.selectTopics}
+              disabled={timer.active || !timer.discipline || working}
+            />
+          ) : (
+            <SearchableSelect
+              label="Assunto"
+              disabled={timer.active || !timer.clock.disciplineId || working}
+              value={timer.clock.topicId}
+              onChange={(event) =>
+                timer.configure({ topicId: event.target.value })
+              }
+            >
+              <option value="">Escolha o assunto</option>
+              {timer.topics.map((topic) => (
+                <option key={topic.id} value={topic.id}>
+                  {topic.title}
+                </option>
+              ))}
+            </SearchableSelect>
+          )}
           <Typography variant="body2" color="text.secondary">
             Pode navegar pelo Nimbo: seu cronômetro continua contando.
           </Typography>

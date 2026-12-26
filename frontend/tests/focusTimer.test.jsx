@@ -15,7 +15,10 @@ import FocusTimerOverlay from "../src/shared/components/focus/FocusTimerOverlay.
 const discipline = { id: 1, name: "Java" };
 const data = {
   disciplines: [discipline],
-  topics: [{ id: 2, title: "Transações", discipline }],
+  topics: [
+    { id: 2, title: "Transações", discipline },
+    { id: 3, title: "Índices", discipline },
+  ],
 };
 afterEach(() => {
   vi.useRealTimers();
@@ -130,4 +133,38 @@ it("persists a paused draft before logout changes the active account", async () 
     disciplineId: "1",
   });
   expect(accountSessionStorage.getItem(focusStorageKey)).toBeNull();
+});
+
+it("can add a second topic on finish and send the exact elapsed time once", async () => {
+  vi.useFakeTimers();
+  const action = vi.fn().mockResolvedValue(true);
+  render(<Harness kind="THEORY" action={action} />);
+  const click = (name) => fireEvent.click(screen.getByRole("button", { name }));
+  function choose(scope, title) {
+    const field = scope.getByRole("combobox", { name: "Assuntos (opcional)" });
+    fireEvent.mouseDown(field);
+    fireEvent.click(screen.getByRole("option", { name: title }));
+    fireEvent.keyDown(field, { key: "Escape" });
+  }
+  choose(screen, "Transações");
+  click("Iniciar estudo");
+  act(() => vi.advanceTimersByTime(5000));
+  click("Finalizar e registrar");
+  const dialog = within(screen.getByRole("dialog"));
+  choose(dialog, "Índices");
+  expect(dialog.getByText("00:00:03")).toBeTruthy();
+  expect(dialog.getByText("00:00:02")).toBeTruthy();
+  await act(async () => click("Salvar sessão"));
+  expect(action).toHaveBeenCalledTimes(1);
+  expect(action).toHaveBeenCalledWith(
+    "study-sessions/split",
+    "POST",
+    expect.objectContaining({
+      disciplineId: 1,
+      topicIds: [2, 3],
+      durationSeconds: 5,
+    }),
+    expect.any(String),
+  );
+  expect(screen.getByText("Confirmar e avançar")).toBeTruthy();
 });

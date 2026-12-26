@@ -48,3 +48,12 @@ test("next step uses today's planned discipline before the next unstudied choice
   assert.equal(nextPlannedDiscipline(data, "2026-11-19").id, 2);
   assert.equal(nextPlannedDiscipline(data, "2026-11-20"), null);
 });
+
+test("restores old single-topic drafts and keeps multiple theory topics in order", () => {
+  const legacy = { ...freshFocus(), topicId: "7", elapsedMs: 3000 };
+  delete legacy.topicIds;
+  const storage = { getItem: () => JSON.stringify(legacy) };
+  assert.deepEqual(restoreFocus(storage).topicIds, [7]);
+  legacy.topicIds = [9, 2, 7];
+  assert.deepEqual(restoreFocus(storage).topicIds, [9, 2, 7]);
+});

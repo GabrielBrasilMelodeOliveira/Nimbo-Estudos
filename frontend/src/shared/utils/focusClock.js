@@ -3,6 +3,7 @@ export const freshFocus = () => ({
   kind: "THEORY",
   disciplineId: "",
   topicId: "",
+  topicIds: [],
   elapsedMs: 0,
   runningSince: null,
   studyDate: "",
@@ -28,7 +29,15 @@ export function restoreFocus(storage) {
       stored.elapsedMs <= 86400000 &&
       (stored.runningSince === null || Number.isFinite(stored.runningSince))
     )
-      return { ...freshFocus(), ...stored };
+      return {
+        ...freshFocus(),
+        ...stored,
+        topicIds: Array.isArray(stored.topicIds)
+          ? stored.topicIds
+          : stored.kind === "THEORY" && stored.topicId
+            ? [Number(stored.topicId)]
+            : [],
+      };
     const legacy = JSON.parse(
       storage.getItem("nimbo-question-timer-v1") || "null",
     );

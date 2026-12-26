@@ -1,36 +1,31 @@
+import { recordTheory } from "../../../shared/utils/studyTime.js";
 import { useState } from "react";
 import { TODAY } from "../../../shared/utils/utils.js";
 export function useStudyCycle({ data, action }) {
   const [showManual, setShowManual] = useState(false);
   const [manual, setManual] = useState({
     disciplineId: "",
-    topicId: "",
+    topicIds: [],
     hours: "0",
     minutes: "30",
     studyDate: TODAY(),
   });
+  const seconds = (Number(manual.hours) * 60 + Number(manual.minutes)) * 60;
   const saveManual = async (e) => {
     e.preventDefault();
-    const secs = (Number(manual.hours) * 60 + Number(manual.minutes)) * 60;
-    if (secs <= 0) return;
+    if (seconds <= 0 || seconds < manual.topicIds.length) return;
     if (
-      await action(
-        "study-sessions",
-        "POST",
-        {
-          disciplineId: Number(manual.disciplineId),
-          topicId: manual.topicId ? Number(manual.topicId) : null,
-          durationSeconds: secs,
-          studyDate: manual.studyDate,
-          kind: "THEORY",
-        },
-        "Horas registradas!",
-      )
+      await recordTheory(action, {
+        disciplineId: Number(manual.disciplineId),
+        topicIds: manual.topicIds,
+        durationSeconds: seconds,
+        studyDate: manual.studyDate,
+      })
     ) {
       setShowManual(false);
       setManual({
         disciplineId: "",
-        topicId: "",
+        topicIds: [],
         hours: "0",
         minutes: "30",
         studyDate: TODAY(),
@@ -47,6 +42,7 @@ export function useStudyCycle({ data, action }) {
     setManual,
     saveManual,
     manualTopics,
+    seconds,
     history: data["study-sessions"] || [],
   };
 }
