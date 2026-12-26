@@ -172,6 +172,7 @@ class AuthenticationIsolationTest {
       200
     );
     long ownerTopic = owner.last.path("id").asLong();
+    verifyMaterials(owner);
     owner.call(
       post("/api/flashcards/manual").content(
         json(
@@ -587,6 +588,38 @@ class AuthenticationIsolationTest {
 
   String json(Object value) throws Exception {
     return mapper.writeValueAsString(value);
+  }
+
+  private void verifyMaterials(Client owner) throws Exception {
+    String text = "Resumo de ordenação\nSegunda linha com acentos.";
+    owner.call(post("/api/materials").content(json(Map.of(
+      "title", "Resumo", "type", "OTHER", "textContent", text
+    ))), 200);
+    owner.call(get("/api/materials"), 200);
+    assertEquals(text, owner.last.get(0).path("textContent").asText());
+
+    byte[] html = "<button onclick='this.textContent=42'>Calcular</button>"
+      .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    var upload = mvc.perform(multipart("/api/uploads")
+      .file(new org.springframework.mock.web.MockMultipartFile(
+        "file", "Aula.HTM", "text/html", html))
+      .cookie(owner.cookie).header("X-CSRF-TOKEN", owner.csrf))
+      .andReturn().getResponse();
+    assertEquals(200, upload.getStatus());
+    JsonNode asset = mapper.readTree(upload.getContentAsByteArray());
+    assertEquals("text/html", asset.path("type").asText());
+    owner.call(post("/api/materials").content(json(Map.of(
+      "title", "Aula", "assetId", asset.path("id").asText()
+    ))), 200);
+    assertEquals("OTHER", owner.last.path("type").asText());
+    assertEquals(asset.path("id"), owner.last.path("assetId"));
+    var content = mvc.perform(get(asset.path("contentUrl").asText()).cookie(owner.cookie))
+      .andReturn().getResponse();
+    assertEquals(200, content.getStatus());
+    assertEquals("application/octet-stream", content.getContentType());
+    assertTrue(content.getHeader("Content-Disposition").startsWith("attachment"));
+    assertEquals("sandbox; default-src 'none'", content.getHeader("Content-Security-Policy"));
+    assertArrayEquals(html, content.getContentAsByteArray());
   }
 
   class Client {

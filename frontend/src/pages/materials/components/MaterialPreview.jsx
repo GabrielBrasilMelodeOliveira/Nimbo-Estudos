@@ -2,6 +2,7 @@ import { designColors } from "../../../shared/theme/designColors.js";
 import { Alert, Box, Stack, Typography } from "@mui/material";
 import { fileUrl } from "../../../shared/services/api.js";
 import { youtubeVideo } from "../utils/youtube.js";
+import HtmlPreview from "./HtmlPreview.jsx";
 import DocxPreview from "./DocxPreview.jsx";
 
 export default function MaterialPreview({ material, expanded = false }) {
@@ -9,7 +10,14 @@ export default function MaterialPreview({ material, expanded = false }) {
     return (
       <Typography
         component="article"
-        sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", p: 2 }}
+        sx={{
+          whiteSpace: "pre-wrap",
+          overflowWrap: "anywhere",
+          lineHeight: 1.75,
+          bgcolor: "action.hover",
+          borderRadius: 2,
+          p: 2,
+        }}
       >
         {material.textContent}
       </Typography>
@@ -17,6 +25,15 @@ export default function MaterialPreview({ material, expanded = false }) {
   const source = material.assetId ? fileUrl(material.assetId) : material.url;
   const video = !material.assetId && youtubeVideo(material.url);
   const height = expanded ? "calc(100dvh - 170px)" : "65vh";
+  if (material.type === "HTML" && material.assetId)
+    return (
+      <HtmlPreview
+        key={source}
+        source={source}
+        title={material.title}
+        height={height}
+      />
+    );
   if (video)
     return (
       <Stack spacing={1}>

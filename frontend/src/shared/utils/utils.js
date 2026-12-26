@@ -52,6 +52,7 @@ export const materialLabels = {
   COURSE: "Curso",
   OTHER: "Página web / outro link",
   TEXT: "Texto",
+  HTML: "HTML interativo",
 };
 export function topicStats(data) {
   const byTopic = new Map();

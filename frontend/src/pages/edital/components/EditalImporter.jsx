@@ -30,82 +30,76 @@ export default function EditalImporter({
   const canEdit = state.mode === "manual" || state.preview;
   return (
     <>
-      <Paper
+      <Stack
         component="section"
         aria-label="Adicionar conteúdo ao edital"
-        variant="outlined"
-        sx={{ p: { xs: 2, md: 3 } }}
+        spacing={2}
       >
-        <Stack spacing={2}>
-          <Typography variant="h6">Monte ou amplie seu edital</Typography>
-          <Typography color="text.secondary">
-            Adicione novas disciplinas e assuntos ao que você já tem. Seu
-            histórico e progresso continuam preservados.
-          </Typography>
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "minmax(0, 1fr)",
-                md: "repeat(2, minmax(0, 1fr))",
-              },
-              gap: 2,
-            }}
-          >
-            <Paper variant="outlined" sx={{ p: 2 }}>
-              <Stack spacing={1.5}>
-                <Typography fontWeight={700}>Adicionar sem arquivo</Typography>
-                <Typography variant="body2">
-                  Empilhe disciplinas, digite ou cole os assuntos e confira tudo
-                  antes de salvar.
-                </Typography>
-                <Button
-                  variant="contained"
-                  startIcon={<Plus size={18} />}
-                  disabled={working}
-                  onClick={() => state.open("manual")}
-                >
-                  Adicionar disciplinas
-                </Button>
-              </Stack>
-            </Paper>
-            <Paper variant="outlined" sx={{ p: 2 }}>
-              <Stack spacing={1.5}>
-                <Typography fontWeight={700}>
-                  Importar do Word ou PDF
-                </Typography>
-                <Typography variant="body2">
-                  Use o modelo Word, envie seu arquivo e ajuste as disciplinas
-                  identificadas na prévia.
-                </Typography>
-                <Button
-                  variant="outlined"
-                  startIcon={<UploadCloud size={18} />}
-                  disabled={working}
-                  onClick={() => state.open("file")}
-                >
-                  Importar arquivo
-                </Button>
-              </Stack>
-            </Paper>
-          </Box>
-          {history.length > 0 && (
-            <Typography variant="caption" color="text.secondary">
-              Último arquivo:{" "}
-              <Box
-                component="a"
-                href={fileUrl(history[0].assetId, true)}
-                sx={{ textDecoration: "underline" }}
+        <Typography color="text.secondary">
+          Adicione novas disciplinas e assuntos ao que você já tem. Seu
+          histórico e progresso continuam preservados.
+        </Typography>
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "minmax(0, 1fr)",
+              md: "repeat(2, minmax(0, 1fr))",
+            },
+            gap: 2,
+          }}
+        >
+          <Paper variant="outlined" sx={{ p: 2 }}>
+            <Stack spacing={1.5}>
+              <Typography fontWeight={700}>Adicionar sem arquivo</Typography>
+              <Typography variant="body2">
+                Empilhe disciplinas, digite ou cole os assuntos e confira tudo
+                antes de salvar.
+              </Typography>
+              <Button
+                variant="contained"
+                startIcon={<Plus size={18} />}
+                disabled={working}
+                onClick={() => state.open("manual")}
               >
-                {history[0].fileName}
-              </Box>
-              {" · "}
-              {history[0].addedTopics} assuntos adicionados ·{" "}
-              {dateBR(history[0].importedAt)}
-            </Typography>
-          )}
-        </Stack>
-      </Paper>
+                Adicionar disciplinas
+              </Button>
+            </Stack>
+          </Paper>
+          <Paper variant="outlined" sx={{ p: 2 }}>
+            <Stack spacing={1.5}>
+              <Typography fontWeight={700}>Importar do Word ou PDF</Typography>
+              <Typography variant="body2">
+                Use o modelo Word, envie seu arquivo e ajuste as disciplinas
+                identificadas na prévia.
+              </Typography>
+              <Button
+                variant="outlined"
+                startIcon={<UploadCloud size={18} />}
+                disabled={working}
+                onClick={() => state.open("file")}
+              >
+                Importar arquivo
+              </Button>
+            </Stack>
+          </Paper>
+        </Box>
+        {history.length > 0 && (
+          <Typography variant="caption" color="text.secondary">
+            Último arquivo:{" "}
+            <Box
+              component="a"
+              href={fileUrl(history[0].assetId, true)}
+              sx={{ textDecoration: "underline" }}
+            >
+              {history[0].fileName}
+            </Box>
+            {" · "}
+            {history[0].addedTopics} assuntos adicionados ·{" "}
+            {dateBR(history[0].importedAt)}
+          </Typography>
+        )}
+      </Stack>
       {state.mode && (
         <Modal
           title={

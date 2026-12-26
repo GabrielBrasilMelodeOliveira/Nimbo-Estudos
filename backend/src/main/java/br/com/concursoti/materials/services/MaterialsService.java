@@ -106,11 +106,13 @@ public class MaterialsService {
     if (m.textContent != null) m.type = Material.Type.OTHER;
     if (m.assetId != null) {
       String media = assets.type(m.assetId);
-      m.type = media.equals("application/pdf")
-        ? Material.Type.PDF
-        : media.contains("wordprocessingml")
-          ? Material.Type.DOCX
-          : Material.Type.IMAGE;
+      // Existing account schemas constrain type. Uploaded HTML uses OTHER with an asset.
+      m.type = switch (media) {
+        case "text/html" -> Material.Type.OTHER;
+        case "application/pdf" -> Material.Type.PDF;
+        case "application/vnd.openxmlformats-officedocument.wordprocessingml.document" -> Material.Type.DOCX;
+        default -> Material.Type.IMAGE;
+      };
     }
     if (
       request.previewAssetId() != null && !request.previewAssetId().isBlank()

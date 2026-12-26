@@ -54,9 +54,9 @@ export async function uploadFile(file) {
   if (!file) throw new Error("Escolha um arquivo.");
   if (file.size > 20 * 1024 * 1024)
     throw new Error("O arquivo deve ter até 20 MB.");
-  const allowed = /\.(pdf|docx|png|jpe?g|webp)$/i;
+  const allowed = /\.(pdf|docx|html?|png|jpe?g|webp)$/i;
   if (!allowed.test(file.name))
-    throw new Error("Envie PDF, DOCX, PNG, JPG ou WEBP.");
+    throw new Error("Envie HTML, PDF, DOCX, PNG, JPG ou WEBP.");
   const body = new FormData();
   body.append("file", file);
   let response;

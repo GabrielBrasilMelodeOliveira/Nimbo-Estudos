@@ -36,6 +36,7 @@ import {
 import { fmtNumber, fmtAccuracy } from "../../shared/utils/editalMetrics.js";
 import AssimilationPicker from "../../shared/components/AssimilationPicker.jsx";
 import { revisionLabel } from "../../shared/utils/revisionLevels.js";
+import CollapsiblePanel from "../../shared/components/CollapsiblePanel.jsx";
 import EditalImporter from "./components/EditalImporter.jsx";
 import { StepBox } from "./components/StepBox.jsx";
 import { ReviewBox } from "./components/ReviewBox.jsx";
@@ -93,13 +94,6 @@ export default function Edital({ data, action, working, navigate }) {
   });
   return (
     <div className="view-stack edital-advanced">
-      <EditalImporter
-        action={action}
-        working={working}
-        history={data["edital/imports"] || []}
-        disciplines={data.disciplines || []}
-        topics={data.topics || []}
-      />
       <div className="section-toolbar">
         <span className="toolbar-info">
           <BookOpenText size={20} /> {fmtNumber(rows.length)} assuntos
@@ -589,6 +583,15 @@ export default function Edital({ data, action, working, navigate }) {
           </div>
         </div>
       </Panel>
+      <CollapsiblePanel title="Monte ou amplie seu edital">
+        <EditalImporter
+          action={action}
+          working={working}
+          history={data["edital/imports"] || []}
+          disciplines={data.disciplines || []}
+          topics={data.topics || []}
+        />
+      </CollapsiblePanel>
 
       {(modal === "create" || modal === "edit") && (
         <Modal

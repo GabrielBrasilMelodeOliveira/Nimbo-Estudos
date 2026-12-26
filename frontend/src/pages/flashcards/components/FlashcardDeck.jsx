@@ -1,11 +1,6 @@
 import { useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogActions,
-} from "@mui/material";
-import { Maximize, Minimize, ZoomIn, ZoomOut } from "lucide-react";
+import { Dialog, DialogContent } from "@mui/material";
+import { Maximize, Minimize } from "lucide-react";
 import {
   Alert,
   Box,
@@ -18,7 +13,7 @@ import {
 } from "@mui/material";
 import { SearchableSelect } from "../../../shared/components/FormControls.jsx";
 import { useFlashcards } from "../hooks/useFlashcards.js";
-import { fileUrl } from "../../../shared/services/api.js";
+import ZoomableImage from "../../../shared/components/ZoomableImage.jsx";
 
 const ratings = [
   { value: "AGAIN", label: "Novamente", color: "error" },
@@ -47,74 +42,6 @@ export function FlashcardDeck({ model }) {
 function ConnectedFlashcardDeck() {
   const model = useFlashcards();
   return <FlashcardDeckContent model={model} />;
-}
-function CardImage({ id, alt }) {
-  const [zoom, setZoom] = useState(0);
-  const src = fileUrl(id);
-  return (
-    <>
-      <Box
-        component="button"
-        aria-label={"Ampliar " + alt.toLowerCase()}
-        onClick={() => setZoom(100)}
-        sx={{
-          cursor: "zoom-in",
-          border: 0,
-          p: 0,
-          mt: 2,
-          background: "transparent",
-          maxWidth: "100%",
-        }}
-      >
-        <Box
-          component="img"
-          src={src}
-          alt={alt}
-          sx={{ maxWidth: "100%", maxHeight: 480, objectFit: "contain" }}
-        />
-      </Box>
-      <Dialog
-        open={zoom > 0}
-        onClose={() => setZoom(0)}
-        maxWidth="lg"
-        fullWidth
-        aria-label={alt}
-      >
-        <DialogTitle>{alt}</DialogTitle>
-        <DialogContent dividers sx={{ overflow: "auto", p: 0 }}>
-          <Box
-            component="img"
-            alt={alt}
-            src={src}
-            sx={{
-              display: "block",
-              width: zoom + "%",
-              maxWidth: "none",
-              height: "auto",
-            }}
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button
-            aria-label="Diminuir zoom"
-            disabled={zoom <= 50}
-            onClick={() => setZoom(zoom - 25)}
-          >
-            <ZoomOut />
-          </Button>
-          <Button onClick={() => setZoom(100)}>{zoom}%</Button>
-          <Button
-            aria-label="Aumentar zoom"
-            disabled={zoom >= 400}
-            onClick={() => setZoom(zoom + 25)}
-          >
-            <ZoomIn />
-          </Button>
-          <Button onClick={() => setZoom(0)}>Fechar</Button>
-        </DialogActions>
-      </Dialog>
-    </>
-  );
 }
 function FlashcardDeckContent({ model }) {
   const [full, setFull] = useState(false);
@@ -240,7 +167,7 @@ function FlashcardDeckContent({ model }) {
                 {card.question}
               </Typography>
               {card.questionImageId && (
-                <CardImage
+                <ZoomableImage
                   id={card.questionImageId}
                   alt="Imagem da questão"
                   key={card.questionImageId}
@@ -273,7 +200,7 @@ function FlashcardDeckContent({ model }) {
                     {card.answer}
                   </Typography>
                   {card.answerImageId && (
-                    <CardImage
+                    <ZoomableImage
                       id={card.answerImageId}
                       alt="Imagem da resposta"
                       key={card.answerImageId}

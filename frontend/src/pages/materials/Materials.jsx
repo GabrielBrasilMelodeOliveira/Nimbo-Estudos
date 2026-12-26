@@ -1,6 +1,11 @@
 import { useState } from "react";
 import {
+  Alert,
+  Chip,
+  Stack,
   Paper,
+  ToggleButton,
+  ToggleButtonGroup,
   Accordion,
   AccordionSummary,
   AccordionDetails,
@@ -47,6 +52,8 @@ export default function Materials({ data, action, working }) {
   const [readerExpanded, setReaderExpanded] = useState(false);
   const [editingDocument, setEditingDocument] = useState(false);
   const {
+    mode,
+    setMode,
     open,
     setOpen,
     form,
@@ -95,6 +102,7 @@ export default function Materials({ data, action, working }) {
         <div className="toolbar-buttons">
           <PrimaryButton
             onClick={() => {
+              setMode("file");
               setForm(blank);
               setFormError("");
               setOpen(true);
@@ -180,7 +188,8 @@ export default function Materials({ data, action, working }) {
           <div className="vault-grid">
             {visible.map((m) => {
               const Icon = icons[m.type] || Link2;
-              const cover = m.previewAssetId || m.assetId;
+              const cover =
+                m.previewAssetId || (m.type !== "HTML" && m.assetId);
               return (
                 <Paper
                   component="article"
@@ -203,7 +212,13 @@ export default function Materials({ data, action, working }) {
                     ) : (
                       <div className="vault-preview-empty">
                         <Icon size={42} />
-                        <span>{m.textContent ? "Texto" : "Link"}</span>
+                        <span>
+                          {m.type === "HTML"
+                            ? "HTML interativo"
+                            : m.textContent
+                              ? "Texto"
+                              : "Link"}
+                        </span>
                       </div>
                     )}
                     <span className="vault-preview-action">
@@ -258,7 +273,7 @@ export default function Materials({ data, action, working }) {
           <Empty
             icon={LibraryBig}
             title="Nenhum material encontrado"
-            description="Ajuste os filtros ou envie seu primeiro PDF, DOCX, imagem ou link."
+            description="Ajuste os filtros ou adicione um arquivo, link ou texto."
           />
         )}
       </Panel>
@@ -270,28 +285,42 @@ export default function Materials({ data, action, working }) {
           wide
         >
           <form className="form-stack" onSubmit={save}>
-            {!form.assetId && (
-              <Field label="Tipo de material">
-                <SearchableSelect
-                  value={form.type}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      type: e.target.value,
-                    })
-                  }
-                >
-                  {Object.entries(materialLabels).map(([k, v]) => (
-                    <option value={k} key={k}>
-                      {v}
-                    </option>
-                  ))}
-                </SearchableSelect>
-              </Field>
-            )}
-            {form.type === "TEXT" ? (
+            <ToggleButtonGroup
+              fullWidth
+              exclusive
+              value={mode}
+              color="primary"
+              aria-label="Origem do material"
+              disabled={uploading || working}
+              onChange={(_, next) => {
+                if (next) {
+                  setMode(next);
+                  setFormError("");
+                }
+              }}
+            >
+              <ToggleButton value="file">Arquivo</ToggleButton>
+              <ToggleButton value="text">Texto</ToggleButton>
+              <ToggleButton value="link">Link</ToggleButton>
+            </ToggleButtonGroup>
+            <Field label={mode === "text" ? "Título (opcional)" : "Título"}>
+              <Input
+                required={mode !== "text"}
+                maxLength="140"
+                value={form.title}
+                placeholder={
+                  mode === "text"
+                    ? "Em branco, usamos a primeira linha"
+                    : "Ex.: Apostila de SQL"
+                }
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+              />
+            </Field>
+            {mode === "text" ? (
               <Field label="Texto do material">
-                <TextareaAutosize
+                <Input
+                  multiline
+                  fullWidth
                   required
                   minRows={7}
                   maxLength={100000}
@@ -302,61 +331,68 @@ export default function Materials({ data, action, working }) {
                   }
                 />
               </Field>
+            ) : mode === "file" ? (
+              <Stack
+                spacing={1}
+                sx={{
+                  border: "1px dashed",
+                  borderColor: "divider",
+                  borderRadius: 2,
+                  bgcolor: "action.hover",
+                  alignItems: "center",
+                  textAlign: "center",
+                  p: 2,
+                  "& input": { maxWidth: "100%" },
+                }}
+              >
+                <UploadCloud size={28} />
+                <strong>
+                  {form.assetId
+                    ? "Arquivo enviado com sucesso!"
+                    : "Envie HTML, PDF, DOCX ou imagem"}
+                </strong>
+                <small>
+                  Até 20 MB. Para HTML interativo, selecione um arquivo .html ou
+                  .htm em UTF-8 com scripts, estilos e imagens incorporados.
+                  Recursos externos são bloqueados.
+                </small>
+                <input
+                  aria-label="Selecionar material"
+                  type="file"
+                  accept=".html,.htm,.pdf,.docx,.png,.jpg,.jpeg,.webp"
+                  onChange={(e) => attach(e.target.files?.[0])}
+                  disabled={uploading}
+                />
+                {uploading && <span>Enviando...</span>}
+              </Stack>
             ) : (
               <>
-                <div className="vault-upload-zone">
-                  <UploadCloud size={28} />
-                  <strong>
-                    {form.assetId
-                      ? "Arquivo enviado com sucesso!"
-                      : "Envie PDF, DOCX ou imagem"}
-                  </strong>
-                  <small>
-                    Até 20 MB. O arquivo continuará salvo após reiniciar o
-                    Docker.
-                  </small>
-                  <input
-                    aria-label="Selecionar material"
-                    type="file"
-                    accept=".pdf,.docx,.png,.jpg,.jpeg,.webp"
-                    onChange={(e) => attach(e.target.files?.[0])}
-                    disabled={uploading}
-                  />
-                  {uploading && <span>Enviando...</span>}
-                </div>
-                <div className="vault-or">
-                  <span>ou continue com um link</span>
-                </div>
                 <Field label="Link externo ou vídeo do YouTube">
                   <Input
+                    required
                     type="url"
                     maxLength="2000"
                     placeholder="https://exemplo.com/aula.html"
                     value={form.url}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        url: e.target.value,
-                      })
-                    }
+                    onChange={(e) => setForm({ ...form, url: e.target.value })}
                   />
+                </Field>
+                <Field label="Tipo de link">
+                  <SearchableSelect
+                    value={form.type}
+                    onChange={(e) => setForm({ ...form, type: e.target.value })}
+                  >
+                    {Object.entries(materialLabels)
+                      .filter(([key]) => !["TEXT", "HTML"].includes(key))
+                      .map(([key, label]) => (
+                        <option key={key} value={key}>
+                          {label}
+                        </option>
+                      ))}
+                  </SearchableSelect>
                 </Field>
               </>
             )}
-            <Field label="Título">
-              <Input
-                required
-                maxLength="140"
-                value={form.title}
-                placeholder="Ex.: Apostila de SQL"
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    title: e.target.value,
-                  })
-                }
-              />
-            </Field>
             <Field label="Assunto relacionado">
               <TopicSelect
                 required={false}
@@ -372,8 +408,10 @@ export default function Materials({ data, action, working }) {
               />
             </Field>
             <Field label="Descrição">
-              <TextareaAutosize
-                minRows="2"
+              <Input
+                multiline
+                fullWidth
+                minRows={2}
                 maxLength="400"
                 value={form.description}
                 onChange={(e) =>
@@ -384,7 +422,7 @@ export default function Materials({ data, action, working }) {
                 }
               />
             </Field>
-            <Field label="Imagem de capa (opcional para links)">
+            <Field label="Imagem de capa (opcional)">
               <input
                 type="file"
                 accept=".png,.jpg,.jpeg,.webp"
@@ -429,51 +467,47 @@ export default function Materials({ data, action, working }) {
           }}
         >
           <div className="vault-reader">
-            <div className="reader-toolbar">
-              <div>
-                <span className="vault-type">
-                  {materialLabels[active.type]}
-                </span>{" "}
-                <span>
-                  {active.textContent
-                    ? "Texto no Nimbo"
-                    : active.assetId
-                      ? "Arquivo no Nimbo"
-                      : "Link externo"}
-                </span>
-              </div>
-              <div className="reader-links">
-                {active.assetId && (
-                  <>
-                    <a
-                      className="btn btn-subtle"
-                      href={fileUrl(active.assetId, true)}
-                    >
-                      <Download size={15} /> Baixar atual
-                    </a>
-                    {active.originalAssetId &&
-                      active.originalAssetId !== active.assetId && (
-                        <a
-                          className="btn btn-subtle"
-                          href={fileUrl(active.originalAssetId, true)}
-                        >
-                          Original
-                        </a>
-                      )}
-                  </>
-                )}
-                {active.url && (
-                  <a
-                    className="btn btn-subtle"
-                    href={active.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+            <Stack
+              direction="row"
+              sx={{ alignItems: "center", flexWrap: "wrap", gap: 1, mb: 2 }}
+            >
+              <Chip
+                size="small"
+                color="primary"
+                variant="outlined"
+                label={materialLabels[active.type]}
+              />
+              <Box sx={{ flex: 1 }} />
+              {active.assetId && (
+                <Button
+                  href={fileUrl(active.assetId, true)}
+                  size="small"
+                  startIcon={<Download size={16} />}
+                >
+                  Baixar atual
+                </Button>
+              )}
+              {active.originalAssetId &&
+                active.originalAssetId !== active.assetId && (
+                  <Button
+                    href={fileUrl(active.originalAssetId, true)}
+                    size="small"
                   >
-                    <ExternalLink size={15} /> Abrir link
-                  </a>
+                    Original
+                  </Button>
                 )}
-              </div>
-            </div>
+              {active.url && (
+                <Button
+                  href={active.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  size="small"
+                  startIcon={<ExternalLink size={16} />}
+                >
+                  Abrir link
+                </Button>
+              )}
+            </Stack>
             <Box
               sx={{
                 display: "grid",
@@ -523,64 +557,120 @@ export default function Materials({ data, action, working }) {
                       </AccordionDetails>
                     </Accordion>
                   )}
-                {!readerExpanded && active.assetId && active.type === "PDF" && (
-                  <div className="reader-notes">
-                    <strong>
-                      <PencilLine size={17} /> Escrever dentro do PDF — páginas
-                      de anotação
-                    </strong>
-                    <p>
-                      Leia acima e escreva aqui. Ao salvar, suas anotações são
-                      adicionadas ao final do próprio PDF, sem alterar as
-                      páginas originais.
-                    </p>
-                    <TextareaAutosize
-                      minRows="5"
-                      maxLength="12000"
-                      value={draft}
-                      onChange={(e) => setDraft(e.target.value)}
-                      placeholder="O que aprendi neste PDF..."
-                    />
-                  </div>
-                )}
-                {!readerExpanded &&
-                  (!active.assetId || active.type === "IMAGE") && (
-                    <div className="reader-notes">
-                      <strong>Anotações pessoais</strong>
-                      <TextareaAutosize
-                        minRows="4"
-                        maxLength="12000"
-                        value={draft}
-                        onChange={(e) => setDraft(e.target.value)}
-                        placeholder="Escreva suas anotações..."
-                      />
-                    </div>
-                  )}
-                {editorError && (
-                  <div className="inline-error" role="alert">
-                    {editorError}
-                  </div>
-                )}
                 {!readerExpanded && (!hasTextEditor || editingDocument) && (
-                  <PrimaryButton
-                    disabled={
-                      hasTextEditor && (documentLoading || !!editorError)
-                    }
-                    onClick={saveDocument}
-                    loading={editorBusy || working}
+                  <Stack
+                    component="section"
+                    spacing={1.5}
+                    sx={{
+                      mt: 3,
+                      pt: 2.5,
+                      borderTop: "1px solid",
+                      borderColor: "divider",
+                    }}
                   >
-                    <Save size={16} />{" "}
-                    {active.type === "PDF" && active.assetId
-                      ? "Gravar anotação no PDF"
-                      : hasTextEditor
-                        ? "Salvar nova versão DOCX"
-                        : "Salvar anotações"}
-                  </PrimaryButton>
+                    {!hasTextEditor && (
+                      <>
+                        <Typography
+                          component="label"
+                          htmlFor="material-notes"
+                          variant="subtitle1"
+                          sx={{
+                            display: "flex",
+                            gap: 1,
+                            alignItems: "center",
+                            fontWeight: 700,
+                          }}
+                        >
+                          <PencilLine size={18} />
+                          {active.type === "PDF" && active.assetId
+                            ? "Anotações no PDF"
+                            : "Anotações pessoais"}
+                        </Typography>
+                        {active.type === "PDF" && active.assetId && (
+                          <Typography variant="body2" color="text.secondary">
+                            As anotações serão adicionadas ao final do PDF. As
+                            páginas originais serão preservadas.
+                          </Typography>
+                        )}
+                        <Input
+                          id="material-notes"
+                          multiline
+                          fullWidth
+                          minRows={5}
+                          maxRows={16}
+                          maxLength={12000}
+                          value={draft}
+                          onChange={(e) => setDraft(e.target.value)}
+                          sx={{
+                            p: 2,
+                            alignItems: "flex-start",
+                            lineHeight: 1.65,
+                          }}
+                          placeholder="Escreva suas anotações..."
+                        />
+                      </>
+                    )}
+                    {editorError && (
+                      <Alert severity="error">{editorError}</Alert>
+                    )}
+                    <Stack
+                      direction="row"
+                      sx={{
+                        justifyContent: "flex-end",
+                        alignItems: "center",
+                        gap: 1,
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      {!hasTextEditor && (
+                        <Typography
+                          variant="caption"
+                          color="text.secondary"
+                          sx={{ mr: "auto" }}
+                        >
+                          {draft.length.toLocaleString("pt-BR")} / 12.000
+                        </Typography>
+                      )}
+                      <PrimaryButton
+                        disabled={
+                          hasTextEditor && (documentLoading || !!editorError)
+                        }
+                        onClick={saveDocument}
+                        loading={editorBusy || working}
+                        startIcon={<Save size={17} />}
+                      >
+                        {active.type === "PDF" && active.assetId
+                          ? "Gravar anotação no PDF"
+                          : hasTextEditor
+                            ? "Salvar nova versão DOCX"
+                            : "Salvar anotações"}
+                      </PrimaryButton>
+                    </Stack>
+                  </Stack>
                 )}
               </Box>
               {!readerExpanded && (
-                <aside className="reader-aside">
-                  <h3>Meu acompanhamento</h3>
+                <Paper
+                  component="aside"
+                  variant="outlined"
+                  sx={{
+                    p: 2,
+                    borderRadius: 2,
+                    alignSelf: "start",
+                    display: "grid",
+                    gap: 1.5,
+                    "& .reader-check": {
+                      display: "flex",
+                      gap: 1,
+                      alignItems: "center",
+                      fontSize: "0.9rem",
+                      cursor: "pointer",
+                    },
+                  }}
+                >
+                  <Typography variant="subtitle1" fontWeight={700}>
+                    Meu acompanhamento
+                  </Typography>
                   <label className="reader-check">
                     <input
                       type="checkbox"
@@ -613,7 +703,7 @@ export default function Materials({ data, action, working }) {
                       <option value="STRONG">🟢 Forte</option>
                     </SearchableSelect>
                   </Field>
-                </aside>
+                </Paper>
               )}
             </Box>
           </div>

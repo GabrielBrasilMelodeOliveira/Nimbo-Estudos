@@ -7,9 +7,12 @@ import br.com.concursoti.assets.repositories.StoredAssetRepository;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.*;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.zip.ZipInputStream;
 import javax.imageio.ImageIO;
 import org.apache.pdfbox.Loader;
@@ -26,6 +29,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 public class AssetService {
 
+  private static final Pattern HTML_TAG = Pattern.compile("<[a-zA-Z!][^<>]*>");
   private final StoredAssetRepository repo;
   private final AssetBlobRepository blobs;
   private final Path legacyRoot;
@@ -67,6 +71,7 @@ public class AssetService {
       id != null &&
       !Set.of(
         "application/pdf",
+        "text/html",
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "image/png",
         "image/jpeg",
@@ -148,13 +153,14 @@ public class AssetService {
       ? name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT)
       : "";
     String mime = switch (ext) {
+      case "html", "htm" -> "text/html";
       case "pdf" -> "application/pdf";
       case "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
       case "png" -> "image/png";
       case "jpg", "jpeg" -> "image/jpeg";
       case "webp" -> "image/webp";
       default -> throw new IllegalArgumentException(
-        "Formatos aceitos: PDF, DOCX, PNG, JPG ou WEBP."
+        "Formatos aceitos: HTML, PDF, DOCX, PNG, JPG ou WEBP."
       );
     };
     try {
@@ -196,6 +202,18 @@ public class AssetService {
   }
 
   private void validate(byte[] bytes, String mime) {
+    if ("text/html".equals(mime)) {
+      try {
+        String html = StandardCharsets.UTF_8.newDecoder()
+          .decode(ByteBuffer.wrap(bytes)).toString();
+        if (html.indexOf(0) >= 0 || !HTML_TAG.matcher(html).find()) {
+          throw new IllegalArgumentException("Selecione um arquivo HTML válido.");
+        }
+      } catch (java.nio.charset.CharacterCodingException e) {
+        throw new IllegalArgumentException("Salve o HTML com codificação UTF-8.");
+      }
+      return;
+    }
     if (bytes.length < 12) throw new IllegalArgumentException(
       "Arquivo vazio ou inválido."
     );

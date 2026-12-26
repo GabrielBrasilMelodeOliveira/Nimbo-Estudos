@@ -43,6 +43,17 @@ public class UploadController {
     @RequestParam(defaultValue = "false") boolean download
   ) {
     StoredAsset a = assets.get(id);
+    // Never run a user document under the application's origin, even via a direct URL.
+    if ("text/html".equals(a.mediaType)) {
+      return ResponseEntity.ok()
+        .contentType(MediaType.APPLICATION_OCTET_STREAM)
+        .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+          .filename(a.originalName, StandardCharsets.UTF_8).build().toString())
+        .header("Content-Security-Policy", "sandbox; default-src 'none'")
+        .header("X-Content-Type-Options", "nosniff")
+        .header(HttpHeaders.CACHE_CONTROL, "no-store")
+        .body(assets.bytes(id));
+    }
     ContentDisposition disposition = (
       download ? ContentDisposition.attachment() : ContentDisposition.inline()
     )

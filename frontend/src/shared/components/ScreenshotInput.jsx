@@ -9,7 +9,8 @@ import {
   Typography,
 } from "@mui/material";
 import { Camera, ClipboardPaste, ImagePlus } from "lucide-react";
-import { uploadFile, fileUrl } from "../services/api.js";
+import ZoomableImage from "./ZoomableImage.jsx";
+import { uploadFile } from "../services/api.js";
 
 export function ScreenshotInput({
   id,
@@ -94,16 +95,11 @@ export function ScreenshotInput({
           <Typography variant="subtitle2">{label}</Typography>
         </Stack>
         {id && (
-          <Box
-            component="img"
-            src={fileUrl(id)}
+          <ZoomableImage
+            key={id}
+            id={id}
             alt={`Print da ${label.toLowerCase()}`}
-            sx={{
-              width: "100%",
-              maxHeight: 220,
-              objectFit: "contain",
-              borderRadius: 1,
-            }}
+            maxHeight={220}
           />
         )}
         <Typography variant="caption" color="text.secondary">

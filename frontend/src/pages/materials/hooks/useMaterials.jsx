@@ -4,6 +4,7 @@ import { api, uploadFile } from "../../../shared/services/api.js";
 import { blank } from "../utils/pageDefinitions.jsx";
 export function useMaterials({ data, action, working }) {
   const [documentLoading, setDocumentLoading] = useState(false);
+  const [mode, setMode] = useState("link");
   const [open, setOpen] = useState(false),
     [form, setForm] = useState(blank),
     [search, setSearch] = useState(""),
@@ -17,7 +18,11 @@ export function useMaterials({ data, action, working }) {
     [editorBusy, setEditorBusy] = useState(false),
     [editorError, setEditorError] = useState("");
   const library = data.materials.map((m) =>
-    m.textContent ? { ...m, type: "TEXT" } : m,
+    m.textContent
+      ? { ...m, type: "TEXT" }
+      : m.assetId && m.type === "OTHER"
+        ? { ...m, type: "HTML" }
+        : m,
   );
   const visible = library.filter(
     (m) =>
@@ -70,33 +75,46 @@ export function useMaterials({ data, action, working }) {
   const save = async (e) => {
     e.preventDefault();
     setFormError("");
-    const text = form.type === "TEXT";
-    if (!text && !form.assetId && !form.url.trim()) {
-      setFormError("Selecione um arquivo ou informe um link.");
-      return;
-    }
-    const video = !text && !form.assetId && youtubeVideo(form.url);
-    if (!form.assetId && form.type === "VIDEO" && !video) {
-      setFormError(
+    const text = mode === "text";
+    const url = mode === "link" ? form.url.trim() : "";
+    const assetId = mode === "file" ? form.assetId : null;
+    const title =
+      form.title.trim() ||
+      (text ? form.textContent.trim().split(/\r?\n/)[0].slice(0, 100) : "");
+    if (text && !form.textContent.trim())
+      return setFormError("Escreva ou cole o texto do material.");
+    if (mode === "file" && !assetId)
+      return setFormError("Selecione um arquivo para enviar.");
+    if (mode === "link" && !/^https?:\/\//i.test(url))
+      return setFormError(
+        "Use um link HTTP ou HTTPS. Para arquivos do computador, escolha Arquivo e selecione o arquivo.",
+      );
+    if (!title) return setFormError("Informe o título do material.");
+    const video = youtubeVideo(url);
+    if (url && form.type === "VIDEO" && !video)
+      return setFormError(
         "Informe o link de um vídeo do YouTube (watch, youtu.be, shorts ou live).",
       );
-      return;
-    }
     if (
       await action(
         "materials",
         "POST",
         {
           ...form,
-          type: text ? "OTHER" : video ? "VIDEO" : form.type,
+          title,
+          type: url ? (video ? "VIDEO" : form.type) : "OTHER",
           textContent: text ? form.textContent : null,
-          url: text ? "" : form.url,
-          assetId: text ? null : form.assetId,
+          url,
+          assetId,
           topicId: form.topicId ? Number(form.topicId) : null,
         },
         "Material adicionado à biblioteca!",
       )
     ) {
+      setSearch("");
+      setFilter("all");
+      setStateFilter("all");
+      setMasteryFilter("all");
       setOpen(false);
       setForm(blank);
     }
@@ -118,12 +136,7 @@ export function useMaterials({ data, action, working }) {
         setForm((f) => ({
           ...f,
           assetId: uploaded.id,
-          title: f.title || file.name.replace(/\.[^.]+$/, ""),
-          type: uploaded.type.includes("pdf")
-            ? "PDF"
-            : uploaded.type.includes("wordprocessingml")
-              ? "DOCX"
-              : "IMAGE",
+          title: f.title || file.name.replace(/\.[^.]+$/, "").slice(0, 140),
         }));
       }
     } catch (e) {
@@ -175,6 +188,8 @@ export function useMaterials({ data, action, working }) {
     }
   };
   return {
+    mode,
+    setMode,
     open,
     setOpen,
     form,

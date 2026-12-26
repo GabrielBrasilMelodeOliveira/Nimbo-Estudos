@@ -133,3 +133,63 @@ it("shows a recoverable error for an unavailable DOCX", async () => {
   );
   await screen.findByText(/Não foi possível visualizar este DOCX/);
 });
+
+it("saves plain text from the visible Texto tab without a title or a link", async () => {
+  const action = vi.fn().mockResolvedValue(true);
+  show(
+    <Materials
+      data={{ materials: [], topics: [] }}
+      action={action}
+      working={false}
+    />,
+  );
+  fireEvent.click(screen.getByText("Novo material"));
+  fireEvent.click(screen.getByRole("button", { name: "Texto" }));
+  const content = "Algoritmos\nUma segunda linha";
+  fireEvent.change(
+    screen.getByPlaceholderText("Cole ou escreva seu conteúdo aqui"),
+    { target: { value: content } },
+  );
+  fireEvent.click(screen.getByText("Salvar material"));
+  await waitFor(() =>
+    expect(action).toHaveBeenCalledWith(
+      "materials",
+      "POST",
+      expect.objectContaining({
+        title: "Algoritmos",
+        textContent: content,
+        url: "",
+        assetId: null,
+      }),
+      expect.any(String),
+    ),
+  );
+});
+
+it("isolates uploaded HTML and preserves the running frame in fullscreen", async () => {
+  const fetch = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(
+      new Response("<button onclick='this.remove()'>Teste</button>"),
+    );
+  show(
+    <Materials
+      data={{
+        materials: [
+          { id: 1, type: "OTHER", assetId: "lesson", title: "Ordenação" },
+        ],
+        topics: [],
+      }}
+      action={vi.fn()}
+      working={false}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Abrir Ordenação" }));
+  const frame = await screen.findByTitle("HTML interativo — Ordenação");
+  expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
+  expect(frame.getAttribute("srcdoc")).toContain("default-src 'none'");
+  expect(frame.getAttribute("srcdoc")).toContain("this.remove()");
+  fireEvent.click(screen.getByRole("button", { name: "Tela cheia" }));
+  expect(screen.getByTitle("HTML interativo — Ordenação")).toBe(frame);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});

@@ -1,5 +1,5 @@
 import { cardIdentity } from "../utils/cardIdentity.js";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   loadFlashcards,
   reviewFlashcard,
@@ -60,7 +60,9 @@ export function useFlashcards() {
         cardIdentity(first).localeCompare(cardIdentity(second)),
     );
   const card = dueCards[0] || null;
-  useEffect(() => setRevealed(false), [cardIdentity(card), disciplineId]);
+  useLayoutEffect(() => {
+    setRevealed(false);
+  }, [cardIdentity(card), disciplineId]);
 
   const replaceCard = (updated) => {
     setCards((current) =>

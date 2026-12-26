@@ -1,4 +1,5 @@
 import {
+  FileCode2,
   LibraryBig,
   Link2,
   FileText,
@@ -10,6 +11,7 @@ import {
 } from "lucide-react";
 export const icons = {
   TEXT: FileText,
+  HTML: FileCode2,
   PDF: FileText,
   DOCX: FileType2,
   IMAGE: ImageIcon,
