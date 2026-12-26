@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useCallback, useEffect, useRef, useState } from "react";
 import { api, uploadFile } from "../../../shared/services/api.js";
 import { reviewGroups, importSuccessMessage } from "../utils/editalImport.js";
 
@@ -88,7 +88,10 @@ export default function useEditalImport({
       if (request === requestVersion.current) setUploading(false);
     }
   }
-  const review = reviewGroups(groups, disciplines, topics);
+  const review = useMemo(
+    () => reviewGroups(groups, disciplines, topics),
+    [groups, disciplines, topics],
+  );
   function continueReview() {
     if (review.error) {
       setError(review.error);
@@ -125,6 +128,19 @@ export default function useEditalImport({
       setSaving(false);
     }
   }
+  const changeGroup = useCallback(
+    (id, changes) =>
+      setGroups((current) =>
+        current.map((group) =>
+          group.id === id ? { ...group, ...changes } : group,
+        ),
+      ),
+    [],
+  );
+  const removeGroup = useCallback(
+    (id) => setGroups((current) => current.filter((group) => group.id !== id)),
+    [],
+  );
   return {
     mode,
     step,
@@ -143,14 +159,8 @@ export default function useEditalImport({
     save,
     continueReview,
     changeFile: reset,
-    changeGroup: (id, changes) =>
-      setGroups((current) =>
-        current.map((group) =>
-          group.id === id ? { ...group, ...changes } : group,
-        ),
-      ),
+    changeGroup,
+    removeGroup,
     addGroup: () => setGroups((current) => [...current, newGroup()]),
-    removeGroup: (id) =>
-      setGroups((current) => current.filter((group) => group.id !== id)),
   };
 }

@@ -16,6 +16,7 @@ import { CATEGORIES } from "../utils/pageDefinitions.jsx";
 import { TODAY, fmtHours, dateBR } from "../../../shared/utils/utils.js";
 
 export function AgendaCard({
+  today = TODAY(),
   item,
   progress,
   completed,
@@ -27,7 +28,7 @@ export function AgendaCard({
   onMove,
 }) {
   const [moveAnchor, setMoveAnchor] = useState(null);
-  const overdue = !completed && item.scheduledDate < TODAY();
+  const overdue = !completed && item.scheduledDate < today;
   return (
     <Paper
       variant="outlined"

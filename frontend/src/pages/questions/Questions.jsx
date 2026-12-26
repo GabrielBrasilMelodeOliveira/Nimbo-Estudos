@@ -34,6 +34,7 @@ export default function Questions({
   working,
   focusTopicId,
   focusDisciplineId,
+  navigate,
 }) {
   const {
     historyPeriod,
@@ -74,6 +75,7 @@ export default function Questions({
   return (
     <div className="view-stack questions-page">
       <FocusTimer
+        navigate={navigate}
         kind="QUESTIONS"
         data={data}
         working={working}

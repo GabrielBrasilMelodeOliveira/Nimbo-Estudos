@@ -3,6 +3,7 @@ import { it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ThemeProvider, GlobalStyles } from "@mui/material";
+import { version } from "../package.json";
 import App from "../src/App.jsx";
 import * as apiService from "../src/shared/services/api.js";
 import { theme } from "../src/shared/theme/theme.js";
@@ -27,7 +28,7 @@ it("opens independent flashcards below Study and identifies the running release"
   );
   const user = userEvent.setup();
   await screen.findByText("Pronto para começar?");
-  expect(screen.getByText("Nimbo v5.18.0")).toBeTruthy();
+  expect(screen.getByText(`Nimbo v${version}`)).toBeTruthy();
   const navigation = screen.getByRole("navigation");
   const labels = within(navigation)
     .getAllByRole("button")

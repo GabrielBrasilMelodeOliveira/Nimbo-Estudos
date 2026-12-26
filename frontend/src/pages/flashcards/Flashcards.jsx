@@ -1,3 +1,4 @@
+import { TopicScope } from "../../shared/components/TopicLinks.jsx";
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { api } from "../../shared/services/api.js";
@@ -7,12 +8,23 @@ import { useFlashcards } from "./hooks/useFlashcards.js";
 import { Alert, Button, Stack, Typography, Paper } from "@mui/material";
 import { FlashcardDeck } from "./components/FlashcardDeck.jsx";
 
-export default function Flashcards({ data, action, working, navigate }) {
-  const deck = useFlashcards();
+export default function Flashcards({
+  data,
+  action,
+  working,
+  navigate,
+  focusTopicId,
+}) {
+  const [topicId, setTopicId] = useState(focusTopicId);
+  const focused = data.topics?.find((t) => String(t.id) === topicId);
+  const deck = useFlashcards(focused?.id);
   const [editor, setEditor] = useState(null);
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState("");
-  const manualCards = deck.cards.filter((card) => card.origin === "MANUAL");
+  const manualCards = deck.cards.filter(
+    (card) =>
+      card.origin === "MANUAL" && (!focused || card.topicId === focused.id),
+  );
   const busy = working || deck.saving || deck.loading || removing;
   const removeCard = async (card) => {
     if (
@@ -33,10 +45,17 @@ export default function Flashcards({ data, action, working, navigate }) {
     }
   };
   const linkedNotes = (data["error-notes"] || []).filter(
-    (note) => note.flashcardEnabled,
+    (note) =>
+      note.flashcardEnabled && (!focused || note.topic?.id === focused.id),
   );
   return (
     <Stack spacing={3}>
+      <TopicScope
+        current="flashcards"
+        navigate={navigate}
+        topic={focused}
+        clear={() => setTopicId("")}
+      />
       <Stack
         direction={{ xs: "column", sm: "row" }}
         sx={{ justifyContent: "space-between", gap: 2 }}
@@ -54,7 +73,10 @@ export default function Flashcards({ data, action, working, navigate }) {
           >
             Novo flashcard
           </Button>
-          <Button variant="outlined" onClick={() => navigate("errors")}>
+          <Button
+            variant="outlined"
+            onClick={() => navigate("errors", { topicId: focused?.id })}
+          >
             Abrir caderno de erros
           </Button>
         </Stack>
@@ -110,6 +132,7 @@ export default function Flashcards({ data, action, working, navigate }) {
       {editor && (
         <FlashcardEditor
           card={editor.id ? editor : null}
+          initialTopic={focused}
           data={data}
           onClose={() => setEditor(null)}
           onSaved={deck.refresh}

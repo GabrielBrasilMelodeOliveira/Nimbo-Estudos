@@ -1,3 +1,4 @@
+import TopicLinks from "../../shared/components/TopicLinks.jsx";
 import {
   chartColors,
   chartSx,
@@ -21,7 +22,7 @@ import { fmtHours, dateBR } from "../../shared/utils/utils.js";
 import { useAnalytics } from "./hooks/useAnalytics.jsx";
 import { ChartPanel } from "./components/ChartPanel.jsx";
 
-export default function Analytics({ data }) {
+export default function Analytics({ data, navigate, focusTopicId }) {
   const narrowChart = useMediaQuery("(max-width:599px)");
   const {
     comparisonLevel,
@@ -42,7 +43,7 @@ export default function Analytics({ data }) {
     coverage,
     metrics,
     ranked,
-  } = useAnalytics(data);
+  } = useAnalytics(data, focusTopicId);
   const dateAxis = [
     {
       scaleType: "band",
@@ -146,6 +147,13 @@ export default function Analytics({ data }) {
             </MenuItem>
           ))}
         </SearchableSelect>
+        {topicId && (
+          <TopicLinks
+            topic={topics.find((t) => String(t.id) === topicId)}
+            navigate={navigate}
+            current="analytics"
+          />
+        )}
       </Paper>
       <Box
         sx={{

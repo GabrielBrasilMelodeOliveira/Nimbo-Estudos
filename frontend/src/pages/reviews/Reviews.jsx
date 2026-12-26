@@ -1,3 +1,4 @@
+import TopicLinks, { TopicScope } from "../../shared/components/TopicLinks.jsx";
 import { Button, Tabs, Tab } from "@mui/material";
 import {
   CalendarDays,
@@ -10,8 +11,16 @@ import AssimilationPicker from "../../shared/components/AssimilationPicker.jsx";
 import { dateBR } from "../../shared/utils/utils.js";
 import { revisionLabel } from "../../shared/utils/revisionLevels.js";
 import { useReviews } from "./hooks/useReviews.jsx";
-export default function Reviews({ data, action, working, navigate }) {
+export default function Reviews({
+  data,
+  action,
+  working,
+  navigate,
+  focusTopicId,
+}) {
   const {
+    focused,
+    clear,
     tab,
     setTab,
     selected,
@@ -22,6 +31,7 @@ export default function Reviews({ data, action, working, navigate }) {
     done,
     current,
   } = useReviews({
+    focusTopicId,
     data,
     action,
     working,
@@ -29,6 +39,12 @@ export default function Reviews({ data, action, working, navigate }) {
   });
   return (
     <div className="view-stack">
+      <TopicScope
+        topic={focused}
+        navigate={navigate}
+        clear={clear}
+        current="reviews"
+      />
       <Panel title="Revisões">
         <Tabs
           value={tab}
@@ -66,6 +82,13 @@ export default function Reviews({ data, action, working, navigate }) {
                   )}
                 </div>
                 <div className="review-meta">
+                  {!focused && (
+                    <TopicLinks
+                      topic={r.topic}
+                      navigate={navigate}
+                      current="reviews"
+                    />
+                  )}
                   {!r.completedAt && r.dueDate < today && (
                     <span className="review-overdue">Atrasada</span>
                   )}

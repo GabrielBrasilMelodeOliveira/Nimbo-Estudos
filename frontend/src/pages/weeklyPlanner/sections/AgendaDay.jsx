@@ -1,3 +1,4 @@
+import { studyDay } from "../../../shared/utils/adaptivePlan.js";
 import { Paper, Stack, Checkbox, Typography, Chip } from "@mui/material";
 import { AgendaCard } from "../components/AgendaCard.jsx";
 import {
@@ -27,6 +28,7 @@ export function AgendaDay({
     <Stack spacing={1.25}>
       {items.map((item) => (
         <AgendaCard
+          today={studyDay(data)}
           key={item.id}
           item={item}
           progress={itemProgress(data, item)}

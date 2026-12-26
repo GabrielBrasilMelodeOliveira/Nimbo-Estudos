@@ -1,3 +1,4 @@
+import { TopicScope } from "../../shared/components/TopicLinks.jsx";
 import { useLayoutEffect, useRef } from "react";
 import {
   Alert,
@@ -38,8 +39,14 @@ import { materialLabels } from "../../shared/utils/utils.js";
 import { previewUrl } from "../../shared/services/api.js";
 import { icons, blank, mastery, fmt } from "./utils/pageDefinitions.jsx";
 import { useMaterials } from "./hooks/useMaterials.jsx";
-export default function Materials({ data, action, working }) {
-  const model = useMaterials({ data, action, working });
+export default function Materials({
+  data,
+  action,
+  working,
+  focusTopicId,
+  navigate,
+}) {
+  const model = useMaterials({ data, action, working, focusTopicId, navigate });
   const {
     mode,
     setMode,
@@ -87,6 +94,7 @@ export default function Materials({ data, action, working }) {
         key={viewing}
         model={model}
         action={action}
+        navigate={navigate}
         working={working}
       />
     );
@@ -100,7 +108,10 @@ export default function Materials({ data, action, working }) {
           <PrimaryButton
             onClick={() => {
               setMode("file");
-              setForm(blank);
+              setForm({
+                ...blank,
+                topicId: String(model.scopedTopic?.id ?? ""),
+              });
               setFormError("");
               setOpen(true);
             }}
@@ -109,6 +120,12 @@ export default function Materials({ data, action, working }) {
           </PrimaryButton>
         </div>
       </div>
+      <TopicScope
+        current="materials"
+        topic={model.scopedTopic}
+        clear={() => model.setTopicId("")}
+        navigate={navigate}
+      />
       <div className="vault-metrics">
         <Paper component="div" variant="outlined">
           <LibraryBig size={20} />

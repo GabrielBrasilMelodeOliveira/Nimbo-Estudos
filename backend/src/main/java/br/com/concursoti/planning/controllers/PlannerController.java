@@ -115,16 +115,13 @@ public class PlannerController {
       );
       // Impede que duas atividades contem o mesmo resultado de um assunto/tipo/dia.
       boolean duplicate = repo
-        .findAll()
+        .findByScheduledDateAndTopicIdAndStudyKind(
+          item.scheduledDate,
+          t.id,
+          item.studyKind
+        )
         .stream()
-        .anyMatch(
-          other ->
-            !Objects.equals(other.id, item.id) &&
-            other.topic != null &&
-            Objects.equals(other.topic.id, t.id) &&
-            item.scheduledDate.equals(other.scheduledDate) &&
-            other.studyKind == item.studyKind
-        );
+        .anyMatch(other -> !Objects.equals(other.id, item.id));
       if (duplicate) throw new IllegalArgumentException(
         "Este assunto e tipo de estudo já estão planejados para o dia."
       );
@@ -140,6 +137,48 @@ public class PlannerController {
   @Transactional
   public AgendaItem add(@RequestBody AgendaInput input) {
     return repo.save(fill(new AgendaItem(), input));
+  }
+
+  @PostMapping("/suggestions")
+  @Transactional
+  public List<AgendaItem> acceptSuggestions(
+    @RequestBody List<AgendaInput> inputs
+  ) {
+    if (
+      inputs.isEmpty() ||
+      inputs.size() > 56 ||
+      inputs
+        .stream()
+        .anyMatch(
+          input ->
+            input == null ||
+            input.category() != AgendaItem.Category.STUDY ||
+            input.topicId() == null ||
+            input.durationMinutes() == null ||
+            input.durationMinutes() < 1
+        )
+    ) throw new IllegalArgumentException(
+      "Selecione de 1 a 56 blocos de estudo válidos."
+    );
+    // Lock in ID order across tabs, but keep the recommended order in the calendar.
+    Map<Long, AgendaItem> blocks = new TreeMap<>();
+    for (var input : inputs
+      .stream()
+      .sorted(Comparator.comparing(AgendaInput::topicId))
+      .toList()) {
+      if (
+        blocks.containsKey(input.topicId())
+      ) throw new IllegalArgumentException(
+        "O plano contém um assunto repetido."
+      );
+      blocks.put(input.topicId(), fill(new AgendaItem(), input));
+    }
+    return repo.saveAll(
+      inputs
+        .stream()
+        .map(input -> blocks.get(input.topicId()))
+        .toList()
+    );
   }
 
   @PutMapping("/{id}")

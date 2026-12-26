@@ -19,12 +19,14 @@ import useEditalImport from "../hooks/useEditalImport.js";
 import EditalGroupEditor from "./EditalGroupEditor.jsx";
 import EditalImportGuide from "./EditalImportGuide.jsx";
 
+const empty = [];
+
 export default function EditalImporter({
   action,
   working,
-  history = [],
-  disciplines = [],
-  topics = [],
+  history = empty,
+  disciplines = empty,
+  topics = empty,
 }) {
   const state = useEditalImport({ action, working, disciplines, topics });
   const canEdit = state.mode === "manual" || state.preview;

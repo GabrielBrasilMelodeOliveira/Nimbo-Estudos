@@ -1,3 +1,4 @@
+import TopicLinks from "../../shared/components/TopicLinks.jsx";
 import { useState } from "react";
 import {
   Input,
@@ -29,7 +30,13 @@ import { fileUrl } from "../../shared/services/api.js";
 import { dateBR } from "../../shared/utils/utils.js";
 import { ScreenshotInput } from "../../shared/components/ScreenshotInput.jsx";
 import { useErrorNotes } from "./hooks/useErrorNotes.jsx";
-export default function ErrorNotes({ data, action, working, navigate }) {
+export default function ErrorNotes({
+  data,
+  action,
+  working,
+  navigate,
+  focusTopicId,
+}) {
   const [imageUploads, setImageUploads] = useState({
     question: false,
     answer: false,
@@ -68,6 +75,7 @@ export default function ErrorNotes({ data, action, working, navigate }) {
     recurringCount,
     withPhotos,
   } = useErrorNotes({
+    focusTopicId,
     data,
     action,
     working,
@@ -79,7 +87,18 @@ export default function ErrorNotes({ data, action, working, navigate }) {
           <NotebookPen size={19} /> Seus erros registrados
         </span>
         <div className="toolbar-buttons">
-          <PrimaryButton onClick={() => setOpen(true)}>
+          <TopicLinks
+            topic={data.topics.find((t) => String(t.id) === topic)}
+            navigate={navigate}
+            current="errors"
+          />
+          <PrimaryButton
+            onClick={() => {
+              if (!form.topicId && topic !== "all")
+                setForm({ ...form, topicId: topic });
+              setOpen(true);
+            }}
+          >
             <Plus size={18} /> Anotar erro
           </PrimaryButton>
         </div>

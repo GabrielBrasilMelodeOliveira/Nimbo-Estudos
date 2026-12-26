@@ -1,3 +1,5 @@
+import { weeklyMinutes, studyDay } from "../../shared/utils/adaptivePlan.js";
+import { useFocusTimer } from "../../shared/hooks/FocusTimerContext.jsx";
 import StudyTopics from "../../shared/components/focus/StudyTopics.jsx";
 import { useHistoryPeriod } from "../../shared/hooks/useHistoryPeriod.js";
 import { isWithinHistoryRange } from "../../shared/utils/historyPeriod.js";
@@ -41,6 +43,7 @@ export default function StudyCycle({
     seconds,
     history,
   } = useStudyCycle({ data, action });
+  const timer = useFocusTimer();
   const historyPeriod = useHistoryPeriod();
   const filteredHistory = history
     .filter((session) => isWithinHistoryRange(session.studyDate, historyPeriod))
@@ -51,6 +54,7 @@ export default function StudyCycle({
   return (
     <Stack spacing={3}>
       <FocusTimer
+        navigate={navigate}
         kind="THEORY"
         data={data}
         working={working}
@@ -58,17 +62,30 @@ export default function StudyCycle({
         focusDisciplineId={focusDisciplineId}
       />
       <Stack direction="row" sx={{ justifyContent: "flex-end" }}>
-        <SubtleButton onClick={() => setShowManual(true)}>
+        <SubtleButton
+          onClick={() => {
+            if (timer.clock.kind === "THEORY" && timer.discipline) {
+              setManual({
+                ...manual,
+                disciplineId: String(timer.discipline.id),
+                topicIds: timer.clock.topicIds,
+                studyDate: studyDay(data),
+              });
+            }
+            setShowManual(true);
+          }}
+        >
           <Plus size={17} />
           Registrar tempo manualmente
         </SubtleButton>
       </Stack>
       <CollapsiblePanel title="Métricas de estudo">
         <StudySummary
+          today={studyDay(data)}
           daily={data.dashboard?.dailyHours || []}
           questions={data.questions || []}
           weekly={data.dashboard?.weeklySeconds || 0}
-          goalSeconds={(data.plan?.weeklyGoalMinutes || 0) * 60}
+          goalSeconds={weeklyMinutes(data, studyDay(data)) * 60}
           navigate={navigate}
         />
       </CollapsiblePanel>

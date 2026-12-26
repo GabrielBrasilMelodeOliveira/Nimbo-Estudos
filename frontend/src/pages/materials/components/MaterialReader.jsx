@@ -1,3 +1,4 @@
+import TopicLinks from "../../../shared/components/TopicLinks.jsx";
 import { useEffect, useState } from "react";
 import {
   Alert,
@@ -240,7 +241,7 @@ function StudyPanel({ model, working, onClose }) {
   );
 }
 
-export default function MaterialReader({ model, working, action }) {
+export default function MaterialReader({ model, working, action, navigate }) {
   const { active, editorBusy } = model;
   const [expanded, setExpanded] = useState(false);
   const [editingText, setEditingText] = useState(false);
@@ -318,6 +319,11 @@ export default function MaterialReader({ model, working, action }) {
             width: { xs: "100%", md: "auto" },
           }}
         >
+          <TopicLinks
+            current="materials"
+            topic={active.topic}
+            navigate={navigate}
+          />
           {active.type === "TEXT" && (
             <Button
               variant="outlined"

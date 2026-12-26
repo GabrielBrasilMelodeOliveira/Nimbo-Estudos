@@ -35,6 +35,26 @@ public class PlanningService {
     return plans.findById(1L).orElseGet(() -> plans.save(new StudyPlan()));
   }
 
+  public record AvailabilityInput(List<Integer> minutes) {}
+
+  @org.springframework.transaction.annotation.Transactional
+  public StudyPlan updateAvailability(AvailabilityInput request) {
+    List<Integer> minutes = request.minutes();
+    if (
+      minutes != null &&
+      (minutes.size() != 7 ||
+        minutes
+          .stream()
+          .anyMatch(value -> value == null || value < 0 || value > 1440))
+    ) throw new IllegalArgumentException(
+      "Informe de 0 a 1440 minutos para cada dia da semana."
+    );
+    StudyPlan plan = plan();
+    plan.availableMinutes =
+      minutes == null ? null : minutes.toArray(Integer[]::new);
+    return plans.save(plan);
+  }
+
   public StudyPlan updatePlan(PlanInput request) {
     StudyPlan p = plan();
     p.name = required(request.name(), "Nome do concurso", 140);

@@ -1,3 +1,4 @@
+import NextStudy from "./sections/NextStudy.jsx";
 import DayClosing from "../../shared/sections/dayClosing/DayClosing.jsx";
 import { unplannedStudies } from "../../shared/utils/plannerMetrics.js";
 import { Paper, Stack, Typography, Chip } from "@mui/material";
@@ -12,11 +13,10 @@ import {
   Clock3,
   Repeat2,
   Target,
-  Timer,
 } from "lucide-react";
 import { PetPicker } from "../../shared/components/Pet.jsx";
 import { dateBR, fmtHours } from "../../shared/utils/utils.js";
-import { area, priorityLabel } from "./utils/pageDefinitions.jsx";
+import { area } from "./utils/pageDefinitions.jsx";
 import { useDashboard } from "./hooks/useDashboard.jsx";
 export default function Dashboard({ data, action, working, navigate }) {
   const {
@@ -24,7 +24,6 @@ export default function Dashboard({ data, action, working, navigate }) {
     today,
     todayTasks,
     due,
-    focus,
     plannedDisciplines,
     plannedDiscipline,
     weekly,
@@ -54,87 +53,14 @@ export default function Dashboard({ data, action, working, navigate }) {
           }
         />
       )}
-      <Paper
-        component="section"
-        variant="outlined"
-        className="ux-home-focus"
-        aria-label="Próximo passo de estudo"
-      >
-        <div className="ux-home-focus-top">
-          <span className="ux-kicker">{greet} · Seu próximo passo</span>
-          <span className="ux-focus-reason">
-            {plannedDiscipline
-              ? "Planejado para hoje"
-              : focus
-                ? priorityLabel(focus.priority)
-                : "Organize seus estudos"}
-          </span>
-        </div>
-        <h2>
-          {plannedDiscipline?.name || focus?.title || "Pronto para começar?"}
-        </h2>
-        <p>
-          {plannedDiscipline
-            ? "Siga as disciplinas escolhidas na sua agenda para hoje."
-            : focus
-              ? `${focus.discipline} · ${focus.dueReviews ? `${focus.dueReviews} revisão(ões) pendente(s)` : focus.total ? `${focus.total} questões já registradas` : "Assunto ainda sem questões"}`
-              : "Adicione disciplinas ou importe um edital para receber uma sugestão de estudo."}
-        </p>
-        <div className="ux-home-focus-actions">
-          <Button
-            className="btn btn-primary"
-            onClick={() =>
-              navigate(
-                plannedDiscipline || focus ? "cycle" : "edital",
-                plannedDiscipline
-                  ? { disciplineId: plannedDiscipline.id }
-                  : focus
-                    ? {
-                        topicId: focus.id,
-                      }
-                    : {},
-              )
-            }
-            type="button"
-          >
-            <Timer size={18} />
-            {plannedDiscipline
-              ? "Estudar esta disciplina"
-              : focus
-                ? "Estudar este assunto"
-                : "Abrir meu edital"}
-            <ArrowRight size={16} />
-          </Button>
-          {focus && !plannedDiscipline && (
-            <Button
-              className="btn btn-subtle"
-              onClick={() =>
-                navigate("questions", {
-                  topicId: focus.id,
-                })
-              }
-              type="button"
-            >
-              <Target size={18} /> Resolver questões
-            </Button>
-          )}
-        </div>
-        {plannedDisciplines.length > 0 && (
-          <Stack direction="row" sx={{ gap: 1, flexWrap: "wrap", mt: 2 }}>
-            {plannedDisciplines.map((discipline) => (
-              <Button
-                key={discipline.id}
-                variant="outlined"
-                onClick={() =>
-                  navigate("cycle", { disciplineId: discipline.id })
-                }
-              >
-                {discipline.name}
-              </Button>
-            ))}
-          </Stack>
-        )}
-      </Paper>
+      <NextStudy
+        data={data}
+        navigate={navigate}
+        working={working}
+        action={action}
+        greet={greet}
+        plannedDiscipline={plannedDiscipline}
+      />
       <section className="ux-home-summary" aria-label="Resumo dos seus estudos">
         <Paper
           component={Button}
@@ -310,6 +236,14 @@ export default function Dashboard({ data, action, working, navigate }) {
                         : "Para hoje"}
                     </small>
                   </div>
+                  <IconButton
+                    aria-label={`Revisar ${item.topic?.title}`}
+                    onClick={() =>
+                      navigate("reviews", { topicId: item.topic?.id })
+                    }
+                  >
+                    <ArrowRight size={16} />
+                  </IconButton>
                 </div>
               ))}
             </div>
@@ -327,6 +261,7 @@ export default function Dashboard({ data, action, working, navigate }) {
       </div>
       <DayClosing data={data} action={action} working={working} />
       <StudySummary
+        today={today}
         daily={daily}
         questions={data.questions || []}
         weekly={weekly}

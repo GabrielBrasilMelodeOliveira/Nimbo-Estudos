@@ -1,3 +1,4 @@
+import PlanPreferences from "../../shared/components/planning/PlanPreferences.jsx";
 import { Paper } from "@mui/material";
 import { Input } from "../../shared/components/FormControls.jsx";
 
@@ -13,6 +14,9 @@ export default function Settings({ data, action, working }) {
   });
   return (
     <div className="view-stack settings-view">
+      <Panel title="Planejamento adaptativo">
+        <PlanPreferences data={data} action={action} working={working} />
+      </Panel>
       <Panel title="Meu projeto de aprovação">
         <form className="settings-form" onSubmit={submit}>
           <div className="settings-group">

@@ -14,15 +14,23 @@ import {
 import { SearchableSelect } from "../../../shared/components/FormControls.jsx";
 import { api } from "../../../shared/services/api.js";
 
-export default function FlashcardEditor({ card, data, onClose, onSaved }) {
+export default function FlashcardEditor({
+  card,
+  data,
+  onClose,
+  onSaved,
+  initialTopic,
+}) {
   const [form, setForm] = useState({
     questionImageId: card?.questionImageId || null,
     answerImageId: card?.answerImageId || null,
     title: card?.source || "",
     question: card?.question || "",
     answer: card?.answer || "",
-    disciplineId: String(card?.disciplineId || ""),
-    topicId: String(card?.topicId || ""),
+    disciplineId: String(
+      (card ? card.disciplineId : initialTopic?.discipline.id) || "",
+    ),
+    topicId: String((card ? card.topicId : initialTopic?.id) || ""),
   });
   const [uploads, setUploads] = useState({ question: false, answer: false });
   const uploading = Object.values(uploads).some(Boolean);

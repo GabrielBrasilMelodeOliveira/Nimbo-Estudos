@@ -1,3 +1,4 @@
+import TopicLinks from "../../shared/components/TopicLinks.jsx";
 import { designColors } from "../../shared/theme/designColors.js";
 import {
   Input,
@@ -491,6 +492,7 @@ export default function Edital({ data, action, working, navigate }) {
                               </p>
                             </div>
                             <div className="sheet-detail-actions">
+                              <TopicLinks topic={t} navigate={navigate} />
                               <SubtleButton onClick={() => openEdit(t)}>
                                 Editar assunto
                               </SubtleButton>

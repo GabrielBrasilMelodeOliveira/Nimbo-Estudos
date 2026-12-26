@@ -1,3 +1,5 @@
+import { studyDay } from "../../shared/utils/adaptivePlan.js";
+import AdaptivePlanner from "../../shared/components/planning/AdaptivePlanner.jsx";
 import DayClosing from "../../shared/sections/dayClosing/DayClosing.jsx";
 import DailyStudyPlan from "./components/DailyStudyPlan.jsx";
 import { Paper, Typography, Stack, TextField, MenuItem } from "@mui/material";
@@ -19,7 +21,7 @@ import {
   Lightbulb,
 } from "lucide-react";
 import { Modal, Field } from "../../shared/components/UI.jsx";
-import { TODAY, dateBR, fmtHours } from "../../shared/utils/utils.js";
+import { dateBR, fmtHours } from "../../shared/utils/utils.js";
 import { parseDate } from "../../shared/utils/plannerMetrics.js";
 import {
   CATEGORIES,
@@ -61,7 +63,6 @@ export default function WeeklyPlanner({ data, action, working, navigate }) {
     targetMinutes,
     targetQuestions,
     targetTopics,
-    suggestions,
     activityForDay,
     reviewsForDay,
     doneReviewsForDay,
@@ -75,7 +76,6 @@ export default function WeeklyPlanner({ data, action, working, navigate }) {
     shift,
     chooseView,
     saveGoal,
-    applySuggestion,
     navigateBlock,
     statusFilter,
     setStatusFilter,
@@ -140,7 +140,7 @@ export default function WeeklyPlanner({ data, action, working, navigate }) {
             onClick={() => setSuggestionsOpen((x) => !x)}
             type="button"
           >
-            <Lightbulb size={16} /> Sugestões
+            <Lightbulb size={16} /> Plano adaptativo
           </Button>
           <Button
             className="btn btn-primary"
@@ -217,52 +217,14 @@ export default function WeeklyPlanner({ data, action, working, navigate }) {
         </Button>
       </div>
       {suggestionsOpen && (
-        <Paper
-          component="section"
-          variant="outlined"
-          className="n55-suggestions"
-        >
-          <div className="n55-subhead">
-            <strong>Próximos estudos sugeridos</strong>
-            <Button
-              className="btn btn-subtle"
-              onClick={() => setSuggestionsOpen(false)}
-              type="button"
-            >
-              Fechar
-            </Button>
-          </div>
-          {suggestions.length ? (
-            suggestions.map((p) => (
-              <Paper
-                component="div"
-                variant="outlined"
-                className="n55-suggestion"
-                key={`${p.topicId}-${p.scheduledDate}`}
-              >
-                <div>
-                  <strong>{p.title}</strong>
-                  <small>
-                    {dateBR(p.scheduledDate)} ·{" "}
-                    {p.studyKind === "QUESTIONS" ? "Questões" : "Teoria"} ·{" "}
-                    {p.durationMinutes} min
-                  </small>
-                </div>
-                <Button
-                  className="btn btn-subtle"
-                  disabled={working}
-                  onClick={() => applySuggestion(p)}
-                  type="button"
-                >
-                  Adicionar
-                </Button>
-              </Paper>
-            ))
-          ) : (
-            <p>Nenhuma sugestão disponível para esta semana.</p>
-          )}
-          <small>As sugestões não são incluídas sem sua confirmação.</small>
-        </Paper>
+        <AdaptivePlanner
+          anchor={anchor}
+          data={data}
+          navigate={navigate}
+          action={action}
+          working={working}
+          onClose={() => setSuggestionsOpen(false)}
+        />
       )}
       <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
         <TextField
@@ -314,7 +276,7 @@ export default function WeeklyPlanner({ data, action, working, navigate }) {
             </Button>
             <Button
               className="btn btn-subtle"
-              onClick={() => setAnchor(TODAY())}
+              onClick={() => setAnchor(studyDay(data))}
               type="button"
             >
               Hoje
@@ -360,7 +322,7 @@ export default function WeeklyPlanner({ data, action, working, navigate }) {
                     variant="outlined"
                     type="button"
                     key={day}
-                    className={`n55-month-day ${day.startsWith(start.slice(0, 7)) ? "" : "outside"} ${day === TODAY() ? "today" : ""}`}
+                    className={`n55-month-day ${day.startsWith(start.slice(0, 7)) ? "" : "outside"} ${day === studyDay(data) ? "today" : ""}`}
                     onClick={() => setSelectedDay(day)}
                     title={`Abrir ${dateBR(day)}`}
                     aria-label={`Abrir ${dateBR(day)} · ${count} itens planejados${actual.seconds > 0 || actual.questions > 0 ? " · com estudos registrados" : ""}`}
@@ -401,6 +363,7 @@ export default function WeeklyPlanner({ data, action, working, navigate }) {
           </div>
         ) : (
           <WeekBoard
+            today={studyDay(data)}
             renderPlan={(day) => (
               <DailyStudyPlan
                 day={day}

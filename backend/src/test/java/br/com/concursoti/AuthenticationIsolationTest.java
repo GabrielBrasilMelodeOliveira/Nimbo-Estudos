@@ -173,6 +173,7 @@ class AuthenticationIsolationTest {
     );
     long ownerTopic = owner.last.path("id").asLong();
     verifyMaterials(owner, ownerTopic);
+    verifyAdaptivePlan(owner, ownerTopic);
     owner.call(
       post("/api/flashcards/manual").content(
         json(
@@ -644,6 +645,23 @@ class AuthenticationIsolationTest {
     assertTrue(content.getHeader("Content-Disposition").startsWith("attachment"));
     assertEquals("sandbox; default-src 'none'", content.getHeader("Content-Security-Policy"));
     assertArrayEquals(html, content.getContentAsByteArray());
+  }
+
+  private void verifyAdaptivePlan(Client client, long topicId) throws Exception {
+    var limits = List.of(60, 30, 0, 45, 40, 60, 0);
+    client.call(put("/api/plan/availability").content(json(Map.of("minutes", limits))), 200);
+    client.call(put("/api/plan/availability").content(json(Map.of("minutes", List.of(-1)))), 400);
+    client.call(get("/api/plan"), 200);
+    assertEquals(mapper.valueToTree(limits), client.last.path("availableMinutes"));
+    var block = Map.of("title", "Revisão", "category", "STUDY", "topicId", topicId,
+      "durationMinutes", 25, "priority", 2, "scheduledDate", "2030-01-01");
+    client.call(post("/api/agenda/suggestions").content(json(List.of(block, block))), 400);
+    client.call(get("/api/agenda"), 200);
+    assertTrue(client.last.isEmpty());
+    client.call(post("/api/agenda/suggestions").content(json(List.of(block))), 200);
+    long id = client.last.get(0).path("id").asLong();
+    client.call(post("/api/agenda/suggestions").content(json(List.of(block))), 400);
+    client.call(delete("/api/agenda/" + id), 200);
   }
 
   class Client {

@@ -135,8 +135,7 @@ export function periodSummary(data, start, end) {
       0,
     ),
     plannedBlocks: studies.length,
-    completedBlocks: studies.filter((i) => itemProgress(data, i)?.complete)
-      .length,
+    completedBlocks: studies.filter((i) => isAgendaCompleted(data, i)).length,
   };
 }
 export function findGoal(data, type, start) {
@@ -146,74 +145,6 @@ export function findGoal(data, type, start) {
     ) || null
   );
 }
-/** Sugerir não grava nada: o usuário aprova e pode mudar a data e os objetivos. */
-export function suggestWeek(data, start, today = isoDate(new Date())) {
-  const days = Array.from({ length: 7 }, (_, i) =>
-    addDays(startWeek(start), i),
-  ).filter((day) => day >= today);
-  if (!days.length) return [];
-  const recommendations = (data.analytics?.recommendations || []).filter((t) =>
-    (data.topics || []).some((x) => Number(x.id) === Number(t.id)),
-  );
-  const existing = data.agenda || [];
-  const proposals = [];
-  for (const row of recommendations.slice(0, 9)) {
-    const topic = (data.topics || []).find(
-      (t) => Number(t.id) === Number(row.id),
-    );
-    if (!topic) continue;
-    const kind =
-      topic.theoryDone &&
-      Number(row.total || 0) > 0 &&
-      Number(row.accuracy || 0) < 80
-        ? "QUESTIONS"
-        : "THEORY";
-    if (
-      existing.some(
-        (i) =>
-          i.topic &&
-          Number(i.topic.id) === Number(topic.id) &&
-          i.studyKind === kind &&
-          days.includes(i.scheduledDate),
-      )
-    )
-      continue;
-    const candidates = days.filter(
-      (day) =>
-        !proposals.some(
-          (i) => i.topicId === topic.id && i.scheduledDate === day,
-        ),
-    );
-    if (!candidates.length) continue;
-    const dailyLoad = (day) =>
-      existing
-        .filter((i) => i.scheduledDate === day && i.category === "STUDY")
-        .reduce((a, i) => a + Number(i.durationMinutes || 0), 0) +
-      proposals
-        .filter((i) => i.scheduledDate === day)
-        .reduce((a, i) => a + i.durationMinutes, 0);
-    const day = candidates.sort(
-      (a, b) => dailyLoad(a) - dailyLoad(b) || a.localeCompare(b),
-    )[0];
-    if (dailyLoad(day) >= 150) continue;
-    proposals.push({
-      title: topic.title,
-      category: "STUDY",
-      topicId: topic.id,
-      studyKind: kind,
-      scheduledDate: day,
-      durationMinutes: kind === "THEORY" ? 45 : 30,
-      targetQuestions: kind === "QUESTIONS" ? 20 : 0,
-      startTime: null,
-      priority: 2,
-      repeatWeekly: false,
-      notes: "",
-    });
-    if (proposals.length >= 5) break;
-  }
-  return proposals;
-}
-
 /** Lançamentos efetivos fora dos blocos planejados: apenas para exibição no calendário. */
 export function unplannedStudies(data, day) {
   const scheduled = (data.agenda || []).filter(

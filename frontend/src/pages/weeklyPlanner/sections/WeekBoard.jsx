@@ -18,6 +18,7 @@ import { parseDate } from "../../../shared/utils/plannerMetrics.js";
 import { WD } from "../utils/pageDefinitions.jsx";
 
 export function WeekBoard({
+  today = TODAY(),
   dates,
   working,
   itemsForDay,
@@ -28,11 +29,11 @@ export function WeekBoard({
 }) {
   const [dragOverDay, setDragOverDay] = useState(null);
   const compact = useMediaQuery("(max-width:1199px)");
-  const [selectedDay, setSelectedDay] = useState(TODAY);
+  const [selectedDay, setSelectedDay] = useState(today);
   const visibleDay = dates.includes(selectedDay)
     ? selectedDay
-    : dates.includes(TODAY())
-      ? TODAY()
+    : dates.includes(today)
+      ? today
       : dates[0];
   const visibleDates = compact
     ? dates.filter((day) => day === visibleDay)
@@ -120,7 +121,7 @@ export function WeekBoard({
               bgcolor:
                 dragOverDay === day
                   ? "action.selected"
-                  : day === TODAY()
+                  : day === today
                     ? designColors.selected
                     : designColors.background,
               borderColor: dragOverDay === day ? "primary.main" : "divider",

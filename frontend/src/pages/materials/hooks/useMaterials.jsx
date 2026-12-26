@@ -3,7 +3,7 @@ import { youtubeVideo } from "../utils/youtube.js";
 import { useEffect, useState } from "react";
 import { api, uploadFile } from "../../../shared/services/api.js";
 import { blank } from "../utils/pageDefinitions.jsx";
-export function useMaterials({ data, action, working }) {
+export function useMaterials({ data, action, working, focusTopicId }) {
   const { materialId: viewing } = useMaterialRoute();
   const [documentLoading, setDocumentLoading] = useState(false);
   const [mode, setMode] = useState("link");
@@ -18,6 +18,8 @@ export function useMaterials({ data, action, working }) {
     [draft, setDraft] = useState(""),
     [editorBusy, setEditorBusy] = useState(false),
     [editorError, setEditorError] = useState("");
+  const [topicId, setTopicId] = useState(focusTopicId || "");
+  const scopedTopic = data.topics?.find((t) => String(t.id) === topicId);
   const library = data.materials.map((m) =>
     m.textContent
       ? { ...m, type: "TEXT" }
@@ -27,6 +29,7 @@ export function useMaterials({ data, action, working }) {
   );
   const visible = library.filter(
     (m) =>
+      (!scopedTopic || scopedTopic.id === m.topic?.id) &&
       (filter === "all" || m.type === filter) &&
       (stateFilter === "all" ||
         (stateFilter === "read"
@@ -112,6 +115,7 @@ export function useMaterials({ data, action, working }) {
         "Material adicionado à biblioteca!",
       )
     ) {
+      if (topicId && topicId !== String(form.topicId)) setTopicId("");
       setSearch("");
       setFilter("all");
       setStateFilter("all");
@@ -189,6 +193,8 @@ export function useMaterials({ data, action, working }) {
     }
   };
   return {
+    scopedTopic,
+    setTopicId,
     mode,
     setMode,
     open,

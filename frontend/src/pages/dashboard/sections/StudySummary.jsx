@@ -12,13 +12,13 @@ import { addDays } from "../../../shared/utils/plannerMetrics.js";
 import { TODAY, fmtHours } from "../../../shared/utils/utils.js";
 
 export default function StudySummary({
+  today = TODAY(),
   daily,
   questions = [],
   weekly,
   goalSeconds,
   navigate,
 }) {
-  const today = TODAY();
   const days = Array.from({ length: 7 }, (_, index) => {
     const date = addDays(today, index - 6);
     const record = daily.find((day) => day.date === date) || {};

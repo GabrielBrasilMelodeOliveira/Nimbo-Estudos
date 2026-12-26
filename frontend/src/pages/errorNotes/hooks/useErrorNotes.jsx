@@ -1,12 +1,15 @@
 import { useMemo, useState } from "react";
 import { blank } from "../utils/pageDefinitions.jsx";
-export function useErrorNotes({ data, action, working }) {
+export function useErrorNotes({ data, action, working, focusTopicId }) {
+  const focus = data.topics.find((t) => String(t.id) === String(focusTopicId));
   const [open, setOpen] = useState(false),
     [form, setForm] = useState(blank),
     [zoom, setZoom] = useState(null);
   const [search, setSearch] = useState(""),
-    [discipline, setDiscipline] = useState("all"),
-    [topic, setTopic] = useState("all");
+    [discipline, setDiscipline] = useState(
+      String(focus?.discipline.id ?? "all"),
+    ),
+    [topic, setTopic] = useState(String(focus?.id ?? "all"));
   const [recurring, setRecurring] = useState("all"),
     [photo, setPhoto] = useState("all"),
     [from, setFrom] = useState(""),
@@ -72,6 +75,7 @@ export function useErrorNotes({ data, action, working }) {
       )
     ) {
       setOpen(false);
+      if (topic !== "all" && topic !== String(form.topicId)) reset();
       setForm(blank);
     }
   };

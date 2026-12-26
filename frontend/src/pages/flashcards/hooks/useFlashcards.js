@@ -1,5 +1,11 @@
 import { cardIdentity } from "../utils/cardIdentity.js";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   loadFlashcards,
   reviewFlashcard,
@@ -10,7 +16,7 @@ import { useFlashcardShortcuts } from "./useFlashcardShortcuts.js";
 const disciplineKey = (card) =>
   String(card.disciplineId ?? card.discipline ?? "");
 
-export function useFlashcards() {
+export function useFlashcards(topicId) {
   const [cards, setCards] = useState([]);
   const [disciplineId, setDisciplineId] = useState("");
   const [loading, setLoading] = useState(true);
@@ -50,7 +56,9 @@ export function useFlashcards() {
     .map(([id, name]) => ({ id, name }))
     .sort((first, second) => first.name.localeCompare(second.name, "pt-BR"));
   const filteredCards = cards.filter(
-    (card) => !disciplineId || disciplineKey(card) === disciplineId,
+    (card) =>
+      (!topicId || card.topicId === topicId) &&
+      (!disciplineId || disciplineKey(card) === disciplineId),
   );
   const dueCards = filteredCards
     .filter((card) => new Date(card.due).getTime() <= now)
@@ -125,6 +133,7 @@ export function useFlashcards() {
     : null;
   return {
     cards,
+    topicId,
     card,
     dueCount: dueCards.length,
     total: filteredCards.length,

@@ -15,6 +15,10 @@ public class StudyPlan {
 
   public LocalDate examDate;
 
+  // Monday through Sunday. Null lets the planner distribute the weekly goal.
+  @Column(name = "available_minutes")
+  public Integer[] availableMinutes;
+
   @Column(nullable = false)
   public Integer weeklyGoalMinutes = 900;
 

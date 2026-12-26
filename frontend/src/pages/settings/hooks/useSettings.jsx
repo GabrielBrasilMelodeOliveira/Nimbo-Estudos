@@ -13,7 +13,12 @@ export function useSettings({ data, action, working }) {
       weeklyGoalHours: String((data.plan?.weeklyGoalMinutes || 0) / 60),
       weeklyGoalTopics: String(data.plan?.weeklyGoalTopics || 0),
     });
-  }, [data.plan]);
+  }, [
+    data.plan?.name,
+    data.plan?.examDate,
+    data.plan?.weeklyGoalMinutes,
+    data.plan?.weeklyGoalTopics,
+  ]);
   const submit = (e) => {
     e.preventDefault();
     return action(

@@ -1,5 +1,5 @@
+import { studyDay } from "../../../shared/utils/adaptivePlan.js";
 import { useMemo, useState } from "react";
-import { TODAY } from "../../../shared/utils/utils.js";
 import {
   isoDate,
   parseDate,
@@ -11,7 +11,6 @@ import {
   periodSummary,
   isAgendaCompleted,
   findGoal,
-  suggestWeek,
 } from "../../../shared/utils/plannerMetrics.js";
 import { activeReview } from "../../../shared/utils/revisionLevels.js";
 import { formInitial } from "../utils/pageDefinitions.jsx";
@@ -20,7 +19,7 @@ export function useWeeklyPlanner({ data, action, working, navigate }) {
   const [search, setSearch] = useState("");
   const [reviewToComplete, setReviewToComplete] = useState(null);
   const [mode, setMode] = useState("week"),
-    [anchor, setAnchor] = useState(TODAY()),
+    [anchor, setAnchor] = useState(studyDay(data)),
     [area, setArea] = useState("ALL");
   const [selectedDay, setSelectedDay] = useState(null),
     [editor, setEditor] = useState(null),
@@ -71,10 +70,6 @@ export function useWeeklyPlanner({ data, action, working, navigate }) {
   const targetTopics =
     savedGoal?.targetTopics ??
     (mode === "week" ? data.plan?.weeklyGoalTopics || 0 : 0);
-  const suggestions = useMemo(
-    () => suggestWeek(data, week, TODAY()),
-    [data, week],
-  );
   const activityForDay = (day) =>
     (data.agenda || [])
       .filter(
@@ -108,7 +103,7 @@ export function useWeeklyPlanner({ data, action, working, navigate }) {
           (r) => !!r.completedAt && r.completedAt === day,
         );
   const actualForDay = (day) => periodSummary(data, day, day);
-  const openAdd = (day = TODAY(), study = false) => {
+  const openAdd = (day = studyDay(data), study = false) => {
     setSelectedDay(null);
     setForm(formInitial(day, study));
     setEditor("create");
@@ -217,8 +212,6 @@ export function useWeeklyPlanner({ data, action, working, navigate }) {
     if (await action("agenda/goals", "PUT", payload, "Metas atualizadas."))
       setGoalOpen(false);
   };
-  const applySuggestion = async (proposal) =>
-    action("agenda", "POST", toPayload(proposal), "Estudo incluído na agenda.");
   const navigateBlock = (item) =>
     navigate(item.studyKind === "QUESTIONS" ? "questions" : "cycle", {
       topicId: item.topic.id,
@@ -254,7 +247,6 @@ export function useWeeklyPlanner({ data, action, working, navigate }) {
     targetMinutes,
     targetQuestions,
     targetTopics,
-    suggestions,
     activityForDay,
     reviewsForDay,
     doneReviewsForDay,
@@ -268,7 +260,6 @@ export function useWeeklyPlanner({ data, action, working, navigate }) {
     shift,
     chooseView,
     saveGoal,
-    applySuggestion,
     navigateBlock,
     statusFilter,
     setStatusFilter,

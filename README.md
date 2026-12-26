@@ -1,6 +1,6 @@
-# Nimbo 5.20.0 — Leitor de materiais e tempo por assunto
+# Nimbo 5.21.0 — Planejamento adaptativo
 
-A versão **5.20.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
+A versão **5.21.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
 
 ```bash
 git switch main
@@ -11,7 +11,25 @@ docker compose ps
 
 Recarregue a página após a reconstrução. Apenas `git pull` não substitui o frontend que já está no container. Os volumes existentes são preservados.
 
-## Como usar os novos recursos
+## Plano adaptativo
+
+1. Em **Configurações**, salve a data da prova e a meta semanal. As metas de uma semana específica, definidas na **Agenda**, têm preferência.
+2. Em **Início** ou **Agenda**, abra **Plano adaptativo → Ajustar plano**. Informe quantos minutos livres você tem de segunda a domingo. Zero reserva um dia de descanso. Em **Prioridade por disciplina**, escolha uma disciplina e ajuste o peso na prova, a importância e sua confiança de 1 a 5. As preferências ficam na sua conta.
+3. Confira os motivos das sugestões. Você pode aceitar uma atividade, um dia ou a semana. A agenda mantém seus compromissos e permite editar os blocos aceitos. Recalcular as sugestões não move nem apaga atividades.
+4. Em **Início**, escolha um bloco de hoje e clique em **Iniciar próximo estudo**. O cronômetro abre em teoria ou questões com o assunto escolhido. Para um treino de questões, use **Finalizar com o cronômetro** no contador flutuante e confirme a contagem para registrar tempo e respostas juntos.
+5. Use **Recursos** para consultar materiais, erros, flashcards, revisões e desempenho do mesmo assunto. Depois de uma sessão de teoria com revisão pendente, confirme a assimilação para concluir e reagendar a revisão.
+
+### Como o plano é calculado
+
+O Nimbo desconta o tempo estudado e o restante das atividades já marcadas. Distribui o saldo da meta semanal pelos dias disponíveis, até a véspera da prova. No modo automático, o limite diário é uma vez e meia a média diária da meta, com mínimo de uma hora. Sem meta de horas, usa a disponibilidade informada ou uma hora por dia. A disponibilidade é o tempo líquido reservado para estudo. Os demais compromissos não são descontados novamente.
+
+O cálculo considera as disciplinas escolhidas para cada dia, as revisões, a importância dos assuntos, o domínio, a assimilação, os erros recorrentes e o intervalo desde o último estudo. Usa o desempenho dos últimos 30 dias quando há questões recentes, com menor influência de amostras pequenas. Nas três semanas anteriores à prova, aumenta o peso da prática e das disciplinas mais cobradas. As sugestões são calculadas com os dados do próprio Nimbo.
+
+A meta semanal de assuntos pode encurtar os blocos para distribuir melhor o tempo. A de questões orienta a quantidade sugerida nos treinos. Há no máximo oito sugestões por dia e cada assunto aparece uma vez na semana de sugestões. Quando o tempo ou os assuntos disponíveis não bastam, o Nimbo mostra o saldo. Os limites do plano não alteram as metas do **Fechamento do dia**.
+
+Se você perdeu um bloco nos últimos sete dias, o plano pode oferecer **Reagendar bloco**. A sugestão procura um dia com tempo livre para a atividade inteira, sem horário fixo, estudo registrado desde aquela data ou outro bloco futuro do mesmo assunto. Confira a nova data antes de confirmar. Para escolher outras pendências ou outra data, use **Fechamento do dia → Revisar atividades e reagendar**.
+
+## Outros recursos
 
 - Em **Materiais**, clique na capa ou em **Detalhes** para abrir a página de leitura. Use **Anotações e progresso** para acompanhar os estudos e **Tela cheia** para ocultar a barra de leitura. O botão **Materiais** volta à biblioteca com os filtros da sessão.
 - Em **Estudar**, selecione vários assuntos da mesma disciplina antes de iniciar, ao finalizar o cronômetro ou em **Registrar tempo manualmente**. Confira a divisão antes de salvar. O histórico mostra uma linha por assunto. Os segundos restantes vão para os primeiros assuntos selecionados. Sem seleção, o tempo conta como estudo geral.

@@ -75,20 +75,22 @@ function FlashcardDeckContent({ model }) {
         {full ? "Sair da tela cheia" : "Tela cheia"}
       </Button>
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-        <SearchableSelect
-          label="Filtrar cartões por disciplina"
-          value={disciplineId}
-          onChange={(event) => setDisciplineId(event.target.value)}
-          disabled={saving || loading}
-          sx={{ flex: 1 }}
-        >
-          <option value="">Todas as disciplinas</option>
-          {disciplines.map((discipline) => (
-            <option key={discipline.id} value={discipline.id}>
-              {discipline.name}
-            </option>
-          ))}
-        </SearchableSelect>
+        {!model.topicId && (
+          <SearchableSelect
+            label="Filtrar cartões por disciplina"
+            value={disciplineId}
+            onChange={(event) => setDisciplineId(event.target.value)}
+            disabled={saving || loading}
+            sx={{ flex: 1 }}
+          >
+            <option value="">Todas as disciplinas</option>
+            {disciplines.map((discipline) => (
+              <option key={discipline.id} value={discipline.id}>
+                {discipline.name}
+              </option>
+            ))}
+          </SearchableSelect>
+        )}
         <Button
           variant="outlined"
           onClick={undo}

@@ -69,7 +69,7 @@ export default function FocusTimerOverlay({ page, navigate, working, action }) {
         <Modal
           title="Registrar sessão de foco"
           onClose={() => {
-            if (!timer.saving) timer.setRecordOpen(false);
+            if (!timer.saving) timer.closeRecord();
           }}
         >
           <form onSubmit={timer.save}>
@@ -154,17 +154,35 @@ export default function FocusTimerOverlay({ page, navigate, working, action }) {
       {timer.concludeTopic && (
         <AssimilationPicker
           key={timer.concludeTopic.id}
-          title="Atualizar assimilação deste assunto?"
+          title={
+            timer.dueReview
+              ? "Como foi a revisão pendente?"
+              : "Atualizar assimilação deste assunto?"
+          }
           submitLabel={
-            timer.remainingTopics > 1
-              ? "Confirmar e avançar"
-              : "Confirmar revisão"
+            timer.dueReview
+              ? "Concluir e reagendar"
+              : timer.remainingTopics > 1
+                ? "Confirmar e avançar"
+                : "Confirmar revisão"
           }
           subject={timer.concludeTopic.title}
           working={working}
           onClose={timer.closeAssimilation}
           onConfirm={async (level) => {
             const topic = timer.concludeTopic;
+            if (timer.dueReview) {
+              if (
+                await action(
+                  `reviews/${timer.dueReview.id}/complete`,
+                  "PATCH",
+                  { level },
+                  "Revisão concluída e reagendada.",
+                )
+              )
+                timer.nextTopic();
+              return;
+            }
             const success = await action(
               topic.theoryDone
                 ? `topics/${topic.id}/assimilate`

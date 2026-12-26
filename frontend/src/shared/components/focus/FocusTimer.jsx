@@ -1,3 +1,4 @@
+import TopicLinks from "../TopicLinks.jsx";
 import StudyTopics from "./StudyTopics.jsx";
 import { useEffect } from "react";
 import {
@@ -20,6 +21,7 @@ export default function FocusTimer({
   working,
   focusTopicId,
   focusDisciplineId,
+  navigate,
 }) {
   const timer = useFocusTimer();
   useEffect(() => {
@@ -43,6 +45,10 @@ export default function FocusTimer({
           : {}),
     });
   }, [kind, focusTopicId, focusDisciplineId, timer.active]);
+  const chosen =
+    timer.clock.kind === "QUESTIONS"
+      ? [timer.topic].filter(Boolean)
+      : timer.topics.filter((t) => timer.clock.topicIds.includes(t.id));
   return (
     <Paper
       component="section"
@@ -141,8 +147,37 @@ export default function FocusTimer({
             </SearchableSelect>
           )}
           <Typography variant="body2" color="text.secondary">
-            Pode navegar pelo Nimbo: seu cronômetro continua contando.
+            O cronômetro continua contando enquanto você navega pelo Nimbo.
           </Typography>
+          {chosen.map((t) => (
+            <Stack
+              key={t.id}
+              direction="row"
+              sx={{ alignItems: "center", gap: 1, flexWrap: "wrap" }}
+            >
+              {chosen.length > 1 && (
+                <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>
+                  {t.title}
+                </Typography>
+              )}
+              <TopicLinks
+                topic={t}
+                navigate={navigate}
+                current={
+                  timer.clock.kind === "QUESTIONS" ? "questions" : "cycle"
+                }
+              />
+              {navigate &&
+                data.materials?.some((m) => m.topic?.id === t.id) && (
+                  <Button
+                    size="small"
+                    onClick={() => navigate("materials", { topicId: t.id })}
+                  >
+                    Ver materiais
+                  </Button>
+                )}
+            </Stack>
+          ))}
         </Stack>
         <Stack spacing={2} sx={{ alignItems: "center" }}>
           <Typography
@@ -158,7 +193,13 @@ export default function FocusTimer({
             {fmtTimer(timer.seconds)}
           </Typography>
           <Typography variant="overline" color="text.secondary">
-            Tempo líquido
+            {timer.clock.targetSeconds
+              ? timer.seconds >= timer.clock.targetSeconds
+                ? "Tempo sugerido atingido"
+                : `Meta de ${fmtTimer(timer.clock.targetSeconds)}`
+              : "Tempo líquido"}
+            {timer.clock.targetQuestions > 0 &&
+              ` · ${timer.clock.targetQuestions} questões`}
           </Typography>
           <Stack
             direction="row"

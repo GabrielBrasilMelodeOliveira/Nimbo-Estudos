@@ -1,6 +1,6 @@
+import { studyDay } from "../../../shared/utils/adaptivePlan.js";
 import { recordTheory } from "../../../shared/utils/studyTime.js";
 import { useState } from "react";
-import { TODAY } from "../../../shared/utils/utils.js";
 export function useStudyCycle({ data, action }) {
   const [showManual, setShowManual] = useState(false);
   const [manual, setManual] = useState({
@@ -8,7 +8,7 @@ export function useStudyCycle({ data, action }) {
     topicIds: [],
     hours: "0",
     minutes: "30",
-    studyDate: TODAY(),
+    studyDate: studyDay(data),
   });
   const seconds = (Number(manual.hours) * 60 + Number(manual.minutes)) * 60;
   const saveManual = async (e) => {
@@ -28,7 +28,7 @@ export function useStudyCycle({ data, action }) {
         topicIds: [],
         hours: "0",
         minutes: "30",
-        studyDate: TODAY(),
+        studyDate: studyDay(data),
       });
     }
   };

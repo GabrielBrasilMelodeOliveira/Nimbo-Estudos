@@ -2,11 +2,16 @@ import { useMemo, useState } from "react";
 import { fmtHours } from "../../../shared/utils/utils.js";
 import { buildChartData } from "../utils/chartData.js";
 
-export function useAnalytics(data) {
-  const [disciplineId, setDisciplineId] = useState("");
-  const [topicId, setTopicId] = useState("");
+export function useAnalytics(data, focusTopicId) {
+  const focus = data.topics?.find((t) => String(t.id) === String(focusTopicId));
+  const [disciplineId, setDisciplineId] = useState(
+    String(focus?.discipline?.id ?? ""),
+  );
+  const [topicId, setTopicId] = useState(String(focus?.id ?? ""));
   const [days, setDays] = useState(30);
-  const [comparisonLevel, setComparisonLevel] = useState("discipline");
+  const [comparisonLevel, setComparisonLevel] = useState(
+    focus ? "topic" : "discipline",
+  );
   const [rankOrder, setRankOrder] = useState("highest");
   const [metric, setMetric] = useState("accuracy");
   const analysis = data.analytics || {};

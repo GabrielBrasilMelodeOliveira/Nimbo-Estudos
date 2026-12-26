@@ -1,7 +1,8 @@
 import { recordTheory } from "../utils/studyTime.js";
 import { createAccountSessionStorage } from "../utils/accountStorage.js";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { TODAY } from "../utils/utils.js";
+import { studyDay } from "../utils/adaptivePlan.js";
+import { activeReview } from "../utils/revisionLevels.js";
 import {
   elapsedMilliseconds,
   focusStorageKey,
@@ -10,6 +11,9 @@ import {
 } from "../utils/focusClock.js";
 
 const FocusContext = createContext(null);
+export function useOptionalFocusTimer() {
+  return useContext(FocusContext);
+}
 export function useFocusTimer() {
   const context = useContext(FocusContext);
   if (!context) throw new Error("O cronômetro precisa do FocusTimerProvider.");
@@ -23,6 +27,7 @@ export function FocusTimerProvider({ data, action, working, children }) {
   const [result, setResult] = useState({ total: "20", correct: "", notes: "" });
   const [pendingTopics, setPendingTopics] = useState([]);
   const savingReference = useRef(false);
+  const counterTransfer = useRef(null);
   const [saving, setSaving] = useState(false);
   const running = clock.runningSince !== null;
   const seconds = Math.floor(elapsedMilliseconds(clock, now) / 1000);
@@ -58,6 +63,24 @@ export function FocusTimerProvider({ data, action, working, children }) {
         ? current
         : { ...current, ...selection },
     );
+  const startBlock = (block) => {
+    if (active || saving || working || recordOpen || !block.topic?.discipline)
+      return;
+    const timestamp = Date.now();
+    const questions = block.studyKind === "QUESTIONS";
+    setClock({
+      ...freshFocus(),
+      kind: questions ? "QUESTIONS" : "THEORY",
+      topicId: questions ? String(block.topicId) : "",
+      topicIds: questions ? [] : [block.topicId],
+      disciplineId: String(block.topic.discipline.id),
+      runningSince: timestamp,
+      studyDate: studyDay(data),
+      targetSeconds: block.remainingSeconds ?? block.durationMinutes * 60,
+      targetQuestions: block.targetQuestions || 0,
+    });
+    setNow(timestamp);
+  };
   const start = () => {
     if (
       working ||
@@ -73,7 +96,7 @@ export function FocusTimerProvider({ data, action, working, children }) {
       ...current,
       disciplineId: String(discipline.id),
       runningSince: current.runningSince ?? timestamp,
-      studyDate: current.studyDate || TODAY(),
+      studyDate: current.studyDate || studyDay(data),
     }));
     setNow(timestamp);
   };
@@ -108,6 +131,24 @@ export function FocusTimerProvider({ data, action, working, children }) {
     pause();
     setRecordOpen(true);
   };
+  function finishWithCount(total, correct, onSaved) {
+    if (
+      clock.kind !== "QUESTIONS" ||
+      seconds < 1 ||
+      working ||
+      saving ||
+      recordOpen
+    )
+      return;
+    counterTransfer.current = { onSaved, previous: result };
+    setResult({ ...result, total: String(total), correct: String(correct) });
+    finish();
+  }
+  function closeRecord() {
+    if (counterTransfer.current) setResult(counterTransfer.current.previous);
+    counterTransfer.current = null;
+    setRecordOpen(false);
+  }
   const save = async (event) => {
     event.preventDefault();
     if (savingReference.current || working) return;
@@ -137,7 +178,7 @@ export function FocusTimerProvider({ data, action, working, children }) {
               total: Number(result.total),
               correct: Number(result.correct),
               notes: result.notes,
-              date: clock.studyDate || TODAY(),
+              date: clock.studyDate || studyDay(data),
               durationSeconds,
             },
             "Sessão registrada! Bom trabalho.",
@@ -145,10 +186,12 @@ export function FocusTimerProvider({ data, action, working, children }) {
         : await recordTheory(action, {
             disciplineId: discipline.id,
             topicIds: clock.topicIds,
-            studyDate: clock.studyDate || TODAY(),
+            studyDate: clock.studyDate || studyDay(data),
             durationSeconds,
           });
       if (success) {
+        counterTransfer.current?.onSaved();
+        counterTransfer.current = null;
         setRecordOpen(false);
         reset();
         setResult({ total: "20", correct: "", notes: "" });
@@ -174,6 +217,7 @@ export function FocusTimerProvider({ data, action, working, children }) {
         topic,
         discipline,
         configure,
+        startBlock,
         start,
         pause,
         reset,
@@ -181,12 +225,21 @@ export function FocusTimerProvider({ data, action, working, children }) {
         save,
         saving,
         recordOpen,
-        setRecordOpen,
+        closeRecord,
+        finishWithCount,
         result,
         setResult,
         topics,
         selectTopics,
         concludeTopic: pendingTopics[0],
+        dueReview: pendingTopics.length
+          ? data.reviews?.find(
+              (review) =>
+                activeReview(review) &&
+                review.topic?.id === pendingTopics[0].id &&
+                review.dueDate <= studyDay(data),
+            )
+          : null,
         remainingTopics: pendingTopics.length,
         closeAssimilation: () => setPendingTopics([]),
         nextTopic: () => setPendingTopics((current) => current.slice(1)),

@@ -1,3 +1,4 @@
+import { useOptionalFocusTimer } from "../../../shared/hooks/FocusTimerContext.jsx";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
   Button,
@@ -25,7 +26,17 @@ import {
 } from "../../../shared/components/UI.jsx";
 import { TODAY } from "../../../shared/utils/utils.js";
 
-export default function QuestionCounter({ topics, action, working }) {
+export default function QuestionCounter({
+  topics,
+  action,
+  working,
+  focusTopicId,
+  date,
+}) {
+  const timer = useOptionalFocusTimer();
+  const timedQuestions =
+    timer?.active && timer.clock.kind === "QUESTIONS" && timer.topic;
+
   const [collapsed, setCollapsed] = useState(true);
   const [open, setOpen] = useState(false);
   const [correct, setCorrect] = useState(0);
@@ -47,7 +58,10 @@ export default function QuestionCounter({ topics, action, working }) {
       top: Math.max(8, Math.min(top, innerHeight - offsetHeight - 8)),
     });
   }
+  const moved = position !== null;
+  const showTimer = !!timedQuestions;
   useLayoutEffect(() => {
+    if (!moved) return;
     function fit() {
       const { left, top } = panel.current.getBoundingClientRect();
       move(left, top);
@@ -55,7 +69,25 @@ export default function QuestionCounter({ topics, action, working }) {
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
-  }, [collapsed]);
+  }, [moved, collapsed, showTimer]);
+  function clearCount() {
+    setCorrect(0);
+    setWrong(0);
+    setOpen(false);
+    setCollapsed(true);
+    setTopicId("");
+    setDiscipline(null);
+  }
+  function openResult() {
+    const context =
+      timedQuestions ||
+      topics.find((t) => String(t.id) === String(focusTopicId));
+    if (!topicId && context) {
+      setDiscipline(context.discipline);
+      setTopicId(String(context.id));
+    }
+    setOpen(true);
+  }
   async function save(e) {
     e.preventDefault();
     if (!total || !options.some((t) => String(t.id) === topicId)) return;
@@ -67,17 +99,14 @@ export default function QuestionCounter({ topics, action, working }) {
           topicId: Number(topicId),
           correct,
           total,
-          date: TODAY(),
+          date: date || TODAY(),
           notes: "",
           durationSeconds: 0,
         },
         "Questões registradas!",
       )
     ) {
-      setCorrect(0);
-      setWrong(0);
-      setOpen(false);
-      setCollapsed(true);
+      clearCount();
     }
   }
   return (
@@ -85,16 +114,25 @@ export default function QuestionCounter({ topics, action, working }) {
       <Paper
         ref={panel}
         elevation={7}
-        style={position || { right: 16, bottom: 152 }}
+        style={
+          position || {
+            right: 16,
+            bottom: collapsed
+              ? "min(152px, 30dvh)"
+              : "clamp(8px, 100dvh - 320px, 152px)",
+          }
+        }
         sx={{
           position: "fixed",
-          zIndex: 1190,
+          zIndex: 1202,
+          maxHeight: "calc(100dvh - 16px)",
+          overflowY: "auto",
           p: 0.75,
           borderRadius: 3,
           maxWidth: "calc(100vw - 16px)",
         }}
       >
-        <Stack direction="row" alignItems="center">
+        <Stack direction="row" sx={{ alignItems: "center" }}>
           <IconButton
             aria-label="Mover contador"
             sx={{ cursor: "grab", touchAction: "none" }}
@@ -161,12 +199,25 @@ export default function QuestionCounter({ topics, action, working }) {
                 </IconButton>
               </Stack>
             ))}
+            {timedQuestions && (
+              <Button
+                variant="contained"
+                disabled={
+                  !total || working || timer.seconds < 1 || timer.saving
+                }
+                onClick={() =>
+                  timer.finishWithCount(total, correct, clearCount)
+                }
+              >
+                Finalizar com o cronômetro
+              </Button>
+            )}
             <Button
-              variant="contained"
+              variant={timedQuestions ? "outlined" : "contained"}
               disabled={!total || working}
-              onClick={() => setOpen(true)}
+              onClick={openResult}
             >
-              Salvar
+              {timedQuestions ? "Salvar separadamente" : "Salvar"}
             </Button>
           </Stack>
         )}

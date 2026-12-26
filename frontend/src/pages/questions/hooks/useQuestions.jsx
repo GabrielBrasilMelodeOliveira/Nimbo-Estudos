@@ -1,6 +1,7 @@
+import { studyDay } from "../../../shared/utils/adaptivePlan.js";
 import { useHistoryPeriod } from "../../../shared/hooks/useHistoryPeriod.js";
 import { useEffect, useMemo, useState } from "react";
-import { TODAY, percentage } from "../../../shared/utils/utils.js";
+import { percentage } from "../../../shared/utils/utils.js";
 import { blank, matchesAccuracy } from "../utils/pageDefinitions.jsx";
 export function useQuestions({ data, action, working, focusTopicId }) {
   const [open, setOpen] = useState(false),
@@ -24,8 +25,9 @@ export function useQuestions({ data, action, working, focusTopicId }) {
   const openManual = () => {
     setForm({
       ...blank,
-      topicId: focusTopicId || String(data.topics?.[0]?.id || ""),
-      date: TODAY(),
+      topicId:
+        topic !== "all" ? topic : String(topicsForDiscipline[0]?.id || ""),
+      date: studyDay(data),
     });
     setOpen(true);
   };

@@ -2,12 +2,12 @@ import {
   plannedDisciplinesForDay,
   nextPlannedDiscipline,
 } from "../../../shared/utils/dailyPlanning.js";
-import { TODAY } from "../../../shared/utils/utils.js";
+import { studyDay, weeklyMinutes } from "../../../shared/utils/adaptivePlan.js";
 import { activeReview } from "../../../shared/utils/revisionLevels.js";
-import { startWeek, findGoal } from "../../../shared/utils/plannerMetrics.js";
+
 export function useDashboard({ data, action, working, navigate }) {
   const overview = data.dashboard || {},
-    today = TODAY();
+    today = studyDay(data);
   const allTasks = data.agenda || [],
     todayTasks = allTasks
       .filter((t) => t.scheduledDate === today)
@@ -15,12 +15,9 @@ export function useDashboard({ data, action, working, navigate }) {
   const due = (data.reviews || [])
     .filter((r) => activeReview(r) && r.dueDate <= today)
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-  const focus = (data.analytics?.recommendations || [])[0];
+
   const weekly = overview.weeklySeconds || 0,
-    goalSeconds =
-      ((findGoal(data, "WEEK", startWeek(today))?.targetMinutes ??
-        data.plan?.weeklyGoalMinutes) ||
-        0) * 60;
+    goalSeconds = weeklyMinutes(data, today) * 60;
   const daily = (overview.dailyHours || []).slice(-7);
   const greet =
     new Date().getHours() < 12
@@ -34,7 +31,6 @@ export function useDashboard({ data, action, working, navigate }) {
     allTasks,
     todayTasks,
     due,
-    focus,
     plannedDisciplines: plannedDisciplinesForDay(data, today),
     plannedDiscipline: nextPlannedDiscipline(data, today),
     weekly,

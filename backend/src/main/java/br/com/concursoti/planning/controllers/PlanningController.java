@@ -21,6 +21,11 @@ public class PlanningController {
     return service.plan();
   }
 
+  @PutMapping("/plan/availability")
+  public StudyPlan setAvailability(@RequestBody AvailabilityInput request) {
+    return service.updateAvailability(request);
+  }
+
   @PutMapping("/plan")
   public StudyPlan updatePlan(@RequestBody PlanInput request) {
     return service.updatePlan(request);

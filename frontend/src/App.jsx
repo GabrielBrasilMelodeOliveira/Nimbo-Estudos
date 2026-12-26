@@ -411,6 +411,13 @@ export default function App({ account, onLogout }) {
         )}
         {!loading && (
           <QuestionCounter
+            date={data["daily-progress"]?.date}
+            focusTopicId={
+              materialId
+                ? data.materials.find((m) => String(m.id) === materialId)?.topic
+                    ?.id
+                : focusTopicId
+            }
             key={account?.id}
             topics={data.topics}
             action={action}

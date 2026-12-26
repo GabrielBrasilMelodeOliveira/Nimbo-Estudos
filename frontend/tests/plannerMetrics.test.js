@@ -1,9 +1,9 @@
+import { adaptivePlan } from "../src/shared/utils/adaptivePlan.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
   itemProgress,
   periodSummary,
-  suggestWeek,
   startWeek,
   unplannedStudies,
 } from "../src/shared/utils/plannerMetrics.js";
@@ -64,7 +64,10 @@ test("contabiliza a semana sem contar sessão ou questão duas vezes", () => {
   assert.equal(p.plannedMinutes, 40);
 });
 test("sugestões preservam o calendário e não são gravadas automaticamente", () => {
-  assert.equal(suggestWeek(data, "2026-11-16", "2026-11-16").length, 0);
+  assert.equal(
+    adaptivePlan(data, "2026-11-16", "2026-11-16").suggestions.length,
+    0,
+  );
   assert.equal(startWeek("2026-11-19"), "2026-11-16");
 });
 
