@@ -50,7 +50,8 @@ export const materialLabels = {
   QUESTIONS: "Plataforma de questões",
   DRIVE: "Google Drive",
   COURSE: "Curso",
-  OTHER: "Outro",
+  OTHER: "Página web / outro link",
+  TEXT: "Texto",
 };
 export function topicStats(data) {
   const byTopic = new Map();

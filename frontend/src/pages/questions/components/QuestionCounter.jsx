@@ -1,0 +1,226 @@
+import { useLayoutEffect, useRef, useState } from "react";
+import {
+  Button,
+  IconButton,
+  Paper,
+  Stack,
+  Typography,
+  Autocomplete,
+  TextField,
+} from "@mui/material";
+import {
+  Check,
+  X,
+  Minus,
+  GripVertical,
+  ChevronDown,
+  ListChecks,
+} from "lucide-react";
+import {
+  Modal,
+  Field,
+  TopicSelect,
+  PrimaryButton,
+  SubtleButton,
+} from "../../../shared/components/UI.jsx";
+import { TODAY } from "../../../shared/utils/utils.js";
+
+export default function QuestionCounter({ topics, action, working }) {
+  const [collapsed, setCollapsed] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [correct, setCorrect] = useState(0);
+  const [wrong, setWrong] = useState(0);
+  const [discipline, setDiscipline] = useState(null);
+  const [topicId, setTopicId] = useState("");
+  const [position, setPosition] = useState(null);
+  const panel = useRef(null);
+  const drag = useRef(null);
+  const total = correct + wrong;
+  const disciplines = [
+    ...new Map(topics.map((t) => [t.discipline.id, t.discipline])).values(),
+  ];
+  const options = topics.filter((t) => t.discipline.id === discipline?.id);
+  function move(left, top) {
+    const { offsetWidth, offsetHeight } = panel.current;
+    setPosition({
+      left: Math.max(8, Math.min(left, innerWidth - offsetWidth - 8)),
+      top: Math.max(8, Math.min(top, innerHeight - offsetHeight - 8)),
+    });
+  }
+  useLayoutEffect(() => {
+    function fit() {
+      const { left, top } = panel.current.getBoundingClientRect();
+      move(left, top);
+    }
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [collapsed]);
+  async function save(e) {
+    e.preventDefault();
+    if (!total || !options.some((t) => String(t.id) === topicId)) return;
+    if (
+      await action(
+        "questions",
+        "POST",
+        {
+          topicId: Number(topicId),
+          correct,
+          total,
+          date: TODAY(),
+          notes: "",
+          durationSeconds: 0,
+        },
+        "Questões registradas!",
+      )
+    ) {
+      setCorrect(0);
+      setWrong(0);
+      setOpen(false);
+      setCollapsed(true);
+    }
+  }
+  return (
+    <>
+      <Paper
+        ref={panel}
+        elevation={7}
+        style={position || { right: 16, bottom: 152 }}
+        sx={{
+          position: "fixed",
+          zIndex: 1190,
+          p: 0.75,
+          borderRadius: 3,
+          maxWidth: "calc(100vw - 16px)",
+        }}
+      >
+        <Stack direction="row" alignItems="center">
+          <IconButton
+            aria-label="Mover contador"
+            sx={{ cursor: "grab", touchAction: "none" }}
+            onPointerDown={(e) => {
+              const r = panel.current.getBoundingClientRect();
+              drag.current = { x: e.clientX - r.left, y: e.clientY - r.top };
+              e.currentTarget.setPointerCapture(e.pointerId);
+            }}
+            onPointerMove={(e) => {
+              if (drag.current)
+                move(e.clientX - drag.current.x, e.clientY - drag.current.y);
+            }}
+            onLostPointerCapture={() => (drag.current = null)}
+            onKeyDown={(e) => {
+              const delta = {
+                ArrowUp: [0, -20],
+                ArrowDown: [0, 20],
+                ArrowLeft: [-20, 0],
+                ArrowRight: [20, 0],
+              }[e.key];
+              if (delta) {
+                e.preventDefault();
+                const r = panel.current.getBoundingClientRect();
+                move(r.left + delta[0], r.top + delta[1]);
+              }
+            }}
+          >
+            <GripVertical size={17} />
+          </IconButton>
+          <Button
+            aria-expanded={!collapsed}
+            aria-label={
+              collapsed ? "Abrir contador de questões" : "Recolher contador"
+            }
+            onClick={() => setCollapsed(!collapsed)}
+            startIcon={<ListChecks size={19} />}
+            endIcon={!collapsed && <ChevronDown size={16} />}
+          >
+            {collapsed ? total : total + " questões"}
+          </Button>
+        </Stack>
+        {!collapsed && (
+          <Stack spacing={0.5} sx={{ p: 0.5 }}>
+            {[
+              [correct, setCorrect, "Acertos", "success", Check],
+              [wrong, setWrong, "Erros", "error", X],
+            ].map(([count, setCount, label, color, Icon]) => (
+              <Stack direction="row" key={label}>
+                <Button
+                  variant="outlined"
+                  fullWidth
+                  color={color}
+                  onClick={() => setCount((n) => n + 1)}
+                  startIcon={<Icon size={17} />}
+                >
+                  {label} · {count} +
+                </Button>
+                <IconButton
+                  aria-label={"Diminuir " + label.toLowerCase()}
+                  disabled={!count}
+                  onClick={() => setCount((n) => Math.max(0, n - 1))}
+                >
+                  <Minus size={16} />
+                </IconButton>
+              </Stack>
+            ))}
+            <Button
+              variant="contained"
+              disabled={!total || working}
+              onClick={() => setOpen(true)}
+            >
+              Salvar
+            </Button>
+          </Stack>
+        )}
+      </Paper>
+      {open && (
+        <Modal
+          title="Registrar resultado"
+          onClose={() => !working && setOpen(false)}
+        >
+          <form className="form-stack" onSubmit={save}>
+            <Typography>
+              {total} questões · {correct} acertos · {wrong} erros
+            </Typography>
+            <Autocomplete
+              options={disciplines}
+              value={discipline}
+              getOptionLabel={(d) => d.name}
+              isOptionEqualToValue={(a, b) => a.id === b.id}
+              noOptionsText="Cadastre um assunto no edital"
+              onChange={(_, d) => {
+                setDiscipline(d);
+                setTopicId("");
+              }}
+              renderInput={(params) => (
+                <TextField {...params} label="Disciplina" required />
+              )}
+            />
+            <Field label="Assunto">
+              <TopicSelect
+                topics={options}
+                disabled={!discipline}
+                value={topicId}
+                onChange={setTopicId}
+              />
+            </Field>
+            <div className="modal-actions">
+              <SubtleButton
+                type="button"
+                disabled={working}
+                onClick={() => setOpen(false)}
+              >
+                Cancelar
+              </SubtleButton>
+              <PrimaryButton
+                type="submit"
+                disabled={!topicId}
+                loading={working}
+              >
+                Salvar resultado
+              </PrimaryButton>
+            </div>
+          </form>
+        </Modal>
+      )}
+    </>
+  );
+}

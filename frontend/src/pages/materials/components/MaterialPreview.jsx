@@ -5,6 +5,15 @@ import { youtubeVideo } from "../utils/youtube.js";
 import DocxPreview from "./DocxPreview.jsx";
 
 export default function MaterialPreview({ material, expanded = false }) {
+  if (material.textContent)
+    return (
+      <Typography
+        component="article"
+        sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", p: 2 }}
+      >
+        {material.textContent}
+      </Typography>
+    );
   const source = material.assetId ? fileUrl(material.assetId) : material.url;
   const video = !material.assetId && youtubeVideo(material.url);
   const height = expanded ? "calc(100dvh - 170px)" : "65vh";

@@ -9,6 +9,7 @@ import {
   FileType2,
 } from "lucide-react";
 export const icons = {
+  TEXT: FileText,
   PDF: FileText,
   DOCX: FileType2,
   IMAGE: ImageIcon,
@@ -21,7 +22,8 @@ export const icons = {
 export const blank = {
   title: "",
   url: "",
-  type: "PDF",
+  type: "OTHER",
+  textContent: "",
   topicId: "",
   description: "",
   assetId: null,

@@ -39,6 +39,9 @@ public class Material {
   @Column(length = 400)
   public String description;
 
+  @Column(columnDefinition = "text")
+  public String textContent;
+
   // Valores padrão são aplicados também a registros legados com o Hibernate update.
   @Column(length = 36)
   public String assetId;

@@ -16,7 +16,10 @@ export function useMaterials({ data, action, working }) {
     [draft, setDraft] = useState(""),
     [editorBusy, setEditorBusy] = useState(false),
     [editorError, setEditorError] = useState("");
-  const visible = data.materials.filter(
+  const library = data.materials.map((m) =>
+    m.textContent ? { ...m, type: "TEXT" } : m,
+  );
+  const visible = library.filter(
     (m) =>
       (filter === "all" || m.type === filter) &&
       (stateFilter === "all" ||
@@ -28,7 +31,7 @@ export function useMaterials({ data, action, working }) {
               ? m.reviewed
               : !m.reviewed)) &&
       (masteryFilter === "all" || (m.mastery || "WEAK") === masteryFilter) &&
-      `${m.title} ${m.topic?.title || ""} ${m.description || ""}`
+      `${m.title} ${m.topic?.title || ""} ${m.description || ""} ${m.textContent || ""}`
         .toLowerCase()
         .includes(search.toLowerCase()),
   );
@@ -39,7 +42,7 @@ export function useMaterials({ data, action, working }) {
     reviewed: data.materials.filter((m) => m.reviewed).length,
     strong: data.materials.filter((m) => m.mastery === "STRONG").length,
   };
-  const active = viewing ? data.materials.find((m) => m.id === viewing) : null;
+  const active = viewing ? library.find((m) => m.id === viewing) : null;
   const currentType = active?.type;
   const hasTextEditor = currentType === "DOCX" && !!active?.assetId;
   useEffect(() => {
@@ -67,11 +70,12 @@ export function useMaterials({ data, action, working }) {
   const save = async (e) => {
     e.preventDefault();
     setFormError("");
-    if (!form.assetId && !form.url.trim()) {
+    const text = form.type === "TEXT";
+    if (!text && !form.assetId && !form.url.trim()) {
       setFormError("Selecione um arquivo ou informe um link.");
       return;
     }
-    const video = !form.assetId && youtubeVideo(form.url);
+    const video = !text && !form.assetId && youtubeVideo(form.url);
     if (!form.assetId && form.type === "VIDEO" && !video) {
       setFormError(
         "Informe o link de um vídeo do YouTube (watch, youtu.be, shorts ou live).",
@@ -84,7 +88,10 @@ export function useMaterials({ data, action, working }) {
         "POST",
         {
           ...form,
-          type: video ? "VIDEO" : form.type,
+          type: text ? "OTHER" : video ? "VIDEO" : form.type,
+          textContent: text ? form.textContent : null,
+          url: text ? "" : form.url,
+          assetId: text ? null : form.assetId,
           topicId: form.topicId ? Number(form.topicId) : null,
         },
         "Material adicionado à biblioteca!",

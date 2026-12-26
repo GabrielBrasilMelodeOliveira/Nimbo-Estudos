@@ -1,3 +1,11 @@
+import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogActions,
+} from "@mui/material";
+import { Maximize, Minimize, ZoomIn, ZoomOut } from "lucide-react";
 import {
   Alert,
   Box,
@@ -40,7 +48,76 @@ function ConnectedFlashcardDeck() {
   const model = useFlashcards();
   return <FlashcardDeckContent model={model} />;
 }
+function CardImage({ id, alt }) {
+  const [zoom, setZoom] = useState(0);
+  const src = fileUrl(id);
+  return (
+    <>
+      <Box
+        component="button"
+        aria-label={"Ampliar " + alt.toLowerCase()}
+        onClick={() => setZoom(100)}
+        sx={{
+          cursor: "zoom-in",
+          border: 0,
+          p: 0,
+          mt: 2,
+          background: "transparent",
+          maxWidth: "100%",
+        }}
+      >
+        <Box
+          component="img"
+          src={src}
+          alt={alt}
+          sx={{ maxWidth: "100%", maxHeight: 480, objectFit: "contain" }}
+        />
+      </Box>
+      <Dialog
+        open={zoom > 0}
+        onClose={() => setZoom(0)}
+        maxWidth="lg"
+        fullWidth
+        aria-label={alt}
+      >
+        <DialogTitle>{alt}</DialogTitle>
+        <DialogContent dividers sx={{ overflow: "auto", p: 0 }}>
+          <Box
+            component="img"
+            alt={alt}
+            src={src}
+            sx={{
+              display: "block",
+              width: zoom + "%",
+              maxWidth: "none",
+              height: "auto",
+            }}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button
+            aria-label="Diminuir zoom"
+            disabled={zoom <= 50}
+            onClick={() => setZoom(zoom - 25)}
+          >
+            <ZoomOut />
+          </Button>
+          <Button onClick={() => setZoom(100)}>{zoom}%</Button>
+          <Button
+            aria-label="Aumentar zoom"
+            disabled={zoom >= 400}
+            onClick={() => setZoom(zoom + 25)}
+          >
+            <ZoomIn />
+          </Button>
+          <Button onClick={() => setZoom(0)}>Fechar</Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  );
+}
 function FlashcardDeckContent({ model }) {
+  const [full, setFull] = useState(false);
   const {
     card,
     dueCount,
@@ -61,8 +138,15 @@ function FlashcardDeckContent({ model }) {
     undo,
     canUndo,
   } = model;
-  return (
+  const deck = (
     <Stack spacing={2}>
+      <Button
+        sx={{ alignSelf: "flex-end" }}
+        startIcon={full ? <Minimize size={18} /> : <Maximize size={18} />}
+        onClick={() => setFull(!full)}
+      >
+        {full ? "Sair da tela cheia" : "Tela cheia"}
+      </Button>
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
         <SearchableSelect
           label="Filtrar cartões por disciplina"
@@ -156,16 +240,10 @@ function FlashcardDeckContent({ model }) {
                 {card.question}
               </Typography>
               {card.questionImageId && (
-                <Box
-                  component="img"
-                  src={fileUrl(card.questionImageId)}
+                <CardImage
+                  id={card.questionImageId}
                   alt="Imagem da questão"
-                  sx={{
-                    maxWidth: "100%",
-                    maxHeight: 480,
-                    objectFit: "contain",
-                    mt: 2,
-                  }}
+                  key={card.questionImageId}
                 />
               )}
             </Paper>
@@ -195,16 +273,10 @@ function FlashcardDeckContent({ model }) {
                     {card.answer}
                   </Typography>
                   {card.answerImageId && (
-                    <Box
-                      component="img"
-                      src={fileUrl(card.answerImageId)}
+                    <CardImage
+                      id={card.answerImageId}
                       alt="Imagem da resposta"
-                      sx={{
-                        maxWidth: "100%",
-                        maxHeight: 480,
-                        objectFit: "contain",
-                        mt: 2,
-                      }}
+                      key={card.answerImageId}
                     />
                   )}
                 </>
@@ -276,5 +348,18 @@ function FlashcardDeckContent({ model }) {
         </Alert>
       )}
     </Stack>
+  );
+  return full ? (
+    <Dialog
+      fullScreen
+      open
+      onClose={() => setFull(false)}
+      aria-label="Revisar flashcards"
+      slotProps={{ paper: { "data-flashcard-deck": "true" } }}
+    >
+      <DialogContent sx={{ p: { xs: 1.5, md: 4 } }}>{deck}</DialogContent>
+    </Dialog>
+  ) : (
+    deck
   );
 }

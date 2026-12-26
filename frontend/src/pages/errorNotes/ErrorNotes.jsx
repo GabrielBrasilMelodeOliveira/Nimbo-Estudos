@@ -298,16 +298,20 @@ export default function ErrorNotes({ data, action, working, navigate }) {
                         ))}
                     </div>
                   )}
-                  <div className="note-block">
-                    <span>POR QUE ERREI?</span>
-                    <p>{n.trap}</p>
-                  </div>
-                  <div className="note-block correct-block">
-                    <span>
-                      <CircleCheck size={14} /> COMO RESOLVER
-                    </span>
-                    <p>{n.correctAnswer}</p>
-                  </div>
+                  {n.trap && (
+                    <div className="note-block">
+                      <span>POR QUE ERREI?</span>
+                      <p>{n.trap}</p>
+                    </div>
+                  )}
+                  {n.correctAnswer && (
+                    <div className="note-block correct-block">
+                      <span>
+                        <CircleCheck size={14} /> COMO RESOLVER
+                      </span>
+                      <p>{n.correctAnswer}</p>
+                    </div>
+                  )}
                 </Paper>
               ))}
             </div>
@@ -323,7 +327,7 @@ export default function ErrorNotes({ data, action, working, navigate }) {
       {open && (
         <Modal
           title="Registrar erro"
-          subtitle="O erro será incluído automaticamente nos flashcards. Você também pode anexar prints do enunciado e da resposta."
+          subtitle="O erro será incluído automaticamente nos flashcards. Com um ou dois prints, todos os campos de texto são opcionais."
           wide
           onClose={() => {
             if (!working && !uploading) setOpen(false);
@@ -350,7 +354,7 @@ export default function ErrorNotes({ data, action, working, navigate }) {
             </Field>
             <Field label="Fonte da questão">
               <Input
-                required
+                required={!form.questionImageId && !form.answerImageId}
                 maxLength="220"
                 placeholder="Ex.: Cesgranrio — Questão 32"
                 value={form.source}
@@ -390,7 +394,7 @@ export default function ErrorNotes({ data, action, working, navigate }) {
             </div>
             <Field label="Qual foi a pegadinha? Por que errei?">
               <TextareaAutosize
-                required
+                required={!form.questionImageId && !form.answerImageId}
                 minRows="3"
                 maxLength="20000"
                 value={form.trap}
@@ -404,7 +408,7 @@ export default function ErrorNotes({ data, action, working, navigate }) {
             </Field>
             <Field label="Qual é o raciocínio correto?">
               <TextareaAutosize
-                required
+                required={!form.questionImageId && !form.answerImageId}
                 minRows="3"
                 maxLength="20000"
                 value={form.correctAnswer}

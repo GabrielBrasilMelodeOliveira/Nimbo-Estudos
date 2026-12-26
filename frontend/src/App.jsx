@@ -1,3 +1,4 @@
+import QuestionCounter from "./pages/questions/components/QuestionCounter.jsx";
 import AppHeader from "./shared/components/navigation/AppHeader.jsx";
 import { workspaceLayout } from "./shared/theme/layout.js";
 import Sidebar from "./shared/components/navigation/Sidebar.jsx";
@@ -385,6 +386,14 @@ export default function App({ account, onLogout }) {
             data={data}
             onPetUpdate={updatePet}
             navigate={navigate}
+            action={action}
+            working={working}
+          />
+        )}
+        {!loading && (
+          <QuestionCounter
+            key={account?.id}
+            topics={data.topics}
             action={action}
             working={working}
           />

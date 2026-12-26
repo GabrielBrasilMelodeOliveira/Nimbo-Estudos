@@ -56,6 +56,7 @@ public class MaterialsService {
     Material.Type type,
     Long topicId,
     String description,
+    String textContent,
     String assetId,
     String previewAssetId
   ) {}
@@ -98,12 +99,11 @@ public class MaterialsService {
         );
       }
     } else m.url = "";
-    if (
-      m.assetId == null && m.url.isBlank()
-    ) throw new IllegalArgumentException(
-      "Envie um arquivo ou informe um link."
-    );
+    if (m.assetId == null && m.url.isBlank()) {
+      m.textContent = required(request.textContent(), "Texto do material", 100000);
+    }
     m.type = request.type() == null ? Material.Type.OTHER : request.type();
+    if (m.textContent != null) m.type = Material.Type.OTHER;
     if (m.assetId != null) {
       String media = assets.type(m.assetId);
       m.type = media.equals("application/pdf")

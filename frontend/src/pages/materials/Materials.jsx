@@ -90,7 +90,7 @@ export default function Materials({ data, action, working }) {
     <div className="view-stack material-vault">
       <div className="section-toolbar">
         <span className="toolbar-info">
-          <LibraryBig size={19} /> Arquivos e links
+          <LibraryBig size={19} /> Arquivos, links e textos
         </span>
         <div className="toolbar-buttons">
           <PrimaryButton
@@ -203,7 +203,7 @@ export default function Materials({ data, action, working }) {
                     ) : (
                       <div className="vault-preview-empty">
                         <Icon size={42} />
-                        <span>Link</span>
+                        <span>{m.textContent ? "Texto" : "Link"}</span>
                       </div>
                     )}
                     <span className="vault-preview-action">
@@ -265,63 +265,13 @@ export default function Materials({ data, action, working }) {
       {open && (
         <Modal
           title="Adicionar material"
-          subtitle="Upload salvo no próprio site ou link externo."
+          subtitle="Envie um arquivo, cole um link ou escreva um texto."
           onClose={() => !uploading && setOpen(false)}
           wide
         >
           <form className="form-stack" onSubmit={save}>
-            <div className="vault-upload-zone">
-              <UploadCloud size={28} />
-              <strong>
-                {form.assetId
-                  ? "Arquivo enviado com sucesso!"
-                  : "Envie PDF, DOCX ou imagem"}
-              </strong>
-              <small>
-                Até 20 MB. O arquivo continuará salvo após reiniciar o Docker.
-              </small>
-              <input
-                aria-label="Selecionar material"
-                type="file"
-                accept=".pdf,.docx,.png,.jpg,.jpeg,.webp"
-                onChange={(e) => attach(e.target.files?.[0])}
-                disabled={uploading}
-              />
-              {uploading && <span>Enviando...</span>}
-            </div>
-            <div className="vault-or">
-              <span>ou continue com um link</span>
-            </div>
-            <Field label="Link externo ou vídeo do YouTube">
-              <Input
-                type="url"
-                maxLength="2000"
-                placeholder="https://www.youtube.com/watch?v=..."
-                value={form.url}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    url: e.target.value,
-                  })
-                }
-              />
-            </Field>
-            <Field label="Título">
-              <Input
-                required
-                maxLength="140"
-                value={form.title}
-                placeholder="Ex.: Apostila de SQL"
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    title: e.target.value,
-                  })
-                }
-              />
-            </Field>
             {!form.assetId && (
-              <Field label="Tipo de link">
+              <Field label="Tipo de material">
                 <SearchableSelect
                   value={form.type}
                   onChange={(e) =>
@@ -339,6 +289,74 @@ export default function Materials({ data, action, working }) {
                 </SearchableSelect>
               </Field>
             )}
+            {form.type === "TEXT" ? (
+              <Field label="Texto do material">
+                <TextareaAutosize
+                  required
+                  minRows={7}
+                  maxLength={100000}
+                  value={form.textContent}
+                  placeholder="Cole ou escreva seu conteúdo aqui"
+                  onChange={(e) =>
+                    setForm({ ...form, textContent: e.target.value })
+                  }
+                />
+              </Field>
+            ) : (
+              <>
+                <div className="vault-upload-zone">
+                  <UploadCloud size={28} />
+                  <strong>
+                    {form.assetId
+                      ? "Arquivo enviado com sucesso!"
+                      : "Envie PDF, DOCX ou imagem"}
+                  </strong>
+                  <small>
+                    Até 20 MB. O arquivo continuará salvo após reiniciar o
+                    Docker.
+                  </small>
+                  <input
+                    aria-label="Selecionar material"
+                    type="file"
+                    accept=".pdf,.docx,.png,.jpg,.jpeg,.webp"
+                    onChange={(e) => attach(e.target.files?.[0])}
+                    disabled={uploading}
+                  />
+                  {uploading && <span>Enviando...</span>}
+                </div>
+                <div className="vault-or">
+                  <span>ou continue com um link</span>
+                </div>
+                <Field label="Link externo ou vídeo do YouTube">
+                  <Input
+                    type="url"
+                    maxLength="2000"
+                    placeholder="https://exemplo.com/aula.html"
+                    value={form.url}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        url: e.target.value,
+                      })
+                    }
+                  />
+                </Field>
+              </>
+            )}
+            <Field label="Título">
+              <Input
+                required
+                maxLength="140"
+                value={form.title}
+                placeholder="Ex.: Apostila de SQL"
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    title: e.target.value,
+                  })
+                }
+              />
+            </Field>
             <Field label="Assunto relacionado">
               <TopicSelect
                 required={false}
@@ -413,9 +431,15 @@ export default function Materials({ data, action, working }) {
           <div className="vault-reader">
             <div className="reader-toolbar">
               <div>
-                <span className="vault-type">{active.type}</span>{" "}
+                <span className="vault-type">
+                  {materialLabels[active.type]}
+                </span>{" "}
                 <span>
-                  {active.assetId ? "Arquivo no Nimbo" : "Link externo"}
+                  {active.textContent
+                    ? "Texto no Nimbo"
+                    : active.assetId
+                      ? "Arquivo no Nimbo"
+                      : "Link externo"}
                 </span>
               </div>
               <div className="reader-links">

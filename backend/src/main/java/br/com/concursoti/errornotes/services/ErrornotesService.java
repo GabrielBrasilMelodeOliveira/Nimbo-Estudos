@@ -26,7 +26,8 @@ public class ErrornotesService {
     this.assets = assets;
   }
 
-  private String required(String value, String field, int max) {
+  private String field(String value, String field, int max, boolean optional) {
+    if (optional && (value == null || value.isBlank())) return "";
     if (value == null || value.isBlank()) throw new IllegalArgumentException(
       "Preencha o campo: " + field
     );
@@ -58,12 +59,15 @@ public class ErrornotesService {
   public ErrorNote addError(ErrorInput request) {
     ErrorNote e = new ErrorNote();
     e.topic = topic(request.topicId());
-    e.source = required(request.source(), "Fonte da questão", 220);
-    e.trap = required(request.trap(), "Pegadinha", 20000);
-    e.correctAnswer = required(
+    boolean hasPrint = request.questionImageId() != null || request.answerImageId() != null;
+    e.source = field(request.source(), "Fonte da questão", 220, hasPrint);
+    if (e.source.isEmpty()) e.source = "Captura de tela";
+    e.trap = field(request.trap(), "Pegadinha", 20000, hasPrint);
+    e.correctAnswer = field(
       request.correctAnswer(),
       "Explicação correta",
-      20000
+      20000,
+      hasPrint
     );
     if (request.questionImageId() != null) {
       assets.ensureImage(request.questionImageId());

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 
 export function useFlashcardShortcuts({
   card,
@@ -9,7 +9,7 @@ export function useFlashcardShortcuts({
   canUndo,
   disabled,
 }) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const onKeyDown = (event) => {
       if (
         disabled ||
@@ -21,7 +21,9 @@ export function useFlashcardShortcuts({
         event.target?.closest?.(
           "input, textarea, select, [contenteditable='true'], [role='combobox']",
         ) ||
-        document.querySelector('[role="dialog"], [role="alertdialog"]')
+        document.querySelector(
+          '[role="dialog"]:not([data-flashcard-deck]), [role="alertdialog"]',
+        )
       )
         return;
       if (event.key.toLowerCase() === "z" && canUndo) {
