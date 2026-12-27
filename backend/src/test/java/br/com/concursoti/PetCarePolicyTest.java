@@ -135,4 +135,49 @@ class PetCarePolicyTest {
       assertEquals(count, policy.evaluate(pet, days).streak());
     }
   }
+
+  @Test
+  void mixedProgressAwardsOnceOnDaysFiveFifteenAndTwentyFive() {
+    PetCompanion pet = tracked(24);
+    List<DailyGoalDay> days = new ArrayList<>();
+    for (int n = 1; n <= 25; n++) {
+      days.add(
+        day(today.minusDays(25 - n), n % 2 == 0 ? "COMPLETE" : "PARTIAL")
+      );
+      var power = policy.evaluate(pet, days).revival();
+      assertEquals((n + 5) / 10, power.charges());
+      assertEquals(n < 5 ? 5 : 10, power.target());
+      assertEquals(n < 5 ? n : (n - 5) % 10, power.progress());
+      assertEquals(power, policy.evaluate(pet, days).revival());
+    }
+    days.getLast().outcome = "COMPLETE";
+    assertEquals(3, policy.evaluate(pet, days).revival().charges());
+  }
+
+  @Test
+  void closedMissBreaksProgressButNotChargesAndPendingTodayDoesNotBreakIt() {
+    PetCompanion pet = tracked(12);
+    List<DailyGoalDay> days = new ArrayList<>();
+    for (int i = 12; i > 0; i--) days.add(
+      day(today.minusDays(i), i == 4 ? "MISSED" : "PARTIAL")
+    );
+    days.add(day(today, "PENDING"));
+    var power = policy.evaluate(pet, days).revival();
+    assertEquals(new PetCarePolicy.Revival(1, 3, 10), power);
+    days.getLast().outcome = "PARTIAL";
+    assertEquals(4, policy.evaluate(pet, days).revival().progress());
+  }
+
+  @Test
+  void historyOnlyCountsDuringTheCompanionsLife() {
+    PetCompanion pet = tracked(18);
+    pet.diedAt = today.minusDays(12);
+    List<DailyGoalDay> days = new ArrayList<>();
+    for (int i = 30; i >= 0; i--) days.add(day(today.minusDays(i), "COMPLETE"));
+    assertEquals(
+      new PetCarePolicy.Revival(1, 0, 10),
+      policy.evaluate(pet, days).revival()
+    );
+    assertEquals(today.minusDays(14), pet.lastRevivalEarnedAt);
+  }
 }

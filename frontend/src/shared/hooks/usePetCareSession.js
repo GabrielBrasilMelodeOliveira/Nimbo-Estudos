@@ -94,6 +94,23 @@ export default function usePetCareSession(pet, onUpdate) {
       setCelebrating(true);
     }
   }, [pet?.id, pet?.vitals?.trainedAt, pet?.vitals?.wokeAt, pet?.care?.dead]);
+  const charges = pet?.care?.revival?.charges;
+  const previousPower = useRef(null);
+  useEffect(() => {
+    const previous = previousPower.current;
+    previousPower.current = { id: pet?.id, charges };
+    if (
+      pet?.id &&
+      !pet.care?.dead &&
+      previous?.id === pet.id &&
+      charges > previous.charges
+    ) {
+      setNotice(
+        "Ganhei uma carga de ressurreição! Posso voltar com o mesmo XP e nível.",
+      );
+      setCelebrating(true);
+    }
+  }, [pet?.id, charges, pet?.care?.dead]);
   useEffect(() => {
     if (!celebrating) return;
     const timer = setTimeout(() => setCelebrating(false), 8000);

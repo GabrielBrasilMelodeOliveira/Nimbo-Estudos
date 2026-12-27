@@ -1,6 +1,6 @@
-# Nimbo 5.23.0 — Estudos integrados
+# Nimbo 5.24.0 — Estudos integrados
 
-A versão **5.23.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
+A versão **5.24.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
 
 ```bash
 git switch main
@@ -10,6 +10,13 @@ docker compose ps
 ```
 
 Recarregue a página após a reconstrução. Apenas `git pull` não substitui o frontend que já está no container. Os volumes existentes são preservados.
+
+## 5.24.0 — Ressurreição e evolução da coruja
+
+- **Ressurreição.** Cada coruja ganha uma carga após cinco dias seguidos com progresso parcial ou completo nas metas diárias. As próximas exigem dez dias seguidos cada. Sem interrupções, você ganha cargas nos dias 5, 15, 25 e assim por diante. A atualização considera os registros da vida atual. Um dia encerrado sem progresso ou uma morte zera a contagem em andamento e preserva as cargas.
+- **Volta à vida.** Acompanhe o saldo no painel flutuante ou em **Meu Nimbo**. Depois de uma morte, escolha **Ressuscitar → Usar 1 carga** para manter XP, nível e vínculo, ou **Recomeçar uma vida** para voltar ao nível 1 sem gastar uma carga. As barras recomeçam com 80 pontos.
+- **Resistência.** Até o nível 21, subir de nível acrescenta um ponto ao saldo e ao limite de cada barra. O limite vai de 100 a 120 pontos. A saciedade cheia dura de 25 a 30 horas com a coruja ativa e acordada. A crise ainda dura 12 horas e quatro dias consecutivos sem progresso encerram a vida.
+- **Guarda-roupa.** Em **Meu Nimbo → Personalizar coruja**, procure capuz de urso, chapéu de detetive, chifres de marfim, lança de cristal, maça de fogo, lâmina elétrica, lanterna de vigília, grimório azul, chama esmeralda e escudo de caveira. O catálogo de pixel art agora reúne 101 peças.
 
 ## Como as áreas trabalham juntas
 
@@ -118,12 +125,12 @@ Recursos da versão 5.15.0 preservados:
 - **Dois tipos de progresso:** XP de estudo continua sendo a única forma de subir nível/classe. Treinar e completar o descanso rendem pontos de cuidado e títulos cosméticos próprios, sem gerar XP de estudo.
 - **Treino de 30 minutos:** óculos e livro animados, progresso confirmado no servidor a cada 15 segundos, recompensa única de 20 pontos e preparo cheio. A aba precisa permanecer visível; fechar, minimizar, trocar para outro site ou perder conexão pausa a contagem. Voltar retoma o tempo já confirmado. Recarregar e abrir várias abas não multiplicam a recompensa.
 - **Pizza:** animação de 12 segundos, saciedade cheia e +25 de energia. Intervalo de quatro horas entre refeições.
-- **Sono de oito horas:** liberado após treinar e comer desde o último sono. Continua offline, preserva as barras enquanto dorme e termina com energia cheia, saciedade mínima de 60%, preparo mínimo de 70% e +10 pontos. Treino/sono concluídos geram aviso de sucesso e comemoração.
-- **Desafio vital:** saciedade cai 4 pontos/h, energia 3 e preparo 2 enquanto o companheiro está ativo e acordado, inclusive offline. O recomendado é manter as três em pelo menos 35%. Uma barra zerada inicia uma crise de 12 horas; recuperar todas para acima de zero ou iniciar o sono encerra a crise. Sem recuperação, a vida termina. Companheiros em reserva preservam os sinais vitais.
-- **Regras diárias mantidas para toda a coleção:** 1 dia encerrado sem progresso dá fome; 2, cansaço; 3, tristeza pela manhã/irritação à tarde; o 4º causa morte. Cuidados não substituem estudo, e estudo não preenche barras de cuidado. Recomeçar preserva estudos, aparência, recordes e pontos de cuidado, mas reinicia o XP daquela vida.
+- **Sono de oito horas:** liberado após treinar e comer desde o último sono. Continua offline, preserva as barras enquanto dorme e termina com energia cheia, saciedade mínima de 60 pontos, preparo mínimo de 70 pontos e +10 pontos. Treino/sono concluídos geram aviso de sucesso e comemoração.
+- **Desafio vital:** saciedade cai 4 pontos/h, energia 3 e preparo 2 enquanto o companheiro está ativo e acordado, inclusive offline. O recomendado é manter as três em pelo menos 35 pontos. Uma barra zerada inicia uma crise de 12 horas; recuperar todas para acima de zero ou iniciar o sono encerra a crise. Sem recuperação, a vida termina. Companheiros em reserva preservam os sinais vitais.
+- **Regras diárias mantidas para toda a coleção:** 1 dia encerrado sem progresso dá fome; 2, cansaço; 3, tristeza pela manhã/irritação à tarde; o 4º causa morte. Cuidados não substituem estudo. Recomeçar preserva estudos, aparência, recordes e pontos de cuidado, mas reinicia o XP daquela vida.
 - **Recompensas de cuidado:** títulos em 30, 100, 300 e 600 pontos, exibidos em Meu Nimbo, além do histórico de ciclos completos. O próximo treino fica disponível oito horas após concluir o anterior.
 
-As novas colunas de sinais vitais e temporizadores são adicionadas a `pet_companions`, inclusive nos schemas de outras contas. As barras de companheiros existentes começam em 80% no primeiro acesso; não há desgaste vital retroativo. O histórico de metas e XP existente permanece. O horário dos fechamentos continua sendo America/Fortaleza.
+As novas colunas de sinais vitais e temporizadores são adicionadas a `pet_companions`, inclusive nos schemas de outras contas. As barras de companheiros existentes começam com 80 pontos no primeiro acesso; não há desgaste vital retroativo. O histórico de metas e XP existente permanece. O horário dos fechamentos continua sendo America/Fortaleza.
 
 A implementação fica em `companions/services/PetVitalCare.java`; os acessórios animados usam a mesma arte vetorial editável de `shared/components/pet/`. Nenhuma imagem externa nova ou serviço de voz foi adicionado. As rotas autenticadas são `POST /api/pet/interact` com `TRAIN`, `FEED` ou `REST`, e `POST /api/pet/{id}/presence` com `{ "present": true|false }`; o cliente nunca envia a quantidade de tempo a conceder. Todas as operações usam o bloqueio transacional diário da conta para evitar recompensas duplicadas.
 

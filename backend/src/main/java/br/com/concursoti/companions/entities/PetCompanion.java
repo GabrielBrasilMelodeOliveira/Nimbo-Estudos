@@ -37,6 +37,10 @@ public class PetCompanion {
   public LocalDate careStartedAt;
   public LocalDate lastCareDate;
   public LocalDate diedAt;
+  public LocalDate lastRevivalEarnedAt;
+
+  @Column(nullable = false, columnDefinition = "integer default 0")
+  public int revivalCharges;
 
   @Column(nullable = false, columnDefinition = "integer default 0")
   public int missedDays;

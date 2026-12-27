@@ -49,7 +49,7 @@ export const weaponAccessories = [
 ];
 export const offhandAccessories = [
   { value: "AUTO", label: "Da classe" },
-  { value: "NONE", label: "Sem escudo" },
+  { value: "NONE", label: "Sem escudo ou objeto" },
   ...accessoriesForSlot("offhandAccessory"),
 ];
 const appearanceOptions = {

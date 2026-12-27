@@ -15,6 +15,49 @@ public class PetCarePolicy {
     this.clock = clock;
   }
 
+  public record Revival(int charges, int progress, int target) {}
+
+  // Days arrive in ascending order. The award date also protects today's
+  // still-open goal from being counted twice on refresh or after a revival.
+  private Revival revival(
+    PetCompanion pet,
+    List<DailyGoalDay> days,
+    LocalDate today
+  ) {
+    int target = pet.lastRevivalEarnedAt == null ? 5 : 10;
+    int progress = 0;
+    LocalDate previous = null;
+    for (DailyGoalDay day : days) {
+      LocalDate date = day.studyDate;
+      if (
+        date.isAfter(today) ||
+        (pet.diedAt != null && !date.isBefore(pet.diedAt))
+      ) break;
+      if (
+        date.isBefore(pet.careStartedAt) ||
+        (pet.lastRevivalEarnedAt != null &&
+          !date.isAfter(pet.lastRevivalEarnedAt))
+      ) continue;
+      if (previous != null && !date.equals(previous.plusDays(1))) progress = 0;
+      previous = date;
+      if ("PARTIAL".equals(day.outcome) || "COMPLETE".equals(day.outcome)) {
+        if (++progress == target) {
+          pet.revivalCharges++;
+          pet.lastRevivalEarnedAt = date;
+          progress = 0;
+          target = 10;
+        }
+      } else if (day.closed) {
+        progress = 0;
+      }
+    }
+    return new Revival(
+      pet.revivalCharges,
+      pet.diedAt == null ? progress : 0,
+      target
+    );
+  }
+
   public record CareView(
     String mood,
     String moodLabel,
@@ -27,7 +70,8 @@ public class PetCarePolicy {
     LocalDate deathDate,
     LocalDate trackingStart,
     int lifeNumber,
-    int previousLifeXp
+    int previousLifeXp,
+    Revival revival
   ) {}
 
   public CareView evaluate(PetCompanion pet, List<DailyGoalDay> days) {
@@ -162,7 +206,8 @@ public class PetCarePolicy {
       pet.diedAt,
       pet.careStartedAt,
       pet.deathCount + (pet.diedAt == null ? 1 : 0),
-      pet.previousLifeXp
+      pet.previousLifeXp,
+      revival(pet, days, today)
     );
   }
 }

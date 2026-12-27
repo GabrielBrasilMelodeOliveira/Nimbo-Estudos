@@ -16,6 +16,7 @@ export default function PetVitalBars({
 }) {
   const vitals = pet?.vitals;
   if (!vitals) return null;
+  const capacity = vitals.capacity ?? 100;
   const controls = [
     {
       label: "Preparo",
@@ -61,14 +62,22 @@ export default function PetVitalBars({
           <Stack key={type} spacing={0.75}>
             <Typography variant="caption" color="text.secondary">
               {label}{" "}
-              <Box component="strong" sx={{ color: "text.primary" }}>
-                {value}%
+              <Box
+                component="strong"
+                sx={{
+                  color: "text.primary",
+                  display: "block",
+                  fontVariantNumeric: "tabular-nums",
+                }}
+              >
+                {value}/{capacity}
               </Box>
             </Typography>
             <LinearProgress
               aria-label={label}
               variant="determinate"
-              value={value}
+              aria-valuetext={value + " de " + capacity + " pontos"}
+              value={Math.min(100, (value * 100) / capacity)}
               color={value < 15 ? "error" : value < 35 ? "warning" : "primary"}
               sx={{ height: 6, borderRadius: 3 }}
             />
@@ -84,7 +93,10 @@ export default function PetVitalBars({
                     sx={{
                       px: 0.5,
                       fontSize: 12,
-                      "& .MuiButton-startIcon": { mr: 0.5 },
+                      "& .MuiButton-startIcon": {
+                        mr: 0.5,
+                        "@media (max-width: 350px)": { display: "none" },
+                      },
                     }}
                     onClick={() =>
                       action("pet/interact", "POST", { action: type }, message)

@@ -8,6 +8,9 @@ public final class CompanionAccessories {
   private CompanionAccessories() {}
 
   public static final Set<String> HEAD = Set.of(
+    "H_BEAR",
+    "H_HAT_BLACK",
+    "H_HORNS3",
     "AUTO",
     "NONE",
     "GOGGLES",
@@ -74,6 +77,9 @@ public final class CompanionAccessories {
   );
 
   public static final Set<String> WEAPON = Set.of(
+    "W_CRYSTAL_SPEAR",
+    "W_FIRESTARTER",
+    "W_ARC_BLADE",
     "AUTO",
     "NONE",
     "W_SHORT_SWORD",
@@ -103,6 +109,10 @@ public final class CompanionAccessories {
   );
 
   public static final Set<String> OFFHAND = Set.of(
+    "S_LANTERN",
+    "S_BOOK_BLUE",
+    "S_FIRE_GREEN",
+    "S_SKULL",
     "AUTO",
     "NONE",
     "S_BUCKLER_GREEN",

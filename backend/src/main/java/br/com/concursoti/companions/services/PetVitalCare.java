@@ -19,6 +19,7 @@ public class PetVitalCare {
   }
 
   public record VitalView(
+    int capacity,
     int satiety,
     int energy,
     int readiness,
@@ -41,6 +42,21 @@ public class PetVitalCare {
     String restHint,
     String deathCause
   ) {}
+
+  static int capacity(PetCompanion pet) {
+    return 100 + Math.min(20, Math.max(0, pet.xp) / 100);
+  }
+
+  void adjustForLevel(PetCompanion pet, int previousCapacity) {
+    int max = capacity(pet);
+    int gain = Math.max(0, max - previousCapacity);
+    if (max == previousCapacity) return;
+    pet.satiety = Math.min(max, pet.satiety + gain);
+    pet.stamina = Math.min(max, pet.stamina + gain);
+    pet.readiness = Math.min(max, pet.readiness + gain);
+    clearCriticalWhenRecovered(pet);
+    pet.energy = rounded(pet.stamina);
+  }
 
   public void initialize(PetCompanion pet) {
     if (pet.vitalsUpdatedAt != null) return;
@@ -68,7 +84,7 @@ public class PetVitalCare {
       pet.wokeAt = pet.sleepUntil;
       pet.sleepUntil = null;
       pet.sleepStartedAt = null;
-      pet.stamina = 100.0;
+      pet.stamina = (double) capacity(pet);
       pet.satiety = Math.max(60, pet.satiety);
       pet.readiness = Math.max(70, pet.readiness);
       pet.criticalSince = null;
@@ -162,7 +178,7 @@ public class PetVitalCare {
         : trainingCooldown
           ? "Próximo treino oito horas após o último."
           : pet.stamina < 20 || pet.satiety < 20
-            ? "Coma ou descanse: energia e saciedade precisam estar em 20%."
+            ? "Coma ou descanse: energia e saciedade precisam ter pelo menos 20 pontos."
             : "30 min de presença: preparo cheio e +20 pontos de cuidado.";
     String eatHint = sleeping
       ? "A pizza espera a coruja acordar."
@@ -181,6 +197,7 @@ public class PetVitalCare {
             : "Para dormir: falta comer após o último descanso."
         : "8 h de sono: energia cheia e +10 pontos de cuidado.";
     return new VitalView(
+      capacity(pet),
       rounded(pet.satiety),
       rounded(pet.stamina),
       rounded(pet.readiness),
@@ -229,8 +246,8 @@ public class PetVitalCare {
         if (!state.canEat()) throw new IllegalArgumentException(
           state.eatHint()
         );
-        pet.satiety = 100.0;
-        pet.stamina = Math.min(100, pet.stamina + 25);
+        pet.satiety = (double) capacity(pet);
+        pet.stamina = Math.min(capacity(pet), pet.stamina + 25);
         pet.lastFedAt = now;
         pet.eatingUntil = now.plusSeconds(12);
         pet.fedSinceRest = true;
@@ -276,7 +293,7 @@ public class PetVitalCare {
       pet.trainingHeartbeatAt = null;
       pet.trainingCompletedAt = now;
       pet.trainedSinceRest = true;
-      pet.readiness = 100.0;
+      pet.readiness = (double) capacity(pet);
       pet.carePoints += 20;
       clearCriticalWhenRecovered(pet);
     }
@@ -307,6 +324,6 @@ public class PetVitalCare {
   }
 
   private int rounded(double value) {
-    return (int) Math.ceil(Math.max(0, Math.min(100, value)));
+    return (int) Math.ceil(Math.max(0, value));
   }
 }

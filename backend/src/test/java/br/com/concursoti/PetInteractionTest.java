@@ -50,7 +50,7 @@ class PetInteractionTest {
     var result = service.interact("FEED");
     assertEquals(390, pet.xp);
     assertEquals(
-      100,
+      103,
       ((PetVitalCare.VitalView) result.get("vitals")).satiety()
     );
     assertTrue(pet.fedSinceRest);
@@ -106,5 +106,82 @@ class PetInteractionTest {
     assertEquals(1, pet.deathCount);
     assertEquals(0, pet.missedDays);
     assertThrows(IllegalArgumentException.class, () -> service.restart(1L));
+  }
+
+  @Test
+  void reviveSpendsOneChargeAndPreservesLevelAndBond() {
+    PetCompanion pet = new PetCompanion();
+    pet.id = 1L;
+    pet.species = "nori";
+    pet.active = true;
+    pet.xp = 850;
+    pet.bond = 80;
+    pet.diedAt = LocalDate.now().minusDays(1);
+    pet.deathCause = "VITALS";
+    pet.deathCount = 1;
+    pet.lastRevivalEarnedAt = pet.diedAt.minusDays(1);
+    when(companions.count()).thenReturn(1L);
+    when(companions.findById(1L)).thenReturn(Optional.of(pet));
+    when(companions.findAll()).thenReturn(List.of(pet));
+    Clock clock = Clock.fixed(
+      java.time.Instant.now(),
+      java.time.ZoneOffset.UTC
+    );
+    PetService service = new PetService(
+      companions,
+      legacy,
+      mock(DailyProgressService.class),
+      new PetCarePolicy(clock),
+      new PetVitalCare(clock),
+      clock
+    );
+    assertThrows(IllegalArgumentException.class, () -> service.revive(1L));
+    assertNotNull(pet.diedAt);
+    pet.revivalCharges = 2;
+    var result = service.revive(1L);
+    assertNull(pet.diedAt);
+    assertNull(pet.deathCause);
+    assertEquals(80, pet.stamina);
+    assertEquals(850, pet.xp);
+    assertEquals(9, result.get("level"));
+    assertEquals(80, pet.bond);
+    assertEquals(
+      10,
+      ((PetCarePolicy.CareView) result.get("care")).revival().target()
+    );
+    assertThrows(IllegalArgumentException.class, () -> service.revive(1L));
+    assertEquals(1, pet.revivalCharges);
+  }
+
+  @Test
+  void levelUpsIncreaseAllBarsOnceAndRespectTheCap() {
+    PetCompanion pet = new PetCompanion();
+    pet.species = "nori";
+    pet.active = true;
+    pet.xp = 99;
+    when(companions.count()).thenReturn(1L);
+    when(companions.findFirstByActiveTrue()).thenReturn(Optional.of(pet));
+    Clock clock = Clock.fixed(
+      java.time.Instant.EPOCH,
+      java.time.ZoneOffset.UTC
+    );
+    PetVitalCare vital = new PetVitalCare(clock);
+    PetService service = new PetService(
+      companions,
+      legacy,
+      mock(DailyProgressService.class),
+      new PetCarePolicy(clock),
+      vital,
+      clock
+    );
+    service.awardExperience(101);
+    service.awardExperience(1);
+    assertEquals(102, vital.view(pet).capacity());
+    assertEquals(82, pet.satiety);
+    assertEquals(82, pet.readiness);
+    assertEquals(82, pet.stamina);
+    service.awardExperience(2000);
+    assertEquals(120, vital.view(pet).capacity());
+    assertEquals(100, pet.stamina);
   }
 }

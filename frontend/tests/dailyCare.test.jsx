@@ -7,6 +7,7 @@ import { theme } from "../src/shared/theme/theme.js";
 import DayClosing from "../src/shared/sections/dayClosing/DayClosing.jsx";
 import { FlashcardDeck } from "../src/pages/flashcards/components/FlashcardDeck.jsx";
 import { SearchableSelect } from "../src/shared/components/SearchableSelect.jsx";
+import PetVitalBars from "../src/shared/components/pet/PetVitalBars.jsx";
 import PetCareStatus from "../src/shared/components/pet/PetCareStatus.jsx";
 import { PetArt } from "../src/shared/components/Pet.jsx";
 
@@ -215,6 +216,64 @@ describe("Flashcards com atalhos", () => {
 });
 
 describe("Nimbo diário", () => {
+  it("shows the current capacity and progress separate from complete goals", () => {
+    const pet = {
+      vitals: { capacity: 120, satiety: 108, energy: 120, readiness: 60 },
+      care: {
+        moodLabel: "Neutro",
+        streak: 0,
+        nextMilestone: 3,
+        revival: { charges: 1, progress: 4, target: 10 },
+      },
+    };
+    show(
+      <>
+        <PetVitalBars pet={pet} readOnly />
+        <PetCareStatus pet={pet} />
+      </>,
+    );
+    expect(screen.getByText("108/120")).toBeTruthy();
+    expect(
+      screen
+        .getByRole("progressbar", { name: "Saciedade" })
+        .getAttribute("aria-valuenow"),
+    ).toBe("90");
+    expect(screen.getByText("4/10 dias")).toBeTruthy();
+    expect(screen.getByText("Ressurreição · 1 carga")).toBeTruthy();
+  });
+
+  it("spends a charge only after explicit confirmation", async () => {
+    const action = vi.fn().mockResolvedValue(true);
+    show(
+      <PetCareStatus
+        pet={{
+          id: 9,
+          xp: 800,
+          care: {
+            dead: true,
+            revival: { charges: 2, progress: 0, target: 10 },
+          },
+        }}
+        action={action}
+        compact
+      />,
+    );
+    const click = (name) =>
+      fireEvent.click(screen.getByRole("button", { name }));
+    click("Ressuscitar");
+    expect(screen.getByText(/manter os 800 XP/)).toBeTruthy();
+    expect(action).not.toHaveBeenCalled();
+    click("Usar 1 carga");
+    await waitFor(() =>
+      expect(action).toHaveBeenCalledWith(
+        "pet/9/revive",
+        "POST",
+        undefined,
+        expect.any(String),
+      ),
+    );
+  });
+
   it("shows the authoritative speech and requires explicit restart after death", async () => {
     const action = vi.fn().mockResolvedValue(true);
     show(
@@ -235,6 +294,7 @@ describe("Nimbo diário", () => {
         working={false}
       />,
     );
+    expect(screen.queryByRole("button", { name: "Ressuscitar" })).toBeNull();
     expect(screen.getByText("Esta vida terminou.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Recomeçar uma vida" }));
     expect(action).not.toHaveBeenCalled();

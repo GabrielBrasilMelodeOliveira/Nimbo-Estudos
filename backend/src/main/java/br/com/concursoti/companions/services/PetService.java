@@ -238,6 +238,15 @@ public class PetService {
 
   @Transactional
   public Map<String, Object> restart(Long id) {
+    return startLife(id, false);
+  }
+
+  @Transactional
+  public Map<String, Object> revive(Long id) {
+    return startLife(id, true);
+  }
+
+  private Map<String, Object> startLife(Long id, boolean revive) {
     // The shared daily-goal lock serializes care and XP updates before loading pets.
     List<DailyGoalDay> days = dailyProgress.synchronize();
     migrate();
@@ -247,9 +256,16 @@ public class PetService {
     if (pet.diedAt == null) throw new IllegalArgumentException(
       "Esta vida ainda está ativa."
     );
+    if (revive && pet.revivalCharges <= 0) throw new IllegalArgumentException(
+      "Esta coruja não tem cargas de ressurreição."
+    );
     pet.previousLifeXp = pet.xp;
-    pet.xp = 0;
-    pet.bond = 20;
+    if (revive) {
+      pet.revivalCharges--;
+    } else {
+      pet.xp = 0;
+      pet.bond = 20;
+    }
     pet.missedDays = 0;
     pet.goalStreak = 0;
     pet.diedAt = null;
@@ -308,7 +324,9 @@ public class PetService {
     vitalCare.evaluate(p);
     carePolicy.evaluate(p, days);
     if (p.diedAt != null) return;
+    int previousCapacity = PetVitalCare.capacity(p);
     p.xp = Math.max(0, p.xp + experiencePoints);
+    vitalCare.adjustForLevel(p, previousCapacity);
     p.lastActivity = LocalDate.now(clock);
     p.lastDecay = LocalDate.now(clock);
     companions.save(p);

@@ -87,6 +87,21 @@ function SessionHarness({ value, update }) {
   const state = usePetCareSession(value, update);
   return <p>{state.notice || "Sem novidade"}</p>;
 }
+it("announces new revival charges without celebrating a switch or a spent charge", () => {
+  const session = (id, charges) => (
+    <SessionHarness
+      value={{ ...pet, id, care: { ...pet.care, revival: { charges } } }}
+    />
+  );
+  const view = render(session(1, 1));
+  expect(screen.getByText("Sem novidade")).toBeTruthy();
+  view.rerender(session(2, 3));
+  expect(screen.getByText("Sem novidade")).toBeTruthy();
+  view.rerender(session(2, 2));
+  expect(screen.getByText("Sem novidade")).toBeTruthy();
+  view.rerender(session(2, 3));
+  expect(screen.getByText(/Ganhei uma carga de ressurreição/)).toBeTruthy();
+});
 it("pauses presence when hidden, avoids background heartbeats and resumes without submitting elapsed time", async () => {
   vi.useFakeTimers();
   const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false);

@@ -21,7 +21,7 @@ import { useDraggableCompanion } from "../hooks/useDraggableCompanion.js";
 import usePetCareSession from "../hooks/usePetCareSession.js";
 import { PetArt, speciesInfo } from "./Pet.jsx";
 import { companionClassName } from "./pet/owlAppearance.js";
-import PetCareStatus from "./pet/PetCareStatus.jsx";
+import PetCareStatus, { RevivalPower } from "./pet/PetCareStatus.jsx";
 import PetVitalBars from "./pet/PetVitalBars.jsx";
 
 const duration = (seconds) => {
@@ -143,8 +143,9 @@ export default function PetCompanion({
                 top: open ? expandedTop : floating.position.y,
               }
             : { bottom: 16 + reserveBottom, right: 16 }),
-          zIndex: 1101,
-          "@media (min-width:1024px)": { zIndex: 1201 },
+          // Keep the expanded controls above the floating question counter.
+          zIndex: pet && open ? 1203 : 1101,
+          "@media (min-width:1024px)": { zIndex: pet && open ? 1203 : 1201 },
           maxWidth: "calc(100vw - 16px)",
         }}
       >
@@ -234,7 +235,10 @@ export default function PetCompanion({
               <Box
                 sx={{
                   alignSelf: "center",
-                  "& svg.nimbo-art": { width: 145, height: 163 },
+                  "& svg.nimbo-art": {
+                    width: dead ? 100 : 145,
+                    height: dead ? 100 : 163,
+                  },
                 }}
               >
                 <PetArt
@@ -297,6 +301,7 @@ export default function PetCompanion({
                     )}
                   </Box>
                   <PetVitalBars pet={pet} action={action} working={working} />
+                  <RevivalPower care={pet.care} compact />
                   {pet.vitals?.activity === "TRAINING" && (
                     <Typography variant="caption" color="primary" role="timer">
                       Treino: {duration(1800 - trainingElapsed)} restantes ·{" "}

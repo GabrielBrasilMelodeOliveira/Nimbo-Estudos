@@ -34,6 +34,10 @@ public class CompanionsService {
     return pet.choose(selection.species());
   }
 
+  public Map<String, Object> revivePet(Long id) {
+    return pet.revive(id);
+  }
+
   public Map<String, Object> restartPet(Long id) {
     return pet.restart(id);
   }

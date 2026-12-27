@@ -11,7 +11,72 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import { MessageCircle, Flame } from "lucide-react";
+import { MessageCircle, Flame, HeartPulse } from "lucide-react";
+
+export function RevivalPower({ care, compact = false }) {
+  if (!care?.revival) return null;
+  const { charges, progress, target } = care.revival;
+  const balance = charges === 1 ? "1 carga" : charges + " cargas";
+  return (
+    <Stack
+      spacing={0.75}
+      sx={{
+        p: compact ? 0 : 1.5,
+        borderRadius: 2,
+        bgcolor: compact ? "transparent" : "action.hover",
+      }}
+    >
+      <Stack
+        direction="row"
+        alignItems="center"
+        sx={{
+          gap: 0.75,
+          flexWrap: "wrap",
+          color: charges ? "success.main" : "text.secondary",
+        }}
+      >
+        <HeartPulse size={16} aria-hidden />
+        <Typography variant={compact ? "caption" : "body2"} fontWeight={700}>
+          Ressurreição · {balance}
+        </Typography>
+        {!care.dead && (
+          <Typography
+            variant="caption"
+            sx={{ ml: "auto" }}
+            color="text.secondary"
+          >
+            {progress}/{target} dias
+          </Typography>
+        )}
+      </Stack>
+      {!care.dead && (
+        <LinearProgress
+          aria-label="Dias de progresso para a próxima ressurreição"
+          aria-valuetext={progress + " de " + target + " dias"}
+          variant="determinate"
+          color="success"
+          value={(100 * progress) / target}
+          sx={{ height: 5, borderRadius: 3 }}
+        />
+      )}
+      {care.dead ? (
+        <Typography variant="body2">
+          {charges
+            ? "Use uma carga para manter seu XP e nível."
+            : "Sem cargas disponíveis. Recomece para voltar a acumular dias."}
+        </Typography>
+      ) : (
+        !compact && (
+          <Typography variant="caption" color="text.secondary">
+            {target === 5 ? "Primeira carga" : "Próxima carga"} após {target}{" "}
+            dias seguidos com progresso parcial ou completo. Um dia sem
+            progresso reinicia a contagem e preserva suas cargas.
+          </Typography>
+        )
+      )}
+    </Stack>
+  );
+}
 
 export default function PetCareStatus({
   pet,
@@ -19,19 +84,22 @@ export default function PetCareStatus({
   working,
   compact = false,
 }) {
-  const [restartOpen, setRestartOpen] = useState(false);
+  const [choice, setChoice] = useState(null);
+  const reviving = choice === "revive";
   const care = pet?.care;
   if (!care) return null;
-  const restart = async () => {
+  const confirm = async () => {
     if (
       await action(
-        `pet/${pet.id}/restart`,
+        `pet/${pet.id}/${choice}`,
         "POST",
         undefined,
-        "Uma nova vida começou. Seu histórico de estudos foi preservado.",
+        reviving
+          ? "Nimbo voltou! Seu XP e nível foram preservados."
+          : "Uma nova vida começou. Seu histórico de estudos foi preservado.",
       )
     )
-      setRestartOpen(false);
+      setChoice(null);
   };
   return (
     <Stack spacing={1.5}>
@@ -43,11 +111,13 @@ export default function PetCareStatus({
             care.dead ? care.moodLabel : "Humor pelas metas: " + care.moodLabel
           }
         />
-        <Chip
-          size="small"
-          icon={<Flame size={14} />}
-          label={`${care.streak} dia(s) de metas completas`}
-        />
+        {!care.dead && (
+          <Chip
+            size="small"
+            icon={<Flame size={14} />}
+            label={`${care.streak} dia(s) de metas completas`}
+          />
+        )}
       </Stack>
       <Stack
         direction="row"
@@ -55,7 +125,7 @@ export default function PetCareStatus({
         role="status"
         sx={{
           p: 1.5,
-          bgcolor: care.dead ? "action.hover" : "action.hover",
+          bgcolor: "action.hover",
           borderRadius: 2,
           border: "1px solid",
           borderColor: "divider",
@@ -83,44 +153,62 @@ export default function PetCareStatus({
           )}
         </>
       )}
+      <RevivalPower care={care} compact={compact} />
       {care.dead && (
         <>
+          {care.revival?.charges > 0 && (
+            <Button
+              variant="contained"
+              startIcon={<HeartPulse size={18} />}
+              disabled={working}
+              onClick={() => setChoice("revive")}
+            >
+              Ressuscitar
+            </Button>
+          )}
+          <Button
+            variant="outlined"
+            color="warning"
+            disabled={working}
+            onClick={() => setChoice("restart")}
+          >
+            Recomeçar uma vida
+          </Button>
           <Alert severity="warning">
             Vida {care.lifeNumber} encerrada em{" "}
             {care.deathDate?.split("-").reverse().join("/")}. {pet.xp} XP nesta
             vida.
           </Alert>
-          <Button
-            variant="outlined"
-            color="warning"
-            disabled={working}
-            onClick={() => setRestartOpen(true)}
-          >
-            Recomeçar uma vida
-          </Button>
         </>
       )}
       <Dialog
-        open={restartOpen}
-        onClose={() => !working && setRestartOpen(false)}
+        open={Boolean(choice)}
+        onClose={() => !working && setChoice(null)}
         fullWidth
         maxWidth="xs"
       >
-        <DialogTitle>Recomeçar com este Nimbo?</DialogTitle>
+        <DialogTitle>
+          {reviving ? "Ressuscitar este Nimbo?" : "Recomeçar com este Nimbo?"}
+        </DialogTitle>
         <DialogContent>
           <Typography>
-            O XP de estudo e a sequência desta vida voltam ao início. As barras
-            de cuidado recomeçam em 80%. Seus pontos de cuidado, o recorde e o
-            número de vidas ficam registrados. Seus estudos, questões e metas
-            continuam salvos.
+            {reviving
+              ? "Você vai usar uma carga e manter os " +
+                pet.xp +
+                " XP, o nível e o vínculo da coruja."
+              : "O XP da coruja volta a zero e ela retorna ao nível 1. As cargas de ressurreição ficam guardadas."}
+          </Typography>
+          <Typography sx={{ mt: 1 }}>
+            As barras voltam a 80 pontos e as sequências recomeçam. Seus
+            estudos, recordes, acessórios e pontos de cuidado ficam salvos.
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button disabled={working} onClick={() => setRestartOpen(false)}>
+          <Button disabled={working} onClick={() => setChoice(null)}>
             Cancelar
           </Button>
-          <Button variant="contained" onClick={restart} disabled={working}>
-            Iniciar nova vida
+          <Button variant="contained" onClick={confirm} disabled={working}>
+            {reviving ? "Usar 1 carga" : "Iniciar nova vida"}
           </Button>
         </DialogActions>
       </Dialog>

@@ -281,16 +281,16 @@ export default function OwlCustomizer({ pet, action, working, onClose }) {
                   Guarda-roupa da coruja
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {spriteAccessories.length} novos acessórios em pixel art.
-                  Combine cabeça, capa, arma e escudo livremente. As peças novas
-                  mantêm suas cores originais; as cores acima personalizam a
-                  coruja e seus equipamentos de classe.
+                  {spriteAccessories.length} acessórios em pixel art. Combine
+                  chapéus, capas e armas. Na outra asa, use um escudo, uma
+                  lanterna, um grimório ou uma chama. As peças mantêm suas cores
+                  originais.
                 </Typography>
                 {[
                   ["headAccessory", "Acessório de cabeça", headAccessories],
                   ["bodyAccessory", "Acessório do corpo", bodyAccessories],
                   ["weaponAccessory", "Arma", weaponAccessories],
-                  ["offhandAccessory", "Escudo", offhandAccessories],
+                  ["offhandAccessory", "Escudo ou objeto", offhandAccessories],
                 ].map(([slot, label, options]) => (
                   <AccessoryPicker
                     key={slot}

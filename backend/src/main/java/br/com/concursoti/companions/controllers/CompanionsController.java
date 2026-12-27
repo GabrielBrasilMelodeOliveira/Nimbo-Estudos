@@ -16,6 +16,11 @@ public class CompanionsController {
     this.service = service;
   }
 
+  @PostMapping("/pet/{id}/revive")
+  public Map<String, Object> revive(@PathVariable Long id) {
+    return service.revivePet(id);
+  }
+
   @PostMapping("/pet/{id}/restart")
   public Map<String, Object> restart(@PathVariable Long id) {
     return service.restartPet(id);

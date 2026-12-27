@@ -64,7 +64,7 @@ class PetVitalCareTest {
     policy.presence(pet, true);
     assertEquals(20, pet.carePoints);
     assertEquals(850, pet.xp);
-    assertEquals(100, pet.readiness);
+    assertEquals(108, pet.readiness);
     assertTrue(pet.trainedSinceRest);
     assertNull(pet.trainingStartedAt);
     policy.presence(pet, true);
@@ -121,7 +121,7 @@ class PetVitalCareTest {
     clock.advance(Duration.ofSeconds(1));
     policy.evaluate(pet);
     assertNull(pet.sleepUntil);
-    assertEquals(100, pet.stamina);
+    assertEquals(108, pet.stamina);
     assertEquals(30, pet.carePoints);
     assertEquals(1, pet.completedCareCycles);
     policy.evaluate(pet);
@@ -178,14 +178,14 @@ class PetVitalCareTest {
     policy.evaluate(pet);
     policy.interact(pet, "FEED");
     assertNull(pet.criticalSince);
-    assertEquals(100, pet.satiety);
+    assertEquals(108, pet.satiety);
     assertEquals(42, pet.stamina);
     assertThrows(IllegalArgumentException.class, () ->
       policy.interact(pet, "FEED")
     );
     clock.advance(Duration.ofHours(4));
     policy.interact(pet, "FEED");
-    assertEquals(100, pet.satiety);
+    assertEquals(108, pet.satiety);
   }
 
   @Test
@@ -218,5 +218,23 @@ class PetVitalCareTest {
     assertEquals(80, pet.stamina);
     assertFalse(pet.trainedSinceRest);
     assertFalse(pet.fedSinceRest);
+  }
+
+  @Test
+  void capacityCapsAt120AndTheSameTwelveHourRescueWindowStillApplies() {
+    PetCompanion pet = pet();
+    pet.xp = 5000;
+    pet.stamina = 100.0;
+    policy.interact(pet, "FEED");
+    assertEquals(120, policy.view(pet).capacity());
+    assertEquals(120, pet.satiety);
+    assertEquals(120, pet.stamina);
+    clock.advance(Duration.ofHours(30));
+    policy.evaluate(pet);
+    assertEquals(clock.instant(), pet.criticalSince);
+    assertNull(pet.diedAt);
+    clock.advance(Duration.ofHours(12));
+    policy.evaluate(pet);
+    assertNotNull(pet.diedAt);
   }
 }

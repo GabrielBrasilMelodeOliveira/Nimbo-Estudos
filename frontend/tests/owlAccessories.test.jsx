@@ -32,19 +32,19 @@ it("reserves headroom for imported hats in elevated and rotated poses", () => {
   expect(screen.getByRole("img").getAttribute("viewBox")).toBe("-18 -18 96 96");
 });
 
-it("ships all 91 original CC0 sprites with matching server allowlists and transparent PNG payloads", () => {
+it("ships all 101 original CC0 sprites with matching server allowlists and transparent PNG payloads", () => {
   const server = readFileSync(
     "../backend/src/main/java/br/com/concursoti/companions/types/CompanionAccessories.java",
     "utf8",
   );
   expect(
     new Set(spriteAccessories.map((accessory) => accessory.value)).size,
-  ).toBe(91);
+  ).toBe(101);
   for (const [slot, count] of Object.entries({
-    headAccessory: 40,
+    headAccessory: 43,
     bodyAccessory: 11,
-    weaponAccessory: 24,
-    offhandAccessory: 16,
+    weaponAccessory: 27,
+    offhandAccessory: 20,
   })) {
     expect(
       spriteAccessories.filter((accessory) => accessory.slot === slot),
@@ -215,7 +215,7 @@ it("searches thumbnails by name and persists the four independent accessory choi
     ["Acessório de cabeça", "arcano azul", "Chapéu arcano azul"],
     ["Acessório do corpo", "capa azul", "Capa azul"],
     ["Arma", "dourado", "Cajado dourado"],
-    ["Escudo", "azul e ouro", "Escudo azul e ouro"],
+    ["Escudo ou objeto", "azul e ouro", "Escudo azul e ouro"],
   ]) {
     const input = screen.getByRole("combobox", { name: field });
     await user.clear(input);
