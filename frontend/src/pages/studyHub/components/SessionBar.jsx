@@ -119,7 +119,7 @@ export default function SessionBar({
             "@container workspace (max-width: 520px)": {
               width: "100%",
               justifyContent: "space-between",
-              "& > .MuiButton-root": { flex: 1 },
+              "& > .MuiButton-root": { flex: "1 0 auto", minWidth: 112 },
             },
           }}
         >
@@ -235,7 +235,10 @@ export default function SessionBar({
               gap: 0.75,
               "@container workspace (max-width: 520px)": {
                 width: "100%",
-                "& > .MuiStack-root": { flex: 1, justifyContent: "center" },
+                "& > .MuiStack-root": {
+                  flex: "1 0 auto",
+                  justifyContent: "center",
+                },
                 "& > .MuiButton-root": { width: "100%" },
               },
             }}
