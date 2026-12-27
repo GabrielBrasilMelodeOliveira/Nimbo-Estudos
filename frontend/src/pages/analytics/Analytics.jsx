@@ -8,6 +8,7 @@ import StudyActivityChart from "../../shared/components/StudyActivityChart.jsx";
 import { SearchableSelect } from "../../shared/components/FormControls.jsx";
 import {
   Box,
+  Button,
   Paper,
   Stack,
   Typography,
@@ -18,7 +19,12 @@ import { BarChart } from "@mui/x-charts/BarChart";
 import AccuracyTrendChart from "./components/AccuracyTrendChart.jsx";
 import { PieChart } from "@mui/x-charts/PieChart";
 import { TopicSelect } from "../../shared/components/UI.jsx";
-import { fmtHours, dateBR } from "../../shared/utils/utils.js";
+import {
+  fmtHours,
+  dateBR,
+  fmtPercent,
+  percentage,
+} from "../../shared/utils/utils.js";
 import { useAnalytics } from "./hooks/useAnalytics.jsx";
 import { ChartPanel } from "./components/ChartPanel.jsx";
 
@@ -44,6 +50,15 @@ export default function Analytics({ data, navigate, focusTopicId }) {
     metrics,
     ranked,
   } = useAnalytics(data, focusTopicId);
+  const exams =
+    !disciplineId && !topicId
+      ? (data["mock-exams"] || []).filter(
+          (m) => m.date >= daily[0].date && m.date <= daily.at(-1).date,
+        )
+      : [];
+  const passed = exams.filter(
+    (m) => percentage(m.correct, m.total) >= m.cutoffPercentage,
+  ).length;
   const dateAxis = [
     {
       scaleType: "band",
@@ -155,6 +170,26 @@ export default function Analytics({ data, navigate, focusTopicId }) {
           />
         )}
       </Paper>
+      {exams.length > 0 && (
+        <Paper variant="outlined" sx={{ p: 2 }}>
+          <Stack
+            direction="row"
+            sx={{ gap: 1, flexWrap: "wrap", alignItems: "center" }}
+          >
+            <Box sx={{ mr: "auto" }}>
+              <Typography fontWeight={700}>
+                Simulados nos últimos {days} dias
+              </Typography>
+              <Typography variant="body2">
+                {passed} de {exams.length} na meta · Último resultado em{" "}
+                {dateBR(exams[0].date)} ·{" "}
+                {fmtPercent(percentage(exams[0].correct, exams[0].total))}
+              </Typography>
+            </Box>
+            <Button onClick={() => navigate("exams")}>Ver simulados</Button>
+          </Stack>
+        </Paper>
+      )}
       <Box
         sx={{
           display: "grid",

@@ -13,4 +13,9 @@ public interface ErrorNoteRepository extends JpaRepository<ErrorNote, Long> {
   java.util.Optional<ErrorNote> findLockedById(
     @org.springframework.data.repository.query.Param("id") Long id
   );
+
+  @org.springframework.data.jpa.repository.Query(
+    "select t.id as topicId, c.flashcardState as state from ErrorNote c left join c.topic t where c.flashcardEnabled = true"
+  )
+  java.util.List<br.com.concursoti.flashcards.dto.CardTiming> findCardTimings();
 }

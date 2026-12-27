@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useCallback, useState, useMemo, useEffect } from "react";
 import {
   Autocomplete,
   Box,
@@ -12,6 +12,7 @@ import { BookOpen, Search } from "lucide-react";
 import { useFocusTimer } from "../../shared/hooks/FocusTimerContext.jsx";
 import { recall, remember } from "./preferences.js";
 import { adaptivePlan } from "../../shared/utils/adaptivePlan.js";
+import SessionSummary from "./components/SessionSummary.jsx";
 import SessionBar from "./components/SessionBar.jsx";
 import Library from "./components/Library.jsx";
 import Tools from "./components/Tools.jsx";
@@ -24,6 +25,9 @@ export default function StudyHub({
   navigate,
   focusTopicId,
   focusMaterialId,
+  studyOptions = {},
+  pendingCards,
+  refreshCards,
 }) {
   const timer = useFocusTimer();
   const topics = data.topics || [];
@@ -46,7 +50,15 @@ export default function StudyHub({
   const topic =
     topics.find((t) => String(t.id) === choice) || queue[0]?.topic || topics[0];
   const block = queue.find((b) => b.topicId === topic?.id);
-  const [panel, setPanel] = useState("notes");
+  const [initialKind, setInitialKind] = useState(studyOptions.studyKind);
+  const [panel, changePanel] = useState(studyOptions.panel || "notes");
+  const setPanel = useCallback(
+    (next) => {
+      if (panel === "cards" && next !== "cards") refreshCards?.();
+      changePanel(next);
+    },
+    [panel, refreshCards],
+  );
   useEffect(() => {
     if (topic) remember("topic", topic.id);
   }, [topic?.id]);
@@ -65,7 +77,8 @@ export default function StudyHub({
         </Button>
       </Paper>
     );
-  const pick = (t) => {
+  const pick = (t, kind) => {
+    setInitialKind(kind);
     setChoice(String(t.id));
   };
   return (
@@ -146,8 +159,20 @@ export default function StudyHub({
         </Stack>
       </Stack>
       <SessionBar
-        key={topic.id}
-        {...{ data, topic, block, working, action, pick }}
+        key={topic.id + ":" + (initialKind || "")}
+        {...{
+          data,
+          topic,
+          block,
+          working,
+          action,
+          pick,
+          initialKind,
+          navigate,
+        }}
+      />
+      <SessionSummary
+        {...{ data, action, working, topic, queue, pick, setPanel }}
       />
       <Box
         sx={{
@@ -169,6 +194,7 @@ export default function StudyHub({
         />
         <Tools
           key={topic.id}
+          cardCount={pendingCards?.byTopic?.[topic.id]}
           {...{ topic, data, working, action, panel, setPanel }}
         />
       </Box>

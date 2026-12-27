@@ -1,3 +1,4 @@
+import CardLink from "./components/CardLink.jsx";
 import ErrorForm from "./components/ErrorForm.jsx";
 import TopicLinks from "../../shared/components/TopicLinks.jsx";
 import {
@@ -320,6 +321,23 @@ export default function ErrorNotes({
                       <p>{n.correctAnswer}</p>
                     </div>
                   )}
+                  <Stack
+                    direction="row"
+                    sx={{ gap: 1, flexWrap: "wrap", mt: "auto" }}
+                  >
+                    <Button
+                      size="small"
+                      onClick={() =>
+                        navigate("hub", {
+                          topicId: n.topic.id,
+                          panel: "errors",
+                        })
+                      }
+                    >
+                      Abrir na Central
+                    </Button>
+                    <CardLink note={n} action={action} working={working} />
+                  </Stack>
                 </Paper>
               ))}
             </div>

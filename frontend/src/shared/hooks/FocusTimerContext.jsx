@@ -19,28 +19,57 @@ export function useFocusTimer() {
   if (!context) throw new Error("O cronômetro precisa do FocusTimerProvider.");
   return context;
 }
-export function useQuestionTally() {
-  const [correct, setCorrect] = useState(0);
-  const [wrong, setWrong] = useState(0);
-  const [topicId, setTopicId] = useState(null);
-  function clear() {
-    setCorrect(0);
-    setWrong(0);
-    setTopicId(null);
+const tallyKey = "nimbo-question-tally-v1";
+const emptyTally = { correct: 0, wrong: 0, topicId: null };
+export function useQuestionTally(persist = false) {
+  const [store] = useState(createAccountSessionStorage);
+  const [counts, update] = useState(() => {
+    if (persist) {
+      try {
+        const saved = JSON.parse(store.getItem(tallyKey));
+        if (
+          saved &&
+          [saved.correct, saved.wrong].every(
+            (n) => Number.isSafeInteger(n) && n >= 0,
+          ) &&
+          (saved.topicId == null || Number.isSafeInteger(saved.topicId))
+        )
+          return saved;
+      } catch {
+        /* unavailable storage */
+      }
+    }
+    return emptyTally;
+  });
+  const total = counts.correct + counts.wrong;
+  useEffect(() => {
+    if (!persist) return;
+    try {
+      if (total) store.setItem(tallyKey, JSON.stringify(counts));
+      else store.removeItem(tallyKey);
+    } catch {
+      /* Keep the in-memory counter available. */
+    }
+  }, [counts, persist, store, total]);
+  function change(key, value) {
+    update((previous) => ({
+      ...previous,
+      [key]: typeof value === "function" ? value(previous[key]) : value,
+    }));
   }
   return {
-    correct,
-    setCorrect,
-    wrong,
-    setWrong,
-    total: correct + wrong,
-    topicId,
-    setTopicId,
-    clear,
+    ...counts,
+    total,
+    topicId: total ? counts.topicId : null,
+    setCorrect: (v) => change("correct", v),
+    setWrong: (v) => change("wrong", v),
+    setTopicId: (v) => change("topicId", v),
+    clear: () => update(emptyTally),
   };
 }
 export function FocusTimerProvider({ data, action, working, children }) {
-  const tally = useQuestionTally();
+  const tally = useQuestionTally(true);
+  const [lastSession, setLastSession] = useState(null);
   const [sessionStorage] = useState(createAccountSessionStorage);
   const [clock, setClock] = useState(() => restoreFocus(sessionStorage));
   const [now, setNow] = useState(Date.now());
@@ -89,6 +118,7 @@ export function FocusTimerProvider({ data, action, working, children }) {
       return;
     const timestamp = Date.now();
     const questions = block.studyKind === "QUESTIONS";
+    setLastSession(null);
     setClock({
       ...freshFocus(),
       kind: questions ? "QUESTIONS" : "THEORY",
@@ -112,6 +142,7 @@ export function FocusTimerProvider({ data, action, working, children }) {
       seconds >= 86400
     )
       return;
+    setLastSession(null);
     const timestamp = Date.now();
     setClock((current) => ({
       ...current,
@@ -147,7 +178,7 @@ export function FocusTimerProvider({ data, action, working, children }) {
     }));
     setNow(Date.now());
   };
-  const finish = () => {
+  const openRecord = () => {
     if (elapsedMilliseconds(clock) < 1000 || saving || working) return;
     pause();
     setRecordOpen(true);
@@ -163,12 +194,22 @@ export function FocusTimerProvider({ data, action, working, children }) {
       return;
     counterTransfer.current = { onSaved, previous: result };
     setResult({ ...result, total: String(total), correct: String(correct) });
-    finish();
+    openRecord();
+  }
+  function finish() {
+    if (topic && tally.total && tally.topicId === topic.id) {
+      finishWithCount(tally.total, tally.correct, tally.clear);
+    } else openRecord();
   }
   function closeRecord() {
     if (counterTransfer.current) setResult(counterTransfer.current.previous);
     counterTransfer.current = null;
     setRecordOpen(false);
+  }
+  function offerAssimilation(ids) {
+    setPendingTopics(
+      ids.map((id) => data.topics.find((t) => t.id === id)).filter(Boolean),
+    );
   }
   const save = async (event) => {
     event.preventDefault();
@@ -211,17 +252,20 @@ export function FocusTimerProvider({ data, action, working, children }) {
             durationSeconds,
           });
       if (success) {
+        setLastSession({
+          topicIds: questionSession ? [topic.id] : clock.topicIds,
+          durationSeconds,
+          date: clock.studyDate || studyDay(data),
+          errors: questionSession
+            ? Number(result.total) - Number(result.correct)
+            : 0,
+        });
         counterTransfer.current?.onSaved();
         counterTransfer.current = null;
         setRecordOpen(false);
         reset();
         setResult({ total: "20", correct: "", notes: "" });
-        if (!questionSession)
-          setPendingTopics(
-            clock.topicIds
-              .map((id) => topics.find((t) => t.id === id))
-              .filter(Boolean),
-          );
+        if (!questionSession) offerAssimilation(clock.topicIds);
       }
     } finally {
       savingReference.current = false;
@@ -233,6 +277,8 @@ export function FocusTimerProvider({ data, action, working, children }) {
       value={{
         clock,
         tally,
+        lastSession,
+        dismissSession: () => setLastSession(null),
         seconds,
         running,
         active,
@@ -253,6 +299,7 @@ export function FocusTimerProvider({ data, action, working, children }) {
         setResult,
         topics,
         selectTopics,
+        offerAssimilation,
         concludeTopic: pendingTopics[0],
         dueReview: pendingTopics.length
           ? data.reviews?.find(

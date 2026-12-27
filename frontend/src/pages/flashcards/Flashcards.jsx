@@ -73,9 +73,20 @@ export default function Flashcards({
           >
             Novo flashcard
           </Button>
+          {deck.card?.topicId && (
+            <Button
+              onClick={() =>
+                navigate("hub", { topicId: deck.card.topicId, panel: "cards" })
+              }
+            >
+              Abrir na Central
+            </Button>
+          )}
           <Button
             variant="outlined"
-            onClick={() => navigate("errors", { topicId: focused?.id })}
+            onClick={() =>
+              navigate("errors", { topicId: focused?.id ?? deck.card?.topicId })
+            }
           >
             Abrir caderno de erros
           </Button>

@@ -13,6 +13,7 @@ import {
   FormControlLabel,
 } from "@mui/material";
 import {
+  ArrowRight,
   BookOpen,
   Download,
   ExternalLink,
@@ -58,7 +59,11 @@ export default memo(function Library({
     onCreated: (m) => setId(String(m.id)),
   });
   const list = model.visible;
-  const active = list.find((m) => String(m.id) === id) || list[0];
+  const active =
+    list.find((m) => String(m.id) === id) ||
+    list.find((m) => !m.readDone) ||
+    list[0];
+  const unread = list.find((m) => !m.readDone && m.id !== active?.id);
   const Icon = icons[active?.type] || BookOpen;
   useEffect(() => {
     if (active) {
@@ -215,6 +220,14 @@ export default memo(function Library({
               {materialLabels[active.type] || "Material"} ·{" "}
               {list.indexOf(active) + 1} de {list.length}
             </Typography>
+            {active.readDone && unread && (
+              <Tool
+                label={"Próxima leitura: " + unread.title}
+                onClick={() => setId(String(unread.id))}
+              >
+                <ArrowRight size={18} />
+              </Tool>
+            )}
             {active.textContent && (
               <Tool label="Editar texto" onClick={() => setEdit(true)}>
                 <PencilLine size={17} />

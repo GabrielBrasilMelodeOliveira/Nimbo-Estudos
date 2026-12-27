@@ -1,6 +1,6 @@
 import React from "react";
 import { it, expect, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ThemeProvider, GlobalStyles } from "@mui/material";
 import { version } from "../package.json";
@@ -47,4 +47,55 @@ it("opens independent flashcards below Study and identifies the running release"
     await screen.findByRole("button", { name: "Anotar erro" }),
   ).toBeTruthy();
   expect(screen.queryByText("Atualizar fila")).toBeNull();
+});
+it("keeps one visible companion and a single heartbeat while moving into the study hub", async () => {
+  vi.useFakeTimers();
+  try {
+    vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const discipline = { id: 1, name: "Português" };
+    const pet = {
+      id: 9,
+      species: "nori",
+      stage: 1,
+      care: { dead: false },
+      vitals: { activity: "TRAINING", trainingSeconds: 0 },
+    };
+    const request = vi.spyOn(apiService, "api").mockImplementation(
+      async (path) =>
+        ({
+          plan: { name: "Teste" },
+          pet,
+          "pet/9/presence": pet,
+          topics: [{ id: 1, title: "Crase", discipline }],
+          disciplines: [discipline],
+          "topics/1/notebook": { content: "", revision: null },
+          dashboard: {},
+          analytics: {},
+        })[path] ?? [],
+    );
+    render(
+      <ThemeProvider theme={theme}>
+        <App />
+      </ThemeProvider>,
+    );
+    await act(async () => {});
+    const orb = screen.getByRole("button", { name: "Abrir companheiro Nimbo" });
+    fireEvent.click(
+      within(screen.getByRole("navigation")).getByRole("button", {
+        name: "Central de estudos",
+      }),
+    );
+    await act(async () => {});
+    expect(screen.getByLabelText("Anotações do assunto")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Abrir companheiro Nimbo" }),
+    ).toBe(orb);
+    await act(async () => vi.advanceTimersByTime(15000));
+    expect(
+      request.mock.calls.filter(([path]) => path === "pet/9/presence"),
+    ).toHaveLength(2);
+  } finally {
+    vi.useRealTimers();
+  }
 });

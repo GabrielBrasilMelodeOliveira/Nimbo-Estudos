@@ -201,6 +201,17 @@ class AuthenticationIsolationTest {
       ),
       201
     );
+    long card = owner.last.path("id").asLong();
+    owner.call(get("/api/flashcards/pending"), 200);
+    assertEquals(1, owner.last.path("total").asInt());
+    assertEquals(1, owner.last.path("byTopic").path(String.valueOf(ownerTopic)).asInt());
+    owner.call(post("/api/flashcards/manual/" + card + "/review").content(
+      json(Map.of("rating", "GOOD", "expectedRevision", 0))), 200);
+    owner.call(get("/api/flashcards/pending"), 200);
+    assertEquals(0, owner.last.path("total").asInt(-1));
+    assertTrue(owner.last.path("nextDue").isTextual());
+    owner.call(post("/api/flashcards/manual/" + card + "/undo").content(
+      json(Map.of("expectedRevision", 1))), 200);
     String assetId = UUID.randomUUID().toString();
     jdbc.update(
       "insert into public.stored_assets(id, original_name,media_type,size_bytes,created_at) values(?, 'private.png','image/png',3,now())",
@@ -218,6 +229,8 @@ class AuthenticationIsolationTest {
     second.register("second@example.test", "");
     second.call(get("/api/disciplines"), 200);
     assertEquals(0, second.last.size());
+    second.call(get("/api/flashcards/pending"), 200);
+    assertEquals(0, second.last.path("total").asInt(-1));
     second.call(get("/api/flashcards"), 200);
     assertEquals(0, second.last.size());
     second.call(get("/api/uploads/" + assetId + "/content"), 400);

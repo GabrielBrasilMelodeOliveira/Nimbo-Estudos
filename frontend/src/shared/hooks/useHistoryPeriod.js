@@ -2,12 +2,14 @@ import { useState } from "react";
 import { TODAY } from "../utils/utils.js";
 import { historyDateRange } from "../utils/historyPeriod.js";
 
-export function useHistoryPeriod() {
+export function useHistoryPeriod(today = TODAY()) {
   const [period, setPeriod] = useState("all");
-  const [selectedDay, setSelectedDay] = useState(TODAY);
+  const [selectedDay, setSelectedDay] = useState(today);
   const [customRange, setCustomRange] = useState({ from: "", to: "" });
   const range =
-    period === "custom" ? customRange : historyDateRange(period, selectedDay);
+    period === "custom"
+      ? customRange
+      : historyDateRange(period, selectedDay, today);
   const setBoundary = (boundary, value) => {
     setCustomRange({ ...range, [boundary]: value });
     setPeriod("custom");
@@ -22,7 +24,7 @@ export function useHistoryPeriod() {
     setTo: (value) => setBoundary("to", value),
     reset: () => {
       setPeriod("all");
-      setSelectedDay(TODAY());
+      setSelectedDay(today);
       setCustomRange({ from: "", to: "" });
     },
   };

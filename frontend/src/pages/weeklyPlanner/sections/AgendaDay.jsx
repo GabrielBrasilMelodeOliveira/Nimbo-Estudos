@@ -1,5 +1,12 @@
 import { studyDay } from "../../../shared/utils/adaptivePlan.js";
-import { Paper, Stack, Checkbox, Typography, Chip } from "@mui/material";
+import {
+  Button,
+  Paper,
+  Stack,
+  Checkbox,
+  Typography,
+  Chip,
+} from "@mui/material";
 import { AgendaCard } from "../components/AgendaCard.jsx";
 import {
   itemProgress,
@@ -18,9 +25,10 @@ export function AgendaDay({
   dates,
   onComplete,
   onEdit,
-  onStart,
+  navigate,
   onMove,
   onReview,
+  onStudyReview,
   showRecorded = true,
   search = "",
 }) {
@@ -37,7 +45,8 @@ export function AgendaDay({
           dates={dates}
           onComplete={onComplete}
           onEdit={onEdit}
-          onStart={onStart}
+          navigate={navigate}
+          data={data}
           onMove={onMove}
         />
       ))}
@@ -66,6 +75,15 @@ export function AgendaDay({
                 Revisão espaçada
               </Typography>
             </Stack>
+            {onStudyReview && (
+              <Button
+                size="small"
+                sx={{ ml: "auto" }}
+                onClick={() => onStudyReview(review)}
+              >
+                Estudar
+              </Button>
+            )}
           </Stack>
         </Paper>
       ))}

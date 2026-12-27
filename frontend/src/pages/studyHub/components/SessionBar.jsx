@@ -19,14 +19,16 @@ export default function SessionBar({
   data,
   topic,
   block,
+  initialKind,
   working,
   action,
   pick,
+  navigate,
 }) {
   const timer = useFocusTimer();
   const { tally, active, clock } = timer;
   const [mode, setMode] = useState(
-    block?.studyKind === "QUESTIONS" ? "QUESTIONS" : "THEORY",
+    (initialKind || block?.studyKind) === "QUESTIONS" ? "QUESTIONS" : "THEORY",
   );
   const [confirm, setConfirm] = useState(false);
   const runningTopic =
@@ -40,12 +42,11 @@ export default function SessionBar({
   const timed = bound && clock.kind === "QUESTIONS";
   const foreign =
     tally.total > 0 &&
-    data.topics.find((t) => t.id === tally.topicId && t.id !== topic.id);
+    tally.topicId !== topic.id &&
+    data.topics.find((t) => t.id === tally.topicId);
   const busy = working || timer.saving;
-  const finish = () =>
-    timed && tally.total && !foreign
-      ? timer.finishWithCount(tally.total, tally.correct, tally.clear)
-      : timer.finish();
+  const unassigned = tally.total > 0 && !foreign && tally.topicId !== topic.id;
+
   const start = () =>
     timer.startBlock({
       ...target,
@@ -88,7 +89,11 @@ export default function SessionBar({
               <Button size="small" onClick={() => pick(runningTopic)}>
                 Voltar ao estudo
               </Button>
-            ) : null
+            ) : (
+              <Button size="small" onClick={() => navigate("cycle")}>
+                Abrir cronômetro
+              </Button>
+            )
           }
         >
           O cronômetro continua em{" "}
@@ -209,9 +214,9 @@ export default function SessionBar({
                 variant="contained"
                 disabled={busy || timer.seconds < 1}
                 startIcon={<Square size={14} />}
-                onClick={finish}
+                onClick={timer.finish}
               >
-                {timed && tally.total && !foreign
+                {timed && tally.total && !foreign && !unassigned
                   ? "Finalizar com " +
                     tally.total +
                     (tally.total === 1 ? " questão" : " questões")
@@ -223,6 +228,11 @@ export default function SessionBar({
         {foreign ? (
           <Button onClick={() => pick(foreign)}>
             Contagem pendente · {foreign.title}
+          </Button>
+        ) : unassigned ? (
+          <Button disabled={busy} onClick={() => tally.setTopicId(topic.id)}>
+            Associar {tally.total} {tally.total === 1 ? "questão" : "questões"}{" "}
+            a {topic.title}
           </Button>
         ) : (
           <Stack

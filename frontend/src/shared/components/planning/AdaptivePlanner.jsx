@@ -1,3 +1,4 @@
+import { useOptionalFocusTimer } from "../../hooks/FocusTimerContext.jsx";
 import { useMemo, useState } from "react";
 import {
   Alert,
@@ -56,6 +57,7 @@ export default function AdaptivePlanner({
   navigate,
   anchor,
 }) {
+  const timer = useOptionalFocusTimer();
   const today = studyDay(data);
   const [week, setWeek] = useState(() =>
     startWeek(anchor && anchor > today ? anchor : today),
@@ -270,8 +272,24 @@ export default function AdaptivePlanner({
                     </Box>
                     <Stack
                       direction="row"
-                      sx={{ alignItems: "center", flexShrink: 0 }}
+                      sx={{ alignItems: "center", flexWrap: "wrap" }}
                     >
+                      {timer && !timer.active && b.scheduledDate === today && (
+                        <Button
+                          disabled={working || timer.saving}
+                          size="small"
+                          onClick={() => {
+                            timer.startBlock(b);
+                            onClose();
+                            navigate("hub", {
+                              topicId: b.topicId,
+                              studyKind: b.studyKind,
+                            });
+                          }}
+                        >
+                          Estudar agora
+                        </Button>
+                      )}
                       <TopicLinks topic={b.topic} navigate={navigate} />
                       <Button
                         size="small"

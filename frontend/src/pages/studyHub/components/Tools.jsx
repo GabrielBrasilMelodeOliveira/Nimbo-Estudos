@@ -1,5 +1,6 @@
 import { memo, useState } from "react";
 import {
+  Badge,
   Box,
   Stack,
   Paper,
@@ -25,6 +26,7 @@ import { useFlashcards } from "../../flashcards/hooks/useFlashcards.js";
 import FlashcardEditor from "../../flashcards/components/FlashcardEditor.jsx";
 import { FlashcardDeck } from "../../flashcards/components/FlashcardDeck.jsx";
 import { useErrorNotes } from "../../errorNotes/hooks/useErrorNotes.jsx";
+import CardLink from "../../errorNotes/components/CardLink.jsx";
 import ErrorForm from "../../errorNotes/components/ErrorForm.jsx";
 import { dateBR } from "../../../shared/utils/utils.js";
 import ZoomableImage from "../../../shared/components/ZoomableImage.jsx";
@@ -132,6 +134,7 @@ function Errors({ topic, data, action, working }) {
                     </Box>
                   ),
               )}
+              <CardLink note={n} action={action} working={working} />
             </AccordionDetails>
           </Accordion>
         ))}
@@ -149,7 +152,9 @@ export default memo(function Tools({
   working,
   panel,
   setPanel,
+  cardCount,
 }) {
+  const [answer, setAnswer] = useState("");
   const props = { topic, data, action, working };
   return (
     <Paper
@@ -191,9 +196,30 @@ export default memo(function Tools({
             key={id}
             id={"tool-" + id}
             aria-controls={"panel-" + id}
+            aria-label={label}
             value={id}
             label={label}
-            icon={<Icon size={17} />}
+            icon={
+              id === "cards" && cardCount > 0 && panel !== "cards" ? (
+                <Badge
+                  badgeContent={cardCount}
+                  color="primary"
+                  sx={{
+                    "& .MuiBadge-badge": {
+                      fontSize: 10,
+                      minWidth: 16,
+                      height: 16,
+                      top: 5,
+                      right: -8,
+                    },
+                  }}
+                >
+                  <Icon size={17} />
+                </Badge>
+              ) : (
+                <Icon size={17} />
+              )
+            }
           />
         ))}
       </Tabs>
@@ -209,7 +235,17 @@ export default memo(function Tools({
           "@container workspace (max-width:850px)": { minHeight: 355 },
         }}
       >
-        <Notebook topic={topic} />
+        <Notebook topic={topic} onCard={setAnswer} />
+        {answer && (
+          <FlashcardEditor
+            fixedTopic
+            initialTopic={topic}
+            initialAnswer={answer}
+            data={data}
+            onClose={() => setAnswer("")}
+            onSaved={() => setPanel("cards")}
+          />
+        )}
       </Box>
       {panel !== "notes" && (
         <Box

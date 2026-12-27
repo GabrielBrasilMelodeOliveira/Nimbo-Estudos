@@ -76,7 +76,7 @@ export default function WeeklyPlanner({ data, action, working, navigate }) {
     shift,
     chooseView,
     saveGoal,
-    navigateBlock,
+
     statusFilter,
     setStatusFilter,
     search,
@@ -106,9 +106,16 @@ export default function WeeklyPlanner({ data, action, working, navigate }) {
       dates={dates}
       onComplete={toggle}
       onEdit={openEdit}
-      onStart={navigateBlock}
+      navigate={navigate}
       onMove={moveActivity}
       onReview={setReviewToComplete}
+      onStudyReview={(review) =>
+        navigate("hub", {
+          topicId: review.topic.id,
+          studyKind: "THEORY",
+          panel: "history",
+        })
+      }
     />
   );
   return (

@@ -11,7 +11,7 @@ export function useQuestions({ data, action, working, focusTopicId }) {
     [topic, setTopic] = useState("all");
   const [result, setResult] = useState("all"),
     [order, setOrder] = useState("recent");
-  const historyPeriod = useHistoryPeriod();
+  const historyPeriod = useHistoryPeriod(studyDay(data));
   const { from, to, setFrom, setTo } = historyPeriod;
   useEffect(() => {
     const selected = data.topics.find(

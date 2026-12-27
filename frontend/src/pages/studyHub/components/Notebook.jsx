@@ -4,7 +4,8 @@ import { Check, Save } from "lucide-react";
 import { api } from "../../../shared/services/api.js";
 import { createAccountSessionStorage } from "../../../shared/utils/accountStorage.js";
 
-export default function Notebook({ topic }) {
+export default function Notebook({ topic, onCard }) {
+  const [selection, select] = useState("");
   const [storage] = useState(createAccountSessionStorage);
   const key = "hub:draft:" + topic.id;
   const path = "topics/" + topic.id + "/notebook";
@@ -156,9 +157,16 @@ export default function Notebook({ topic }) {
         component="textarea"
         aria-label="Anotações do assunto"
         maxLength={100000}
-        placeholder="Escreva o que aprendeu, dúvidas e pontos para revisar…"
+        placeholder="Escreva o que aprendeu. Selecione um trecho para criar um flashcard."
         value={text}
+        onSelect={(event) => {
+          const field = event.currentTarget;
+          select(
+            field.value.slice(field.selectionStart, field.selectionEnd).trim(),
+          );
+        }}
         onChange={(e) => {
+          select("");
           latest.current = e.target.value;
           setText(e.target.value);
           setError("");
@@ -192,9 +200,25 @@ export default function Notebook({ topic }) {
         direction="row"
         sx={{ alignItems: "center", gap: 1, justifyContent: "space-between" }}
       >
-        <Typography variant="caption" color="text.secondary">
-          {text.length.toLocaleString("pt-BR")} / 100.000
-        </Typography>
+        {selection && onCard ? (
+          selection.length > 20000 ? (
+            <Typography color="error" variant="caption">
+              Selecione até 20.000 caracteres
+            </Typography>
+          ) : (
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={() => onCard(selection)}
+            >
+              Criar flashcard
+            </Button>
+          )
+        ) : (
+          <Typography variant="caption" color="text.secondary">
+            {text.length.toLocaleString("pt-BR")} / 100.000
+          </Typography>
+        )}
         <Button
           startIcon={<Save size={16} />}
           variant="contained"

@@ -1,7 +1,9 @@
+import { useFocusTimer } from "../../../shared/hooks/FocusTimerContext.jsx";
 import { studyDay } from "../../../shared/utils/adaptivePlan.js";
 import { recordTheory } from "../../../shared/utils/studyTime.js";
 import { useState } from "react";
 export function useStudyCycle({ data, action }) {
+  const timer = useFocusTimer();
   const [showManual, setShowManual] = useState(false);
   const [manual, setManual] = useState({
     disciplineId: "",
@@ -22,6 +24,8 @@ export function useStudyCycle({ data, action }) {
         studyDate: manual.studyDate,
       })
     ) {
+      if (manual.studyDate === studyDay(data) && manual.topicIds.length)
+        timer.offerAssimilation(manual.topicIds);
       setShowManual(false);
       setManual({
         disciplineId: "",

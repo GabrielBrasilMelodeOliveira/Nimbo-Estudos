@@ -1,3 +1,4 @@
+import { usePendingCards } from "./shared/hooks/usePendingCards.js";
 import StudyHub from "./pages/studyHub/StudyHub.jsx";
 import QuestionCounter from "./pages/questions/components/QuestionCounter.jsx";
 import AppHeader from "./shared/components/navigation/AppHeader.jsx";
@@ -183,9 +184,17 @@ export default function App({ account, onLogout }) {
     [quickSearch, setQuickSearch] = useState("");
   const { inLibrary, materialId } = useMaterialRoute();
   const page = inLibrary ? "materials" : section;
+  const [pendingCards, refreshCards] = usePendingCards(
+    loading ? "" : page,
+    data["error-notes"],
+  );
+  const [studyOptions, setStudyOptions] = useState({});
+  const refreshVersion = React.useRef(0);
   const refresh = useCallback(async (first = false) => {
+    const version = ++refreshVersion.current;
     try {
       const results = await Promise.all(endpoints.map((p) => api(p)));
+      if (version !== refreshVersion.current) return;
       const next = Object.fromEntries(endpoints.map((p, i) => [p, results[i]]));
       setData((current) => ({
         ...next,
@@ -196,7 +205,7 @@ export default function App({ account, onLogout }) {
       }));
       setError("");
     } catch (e) {
-      setError(e.message);
+      if (version === refreshVersion.current) setError(e.message);
     } finally {
       if (first) setLoading(false);
     }
@@ -270,10 +279,19 @@ export default function App({ account, onLogout }) {
     setFocusDisciplineId(
       options?.disciplineId != null ? String(options.disciplineId) : "",
     );
+    setStudyOptions(
+      key === "hub"
+        ? { panel: options.panel, studyKind: options.studyKind }
+        : {},
+    );
     setFocusMaterialId(
       key === "hub" ? String(options?.materialId ?? materialId ?? "") : "",
     );
-    setFocusTopicId(options?.topicId != null ? String(options.topicId) : "");
+    const readerTopic =
+      key === "hub" && materialId
+        ? data.materials.find((m) => String(m.id) === materialId)?.topic?.id
+        : null;
+    setFocusTopicId(String(options?.topicId ?? readerTopic ?? ""));
     if (extraMenu.some((item) => item.key === key)) setMore(true);
     setPage(key);
     if (inLibrary) leaveMaterialRoute();
@@ -405,6 +423,9 @@ export default function App({ account, onLogout }) {
               </div>
             ) : (
               <Screen
+                studyOptions={studyOptions}
+                pendingCards={pendingCards}
+                refreshCards={refreshCards}
                 data={data}
                 action={action}
                 working={working}
@@ -416,8 +437,10 @@ export default function App({ account, onLogout }) {
             )}
           </Box>
         </Box>
-        {!loading && !materialId && page !== "hub" && (
+        {/* Keep one care session mounted across all routes, including the reader. */}
+        {!loading && (
           <PetCompanion
+            reserveBottom={page === "hub" || materialId ? 72 : 0}
             pet={data.pet}
             data={data}
             onPetUpdate={updatePet}
@@ -503,7 +526,7 @@ export default function App({ account, onLogout }) {
         )}
         {toast && (
           <div
-            className={`toast ${toast.success ? "toast-ok" : "toast-error"}`}
+            className={`toast ${page === "hub" || materialId ? "toast-study" : ""} ${toast.success ? "toast-ok" : "toast-error"}`}
             role="status"
           >
             {toast.success ? (

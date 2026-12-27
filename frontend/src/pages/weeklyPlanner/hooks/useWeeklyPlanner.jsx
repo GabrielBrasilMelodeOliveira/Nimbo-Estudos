@@ -14,7 +14,7 @@ import {
 } from "../../../shared/utils/plannerMetrics.js";
 import { activeReview } from "../../../shared/utils/revisionLevels.js";
 import { formInitial } from "../utils/pageDefinitions.jsx";
-export function useWeeklyPlanner({ data, action, working, navigate }) {
+export function useWeeklyPlanner({ data, action, working }) {
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [search, setSearch] = useState("");
   const [reviewToComplete, setReviewToComplete] = useState(null);
@@ -212,10 +212,7 @@ export function useWeeklyPlanner({ data, action, working, navigate }) {
     if (await action("agenda/goals", "PUT", payload, "Metas atualizadas."))
       setGoalOpen(false);
   };
-  const navigateBlock = (item) =>
-    navigate(item.studyKind === "QUESTIONS" ? "questions" : "cycle", {
-      topicId: item.topic.id,
-    });
+
   return {
     mode,
     setMode,
@@ -260,7 +257,6 @@ export function useWeeklyPlanner({ data, action, working, navigate }) {
     shift,
     chooseView,
     saveGoal,
-    navigateBlock,
     statusFilter,
     setStatusFilter,
     search,

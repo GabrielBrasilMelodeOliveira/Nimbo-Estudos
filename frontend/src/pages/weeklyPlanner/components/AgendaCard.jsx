@@ -1,3 +1,4 @@
+import StudyLaunchButton from "../../../shared/components/planning/StudyLaunchButton.jsx";
 import { useState } from "react";
 import {
   Box,
@@ -24,7 +25,8 @@ export function AgendaCard({
   dates,
   onComplete,
   onEdit,
-  onStart,
+  navigate,
+  data,
   onMove,
 }) {
   const [moveAnchor, setMoveAnchor] = useState(null);
@@ -131,12 +133,9 @@ export function AgendaCard({
         )}
         <Box sx={{ ml: "auto", display: "flex" }}>
           {item.topic && (
-            <IconButton
-              aria-label={`Iniciar ${item.title}`}
-              onClick={() => onStart(item)}
-            >
+            <StudyLaunchButton {...{ data, working, navigate, item }}>
               <Play size={16} />
-            </IconButton>
+            </StudyLaunchButton>
           )}
           <IconButton
             disabled={working || completed}

@@ -17,6 +17,7 @@ export default function Reviews({
   working,
   navigate,
   focusTopicId,
+  pendingCards,
 }) {
   const {
     focused,
@@ -37,8 +38,24 @@ export default function Reviews({
     working,
     navigate,
   });
+  const dueCards = focused
+    ? pendingCards?.byTopic?.[focused.id]
+    : pendingCards?.total;
   return (
     <div className="view-stack">
+      {dueCards > 0 && (
+        <Button
+          variant="outlined"
+          onClick={() =>
+            navigate(focused ? "hub" : "flashcards", {
+              topicId: focused?.id,
+              panel: "cards",
+            })
+          }
+        >
+          Revisar flashcards ({dueCards})
+        </Button>
+      )}
       <TopicScope
         topic={focused}
         navigate={navigate}
@@ -82,6 +99,20 @@ export default function Reviews({
                   )}
                 </div>
                 <div className="review-meta">
+                  {tab === "due" && (
+                    <Button
+                      size="small"
+                      onClick={() =>
+                        navigate("hub", {
+                          topicId: r.topic.id,
+                          panel: "history",
+                          studyKind: "THEORY",
+                        })
+                      }
+                    >
+                      Estudar na Central
+                    </Button>
+                  )}
                   {!focused && (
                     <TopicLinks
                       topic={r.topic}

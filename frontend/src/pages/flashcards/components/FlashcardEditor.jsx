@@ -20,6 +20,7 @@ export default function FlashcardEditor({
   onClose,
   onSaved,
   initialTopic,
+  initialAnswer = "",
   fixedTopic = false,
 }) {
   const [form, setForm] = useState({
@@ -27,7 +28,7 @@ export default function FlashcardEditor({
     answerImageId: card?.answerImageId || null,
     title: card?.source || "",
     question: card?.question || "",
-    answer: card?.answer || "",
+    answer: card?.answer ?? initialAnswer,
     disciplineId: String(
       (card ? card.disciplineId : initialTopic?.discipline.id) || "",
     ),

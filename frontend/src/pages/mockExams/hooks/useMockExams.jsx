@@ -1,9 +1,10 @@
+import { studyDay } from "../../../shared/utils/adaptivePlan.js";
 import { useState } from "react";
 import { percentage } from "../../../shared/utils/utils.js";
 import { blank } from "../utils/pageDefinitions.jsx";
 export function useMockExams({ data, action, working }) {
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState(blank);
+  const [form, setForm] = useState({ ...blank, date: studyDay(data) });
   const exams = data["mock-exams"];
   const best = exams.length
     ? Math.max(...exams.map((e) => percentage(e.correct, e.total)))
@@ -28,7 +29,7 @@ export function useMockExams({ data, action, working }) {
       )
     ) {
       setOpen(false);
-      setForm(blank);
+      setForm({ ...blank, date: studyDay(data) });
     }
   };
   return {

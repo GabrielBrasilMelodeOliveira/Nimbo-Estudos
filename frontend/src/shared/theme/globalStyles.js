@@ -6536,6 +6536,11 @@ export const globalStyles = [
         bottom: "80px",
         right: "12px",
       },
+      ".toast.toast-study": {
+        right: "84px",
+        minWidth: 0,
+        maxWidth: "calc(100vw - 96px)",
+      },
       ".nimbo-picker": {
         padding: "17px",
       },

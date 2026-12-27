@@ -13,7 +13,7 @@ export function buildChartData(
     topicId = "",
     days = 30,
     comparisonLevel = "discipline",
-    today = TODAY(),
+    today = data["daily-progress"]?.date || TODAY(),
   } = {},
 ) {
   const startDate = addDays(today, 1 - days);

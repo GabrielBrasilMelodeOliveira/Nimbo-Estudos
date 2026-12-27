@@ -1,3 +1,4 @@
+import CaptureError from "../errorNotes/components/CaptureError.jsx";
 import { Input } from "../../shared/components/FormControls.jsx";
 import { Paper, TextareaAutosize } from "@mui/material";
 import { ClipboardCheck, Plus, Target, Trophy } from "lucide-react";
@@ -85,6 +86,12 @@ export default function MockExams({ data, action, working }) {
                         certas
                       </span>
                       {m.notes && <small>{m.notes}</small>}
+                      {m.total > m.correct && (
+                        <CaptureError
+                          {...{ data, action, working }}
+                          source={m.title + " · " + dateBR(m.date)}
+                        />
+                      )}
                     </div>
                   </div>
                   <div className="mock-grade">

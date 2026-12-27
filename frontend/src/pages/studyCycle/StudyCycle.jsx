@@ -44,7 +44,7 @@ export default function StudyCycle({
     history,
   } = useStudyCycle({ data, action });
   const timer = useFocusTimer();
-  const historyPeriod = useHistoryPeriod();
+  const historyPeriod = useHistoryPeriod(studyDay(data));
   const filteredHistory = history
     .filter((session) => isWithinHistoryRange(session.studyDate, historyPeriod))
     .sort(

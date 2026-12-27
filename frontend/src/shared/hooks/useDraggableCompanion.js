@@ -57,9 +57,17 @@ function savePosition(position) {
   }
 }
 
-export function useDraggableCompanion(onExpand) {
+export function useDraggableCompanion(onExpand, reserveBottom = 0) {
   const [viewport, setViewport] = useState(viewportSize);
-  const [position, setPosition] = useState(() => readPosition(viewportSize()));
+  const [savedPosition, setPosition] = useState(() =>
+    readPosition(viewportSize()),
+  );
+  // Keep the reader controls accessible without overwriting a saved position on other pages.
+  const bounds = {
+    ...viewport,
+    bottomInset: Math.max(viewport.bottomInset, reserveBottom),
+  };
+  const position = clampFloatingPosition(savedPosition, bounds);
   const [dragging, setDragging] = useState(false);
   const gesture = useRef(null);
   const ignoreClick = useRef(false);
@@ -149,7 +157,7 @@ export function useDraggableCompanion(onExpand) {
         current.moved = true;
         current.position = clampFloatingPosition(
           { x: current.start.x + deltaX, y: current.start.y + deltaY },
-          viewportSize(),
+          bounds,
         );
         setDragging(true);
         setPosition(current.position);
@@ -177,7 +185,7 @@ export function useDraggableCompanion(onExpand) {
         const [deltaX, deltaY] = moves[event.key];
         const nextPosition = clampFloatingPosition(
           { x: position.x + deltaX, y: position.y + deltaY },
-          viewportSize(),
+          bounds,
         );
         setPosition(nextPosition);
         savePosition(nextPosition);

@@ -40,6 +40,7 @@ export default function PetCompanion({
   action,
   working,
   onPetUpdate,
+  reserveBottom = 0,
 }) {
   const [open, setOpen] = useState(() => {
     try {
@@ -91,7 +92,7 @@ export default function PetCompanion({
     }
     setOpen(!open);
   };
-  const floating = useDraggableCompanion(toggle);
+  const floating = useDraggableCompanion(toggle, reserveBottom);
   const panelWidth = Math.min(340, floating.viewport.width - 16);
   const maximumLeft = Math.max(8, floating.viewport.width - panelWidth - 8);
   const minimumLeft = Math.min(
@@ -141,7 +142,7 @@ export default function PetCompanion({
                 left: open ? expandedLeft : floating.position.x,
                 top: open ? expandedTop : floating.position.y,
               }
-            : { bottom: 16, right: 16 }),
+            : { bottom: 16 + reserveBottom, right: 16 }),
           zIndex: 1101,
           "@media (min-width:1024px)": { zIndex: 1201 },
           maxWidth: "calc(100vw - 16px)",

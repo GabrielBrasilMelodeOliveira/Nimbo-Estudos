@@ -1,5 +1,12 @@
 import { it, expect, vi, afterEach } from "vitest";
-import { fireEvent, render, screen, act, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  act,
+  within,
+} from "@testing-library/react";
 import { ThemeProvider } from "@mui/material";
 import { theme } from "../src/shared/theme/theme.js";
 import NextStudy from "../src/pages/dashboard/sections/NextStudy.jsx";
@@ -74,7 +81,10 @@ it("starts the recommended exercise, merges the tally into its timer and saves o
   vi.useFakeTimers();
   const { action, navigate } = setup();
   click("Iniciar próximo estudo");
-  expect(navigate).toHaveBeenCalledWith("questions", { topicId: 3 });
+  expect(navigate).toHaveBeenCalledWith("hub", {
+    topicId: 3,
+    studyKind: "QUESTIONS",
+  });
   act(() => vi.advanceTimersByTime(5000));
   click("Abrir contador de questões");
   click(/Acertos/);
@@ -140,4 +150,31 @@ it("requires confirmation and moves the existing missed block with its version",
     { items: [{ id: 14, expectedVersion: 4 }], scheduledDate: "2026-11-16" },
     expect.any(String),
   );
+});
+it("restores the same tally after a reload, preserves it on cancel and consumes it on a successful save from the overlay", async () => {
+  vi.useFakeTimers();
+  setup();
+  click("Iniciar próximo estudo");
+  act(() => vi.advanceTimersByTime(5000));
+  click("Abrir contador de questões");
+  click(/Acertos/);
+  click(/Erros/);
+  cleanup();
+  const { action } = setup();
+  click("Finalizar e registrar");
+  expect(screen.getByRole("spinbutton", { name: "Acertos" }).value).toBe("1");
+  click("Fechar");
+  click("Finalizar e registrar");
+  expect(
+    screen.getByRole("spinbutton", { name: "Questões resolvidas" }).value,
+  ).toBe("2");
+  await act(async () => click("Salvar sessão"));
+  expect(action).toHaveBeenCalledTimes(1);
+  expect(action.mock.calls[0][2]).toMatchObject({
+    topicId: 3,
+    correct: 1,
+    total: 2,
+    durationSeconds: 5,
+  });
+  expect(sessionStorage.getItem("nimbo-question-tally-v1")).toBeNull();
 });

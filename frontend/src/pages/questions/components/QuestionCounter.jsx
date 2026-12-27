@@ -87,7 +87,7 @@ export default function QuestionCounter({
       linked ||
       timedQuestions ||
       topics.find((t) => String(t.id) === String(focusTopicId));
-    if (!topicId && context) {
+    if (context) {
       setDiscipline(context.discipline);
       setTopicId(String(context.id));
     }
@@ -181,6 +181,14 @@ export default function QuestionCounter({
         </Stack>
         {!collapsed && (
           <Stack spacing={0.5} sx={{ p: 0.5 }}>
+            {linked && (
+              <Typography
+                variant="caption"
+                sx={{ maxWidth: 180, overflowWrap: "anywhere" }}
+              >
+                {linked.title}
+              </Typography>
+            )}
             {[
               [correct, setCorrect, "Acertos", "success", Check],
               [wrong, setWrong, "Erros", "error", X],
@@ -190,14 +198,25 @@ export default function QuestionCounter({
                   variant="outlined"
                   fullWidth
                   color={color}
-                  onClick={() => setCount((n) => n + 1)}
+                  disabled={working || timer?.saving}
+                  onClick={() => {
+                    if (!total)
+                      tally.setTopicId(
+                        timedQuestions?.id ??
+                          topics.find(
+                            (t) => String(t.id) === String(focusTopicId),
+                          )?.id ??
+                          null,
+                      );
+                    setCount((n) => n + 1);
+                  }}
                   startIcon={<Icon size={17} />}
                 >
                   {label} · {count} +
                 </Button>
                 <IconButton
                   aria-label={"Diminuir " + label.toLowerCase()}
-                  disabled={!count}
+                  disabled={!count || working || timer?.saving}
                   onClick={() => setCount((n) => Math.max(0, n - 1))}
                 >
                   <Minus size={16} />

@@ -1,4 +1,6 @@
-import { TODAY } from "./utils.js";
+import { studyDay } from "./adaptivePlan.js";
+import { isAgendaCompleted } from "./plannerMetrics.js";
+import { nextPlannedDiscipline } from "./dailyPlanning.js";
 
 /** Concrete study cues, with the same irritable little librarian in every message. */
 export function companionPrompt(pet, data = {}) {
@@ -11,7 +13,7 @@ export function companionPrompt(pet, data = {}) {
   if (vitals?.activity === "TRAINING")
     return {
       text: "Óculos no bico. Silêncio, estou ficando intelectualmente perigoso! Estude comigo: o treino cuida das penas; seu estudo dá XP.",
-      page: "cycle",
+      page: data.topics?.length ? "hub" : "cycle",
       link: "Estudar junto",
     };
   if (vitals?.activity === "EATING")
@@ -40,7 +42,7 @@ export function companionPrompt(pet, data = {}) {
       page: "cycle",
       link: "Estudar antes do fechamento do dia",
     };
-  const today = TODAY();
+  const today = studyDay(data);
   const reviews = (data.reviews || []).filter(
     (review) =>
       !review.completedAt && !review.cancelledAt && review.dueDate <= today,
@@ -51,9 +53,7 @@ export function companionPrompt(pet, data = {}) {
       page: "reviews",
       link: "Enfrentar revisões",
     };
-  const scheduled = (data["study-plan"] || []).find(
-    (plan) => plan.studyDate === today,
-  )?.disciplines?.[0];
+  const scheduled = nextPlannedDiscipline(data, today);
   if (scheduled)
     return {
       text: `Você escalou ${scheduled.name} para hoje. Convocação aceita, fuga negada! Registre um estudo para fazer minha classe evoluir.`,
@@ -62,7 +62,7 @@ export function companionPrompt(pet, data = {}) {
       link: "Iniciar estudo planejado",
     };
   const pending = (data.agenda || []).filter(
-    (item) => !item.completed && item.scheduledDate === today,
+    (item) => item.scheduledDate === today && !isAgendaCompleted(data, item),
   );
   if (pending.length)
     return {
@@ -74,7 +74,7 @@ export function companionPrompt(pet, data = {}) {
   if (topic)
     return {
       text: `“${topic.title}” ainda está espiando do edital. Bora encarar? Meu capacete novo depende desse estudo, criatura!`,
-      page: "cycle",
+      page: "hub",
       options: { topicId: topic.id, disciplineId: topic.discipline?.id },
       link: "Estudar este assunto",
     };

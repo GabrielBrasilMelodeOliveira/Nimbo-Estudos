@@ -8,6 +8,9 @@ import { fmtTimer, dateBR } from "../../utils/utils.js";
 export default function FocusTimerOverlay({ page, navigate, working, action }) {
   const timer = useFocusTimer();
   const timerPage = timer.clock.kind === "THEORY" ? "cycle" : "questions";
+  const activeTopic =
+    timer.topic ||
+    timer.topics.find((t) => timer.clock.topicIds.includes(t.id));
   return (
     <>
       {timer.active && page !== "hub" && page !== timerPage && (
@@ -39,7 +42,11 @@ export default function FocusTimerOverlay({ page, navigate, working, action }) {
                 overflowWrap: "anywhere",
                 justifyContent: "flex-start",
               }}
-              onClick={() => navigate(timerPage)}
+              onClick={() =>
+                activeTopic
+                  ? navigate("hub", { topicId: activeTopic.id })
+                  : navigate(timerPage)
+              }
             >
               {timer.discipline?.name || "Sessão de foco"}
             </Button>

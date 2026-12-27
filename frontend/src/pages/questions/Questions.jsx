@@ -1,3 +1,5 @@
+import CaptureError from "../errorNotes/components/CaptureError.jsx";
+import TopicLinks from "../../shared/components/TopicLinks.jsx";
 import SubjectPerformanceList from "./components/SubjectPerformanceList.jsx";
 import HistoryPeriodFilter from "../../shared/components/history/HistoryPeriodFilter.jsx";
 import HistoryScrollArea from "../../shared/components/history/HistoryScrollArea.jsx";
@@ -87,6 +89,11 @@ export default function Questions({
           <Target size={18} /> Questões registradas
         </span>
         <div className="toolbar-buttons">
+          <TopicLinks
+            navigate={navigate}
+            topic={data.topics.find((t) => String(t.id) === topic)}
+            current="questions"
+          />
           <SubtleButton onClick={openManual}>
             <Plus size={16} /> Registro manual
           </SubtleButton>
@@ -264,6 +271,18 @@ export default function Questions({
                           <strong>{r.topic.title}</strong>
                           <small>{r.topic.discipline.name}</small>
                           {r.notes && <small>{r.notes}</small>}
+                          {r.total > r.correct && (
+                            <CaptureError
+                              {...{ data, action, working }}
+                              topic={r.topic}
+                              source={
+                                "Questões de " +
+                                dateBR(r.date) +
+                                " · " +
+                                r.topic.title
+                              }
+                            />
+                          )}
                         </div>
                       </td>
                       <td>{r.total}</td>

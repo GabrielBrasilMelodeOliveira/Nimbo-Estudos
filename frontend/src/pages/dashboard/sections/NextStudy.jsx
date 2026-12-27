@@ -17,6 +17,7 @@ export default function NextStudy({
   working,
   greet,
   plannedDiscipline,
+  pendingCards,
 }) {
   const timer = useOptionalFocusTimer();
   const today = studyDay(data);
@@ -35,13 +36,13 @@ export default function NextStudy({
   const ready = active || selected || fallback;
   const launch = () => {
     if (active)
-      return navigate(timer.clock.kind === "THEORY" ? "cycle" : "questions");
+      return topic ? navigate("hub", { topicId: topic.id }) : navigate("cycle");
     if (selected) {
       timer?.startBlock(selected);
-      return navigate(
-        selected.studyKind === "QUESTIONS" ? "questions" : "cycle",
-        { topicId: selected.topicId },
-      );
+      return navigate("hub", {
+        topicId: selected.topicId,
+        studyKind: selected.studyKind,
+      });
     }
     if (fallback) return navigate("cycle", { disciplineId: fallback.id });
     navigate(data.topics?.length ? "weekly" : "edital");
@@ -120,6 +121,14 @@ export default function NextStudy({
           <CalendarDays size={17} />
           Plano adaptativo
         </Button>
+        {pendingCards?.total > 0 && (
+          <Button
+            className="btn btn-subtle"
+            onClick={() => navigate("flashcards")}
+          >
+            Revisar flashcards ({pendingCards.total})
+          </Button>
+        )}
         {ready && <TopicLinks topic={topic} navigate={navigate} />}
       </div>
       {!active && plan.queue.length > 1 && (

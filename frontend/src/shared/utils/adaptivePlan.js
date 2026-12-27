@@ -136,7 +136,7 @@ function allocate(days, budget) {
   }
 }
 
-function pendingBlock(data, item) {
+export function pendingBlock(data, item) {
   const progress = itemProgress(data, item);
   const remaining = Math.max(0, progress.targetSeconds - progress.seconds);
   const questions = Math.max(0, progress.targetQuestions - progress.questions);

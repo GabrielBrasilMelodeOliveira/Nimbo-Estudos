@@ -1,3 +1,4 @@
+import StudyLaunchButton from "../../shared/components/planning/StudyLaunchButton.jsx";
 import NextStudy from "./sections/NextStudy.jsx";
 import DayClosing from "../../shared/sections/dayClosing/DayClosing.jsx";
 import { unplannedStudies } from "../../shared/utils/plannerMetrics.js";
@@ -18,7 +19,13 @@ import { PetPicker } from "../../shared/components/Pet.jsx";
 import { dateBR, fmtHours } from "../../shared/utils/utils.js";
 import { area } from "./utils/pageDefinitions.jsx";
 import { useDashboard } from "./hooks/useDashboard.jsx";
-export default function Dashboard({ data, action, working, navigate }) {
+export default function Dashboard({
+  data,
+  action,
+  working,
+  navigate,
+  pendingCards,
+}) {
   const {
     overview,
     today,
@@ -54,6 +61,7 @@ export default function Dashboard({ data, action, working, navigate }) {
         />
       )}
       <NextStudy
+        pendingCards={pendingCards}
         data={data}
         navigate={navigate}
         working={working}
@@ -165,19 +173,12 @@ export default function Dashboard({ data, action, working, navigate }) {
                     </small>
                   </span>
                   {task.topic && (
-                    <IconButton
-                      aria-label={`Iniciar ${task.title}`}
-                      onClick={() =>
-                        navigate(
-                          task.studyKind === "QUESTIONS"
-                            ? "questions"
-                            : "cycle",
-                          { topicId: task.topic.id },
-                        )
-                      }
+                    <StudyLaunchButton
+                      {...{ data, working, navigate }}
+                      item={task}
                     >
                       <ArrowRight size={16} />
-                    </IconButton>
+                    </StudyLaunchButton>
                   )}
                 </div>
               ))}

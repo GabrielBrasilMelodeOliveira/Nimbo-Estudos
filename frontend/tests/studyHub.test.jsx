@@ -155,3 +155,26 @@ it("preserves edits made while the previous save is in flight", async () => {
   });
   expect(screen.getByText("Salvo")).toBeTruthy();
 });
+it("opens a new flashcard from a notebook selection without changing the note", async () => {
+  setup();
+  const field = await screen.findByLabelText("Anotações do assunto");
+  field.focus();
+  field.setSelectionRange(9, 15);
+  fireEvent.select(field);
+  fireEvent.click(button("Criar flashcard"));
+  const answer = await screen.findByRole("textbox", { name: /Resposta/ });
+  expect(answer.value).toBe("resumo");
+  expect(field.value).toBe("Primeiro resumo");
+});
+it("can unlink an error directly in the hub without deleting the note", async () => {
+  const { action } = setup();
+  await screen.findByLabelText("Anotações do assunto");
+  select("Erros");
+  fireEvent.click(button("Desvincular dos flashcards"));
+  expect(action).toHaveBeenCalledWith(
+    "flashcards/1/link",
+    "PATCH",
+    { enabled: false },
+    expect.any(String),
+  );
+});

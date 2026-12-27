@@ -1,6 +1,6 @@
-# Nimbo 5.22.0 — Central de estudos
+# Nimbo 5.23.0 — Estudos integrados
 
-A versão **5.22.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
+A versão **5.23.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
 
 ```bash
 git switch main
@@ -10,6 +10,15 @@ docker compose ps
 ```
 
 Recarregue a página após a reconstrução. Apenas `git pull` não substitui o frontend que já está no container. Os volumes existentes são preservados.
+
+## Como as áreas trabalham juntas
+
+- **Início, Agenda e Plano adaptativo**. Inicie um bloco de hoje para abrir a Central no assunto e no modo certos. As metas usam o saldo de tempo e questões. Datas diferentes, blocos concluídos ou outra sessão em andamento abrem a leitura sem iniciar outro cronômetro.
+- **Registro de estudo**. O contador acompanha a sessão na mesma aba e conta. Ao finalizar o cronômetro de questões, confira o resultado preenchido para o mesmo assunto. Cancelar mantém a contagem. Ao salvar, a Central oferece a continuação do plano recalculado. O lançamento manual de teoria de hoje também permite registrar a assimilação dos assuntos selecionados.
+- **Anotações e flashcards**. Na Central, selecione até 20.000 caracteres de uma anotação e clique em **Criar flashcard**. Escreva a pergunta e confirme. O trecho selecionado vira a resposta e a anotação fica intacta. A quantidade disponível no momento aparece no Início, nas Revisões e na aba da Central para o assunto escolhido.
+- **Questões e simulados**. Em um resultado com erros, use **Anotar erro**. O formulário aproveita a origem e, quando conhecida, a matéria. Para simulados, selecione o assunto de cada erro. O cartão entra no caderno e nos flashcards. Desvincule ou reative o cartão sem apagar a anotação. O desempenho geral mostra os simulados do período separadamente para evitar duplicar questões.
+- **Mascote**. O treino acompanha a navegação pela Central e pelo leitor de materiais, inclusive durante a leitura ampliada. Inicie **Treinar** no painel do Nimbo. Com a aba visível, o servidor confirma a presença a cada 15 segundos. O XP de estudo segue os registros de estudo, questões e revisões. Apenas estar com a página aberta não lança tempo de estudo.
+- **Revisões**. A Agenda e a página de Revisões permitem estudar o assunto na Central. Para reagendar, confirme a assimilação. O agendamento dos flashcards continua independente.
 
 ## Central de estudos
 
