@@ -20,6 +20,7 @@ export default function FlashcardEditor({
   onClose,
   onSaved,
   initialTopic,
+  fixedTopic = false,
 }) {
   const [form, setForm] = useState({
     questionImageId: card?.questionImageId || null,
@@ -93,40 +94,46 @@ export default function FlashcardEditor({
               disabled={saving}
               slotProps={{ htmlInput: { maxLength: 220 } }}
             />
-            <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-              <SearchableSelect
-                label="Disciplina (opcional)"
-                value={form.disciplineId}
-                disabled={saving}
-                onChange={(event) =>
-                  setForm({
-                    ...form,
-                    disciplineId: event.target.value,
-                    topicId: "",
-                  })
-                }
-              >
-                <option value="">Sem disciplina</option>
-                {(data.disciplines || []).map((discipline) => (
-                  <option key={discipline.id} value={discipline.id}>
-                    {discipline.name}
-                  </option>
-                ))}
-              </SearchableSelect>
-              <SearchableSelect
-                label="Assunto (opcional)"
-                value={form.topicId}
-                disabled={saving || !form.disciplineId}
-                onChange={change("topicId")}
-              >
-                <option value="">Estudo geral</option>
-                {topics.map((topic) => (
-                  <option key={topic.id} value={topic.id}>
-                    {topic.title}
-                  </option>
-                ))}
-              </SearchableSelect>
-            </Stack>
+            {fixedTopic ? (
+              <Typography>
+                {initialTopic.discipline.name} · {initialTopic.title}
+              </Typography>
+            ) : (
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+                <SearchableSelect
+                  label="Disciplina (opcional)"
+                  value={form.disciplineId}
+                  disabled={saving}
+                  onChange={(event) =>
+                    setForm({
+                      ...form,
+                      disciplineId: event.target.value,
+                      topicId: "",
+                    })
+                  }
+                >
+                  <option value="">Sem disciplina</option>
+                  {(data.disciplines || []).map((discipline) => (
+                    <option key={discipline.id} value={discipline.id}>
+                      {discipline.name}
+                    </option>
+                  ))}
+                </SearchableSelect>
+                <SearchableSelect
+                  label="Assunto (opcional)"
+                  value={form.topicId}
+                  disabled={saving || !form.disciplineId}
+                  onChange={change("topicId")}
+                >
+                  <option value="">Estudo geral</option>
+                  {topics.map((topic) => (
+                    <option key={topic.id} value={topic.id}>
+                      {topic.title}
+                    </option>
+                  ))}
+                </SearchableSelect>
+              </Stack>
+            )}
             <Stack direction={{ xs: "column", md: "row" }} spacing={3}>
               {[
                 { key: "question", label: "Pergunta" },

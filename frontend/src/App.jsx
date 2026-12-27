@@ -1,3 +1,4 @@
+import StudyHub from "./pages/studyHub/StudyHub.jsx";
 import QuestionCounter from "./pages/questions/components/QuestionCounter.jsx";
 import AppHeader from "./shared/components/navigation/AppHeader.jsx";
 import { workspaceLayout } from "./shared/theme/layout.js";
@@ -12,6 +13,7 @@ import { Box, Button } from "@mui/material";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   LayoutDashboard,
+  PanelsTopLeft,
   BookOpenText,
   ListChecks,
   Timer,
@@ -63,6 +65,11 @@ const mainMenu = [
     key: "edital",
     label: "Meu edital",
     icon: BookOpenText,
+  },
+  {
+    key: "hub",
+    label: "Central de estudos",
+    icon: PanelsTopLeft,
   },
   {
     key: "cycle",
@@ -121,6 +128,7 @@ const labels = {
   dashboard: "Hoje",
   weekly: "Agenda",
   edital: "Meu edital",
+  hub: "Central de estudos",
   cycle: "Estudar",
   flashcards: "Flashcards",
   questions: "Questões",
@@ -162,6 +170,7 @@ export default function App({ account, onLogout }) {
   const { collapsed, toggleCollapsed } = useSidebarPreference();
   const [data, setData] = useState(initial),
     [section, setPage] = useState("dashboard"),
+    [focusMaterialId, setFocusMaterialId] = useState(""),
     [focusTopicId, setFocusTopicId] = useState(""),
     [focusDisciplineId, setFocusDisciplineId] = useState(""),
     [loading, setLoading] = useState(true),
@@ -261,6 +270,9 @@ export default function App({ account, onLogout }) {
     setFocusDisciplineId(
       options?.disciplineId != null ? String(options.disciplineId) : "",
     );
+    setFocusMaterialId(
+      key === "hub" ? String(options?.materialId ?? materialId ?? "") : "",
+    );
     setFocusTopicId(options?.topicId != null ? String(options.topicId) : "");
     if (extraMenu.some((item) => item.key === key)) setMore(true);
     setPage(key);
@@ -276,6 +288,7 @@ export default function App({ account, onLogout }) {
     dashboard: Dashboard,
     weekly: WeeklyPlanner,
     edital: Edital,
+    hub: StudyHub,
     cycle: StudyCycle,
     flashcards: Flashcards,
     questions: Questions,
@@ -354,7 +367,10 @@ export default function App({ account, onLogout }) {
                     width: "100%",
                     minWidth: 0,
                     p: { xs: 1.5, sm: 2.5, lg: 3 },
-                    pb: "calc(170px + env(safe-area-inset-bottom))",
+                    pb:
+                      page === "hub"
+                        ? 2
+                        : "calc(170px + env(safe-area-inset-bottom))",
                     containerType: "inline-size",
                     containerName: "workspace",
                   }
@@ -376,7 +392,7 @@ export default function App({ account, onLogout }) {
                 </Button>
               </div>
             )}
-            {!materialId && (
+            {!materialId && page !== "hub" && (
               <div className="page-header">
                 <h1>{labels[page]}</h1>
               </div>
@@ -393,13 +409,14 @@ export default function App({ account, onLogout }) {
                 action={action}
                 working={working}
                 navigate={navigate}
+                focusMaterialId={focusMaterialId}
                 focusTopicId={focusTopicId}
                 focusDisciplineId={focusDisciplineId}
               />
             )}
           </Box>
         </Box>
-        {!loading && !materialId && (
+        {!loading && !materialId && page !== "hub" && (
           <PetCompanion
             pet={data.pet}
             data={data}
@@ -409,7 +426,7 @@ export default function App({ account, onLogout }) {
             working={working}
           />
         )}
-        {!loading && (
+        {!loading && page !== "hub" && (
           <QuestionCounter
             date={data["daily-progress"]?.date}
             focusTopicId={

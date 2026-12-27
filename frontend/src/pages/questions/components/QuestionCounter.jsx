@@ -1,4 +1,7 @@
-import { useOptionalFocusTimer } from "../../../shared/hooks/FocusTimerContext.jsx";
+import {
+  useOptionalFocusTimer,
+  useQuestionTally,
+} from "../../../shared/hooks/FocusTimerContext.jsx";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
   Button,
@@ -39,8 +42,10 @@ export default function QuestionCounter({
 
   const [collapsed, setCollapsed] = useState(true);
   const [open, setOpen] = useState(false);
-  const [correct, setCorrect] = useState(0);
-  const [wrong, setWrong] = useState(0);
+  const fallback = useQuestionTally();
+  const tally = timer?.tally ?? fallback;
+  const { correct, wrong, setCorrect, setWrong } = tally;
+  const linked = topics.find((t) => t.id === tally.topicId);
   const [discipline, setDiscipline] = useState(null);
   const [topicId, setTopicId] = useState("");
   const [position, setPosition] = useState(null);
@@ -71,8 +76,7 @@ export default function QuestionCounter({
     return () => window.removeEventListener("resize", fit);
   }, [moved, collapsed, showTimer]);
   function clearCount() {
-    setCorrect(0);
-    setWrong(0);
+    tally.clear();
     setOpen(false);
     setCollapsed(true);
     setTopicId("");
@@ -80,6 +84,7 @@ export default function QuestionCounter({
   }
   function openResult() {
     const context =
+      linked ||
       timedQuestions ||
       topics.find((t) => String(t.id) === String(focusTopicId));
     if (!topicId && context) {
@@ -199,7 +204,7 @@ export default function QuestionCounter({
                 </IconButton>
               </Stack>
             ))}
-            {timedQuestions && (
+            {timedQuestions && (!linked || linked.id === timedQuestions.id) && (
               <Button
                 variant="contained"
                 disabled={

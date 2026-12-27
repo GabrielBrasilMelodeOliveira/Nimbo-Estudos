@@ -17,5 +17,7 @@ public record FlashcardView(
   String answerImageId,
   Instant due,
   long revision,
+  String stage,
+  Instant previewAt,
   Map<String, Instant> nextReviews
 ) {}

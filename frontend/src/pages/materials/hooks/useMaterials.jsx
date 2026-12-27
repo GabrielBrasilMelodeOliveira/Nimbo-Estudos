@@ -3,7 +3,13 @@ import { youtubeVideo } from "../utils/youtube.js";
 import { useEffect, useState } from "react";
 import { api, uploadFile } from "../../../shared/services/api.js";
 import { blank } from "../utils/pageDefinitions.jsx";
-export function useMaterials({ data, action, working, focusTopicId }) {
+export function useMaterials({
+  data,
+  action,
+  working,
+  focusTopicId,
+  onCreated,
+}) {
   const { materialId: viewing } = useMaterialRoute();
   const [documentLoading, setDocumentLoading] = useState(false);
   const [mode, setMode] = useState("link");
@@ -112,7 +118,12 @@ export function useMaterials({ data, action, working, focusTopicId }) {
           assetId,
           topicId: form.topicId ? Number(form.topicId) : null,
         },
-        "Material adicionado à biblioteca!",
+        onCreated
+          ? (created) => {
+              onCreated(created);
+              return "Material adicionado à biblioteca!";
+            }
+          : "Material adicionado à biblioteca!",
       )
     ) {
       if (topicId && topicId !== String(form.topicId)) setTopicId("");

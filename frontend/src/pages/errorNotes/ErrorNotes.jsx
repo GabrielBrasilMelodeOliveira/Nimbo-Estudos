@@ -1,10 +1,10 @@
+import ErrorForm from "./components/ErrorForm.jsx";
 import TopicLinks from "../../shared/components/TopicLinks.jsx";
-import { useState } from "react";
 import {
   Input,
   SearchableSelect,
 } from "../../shared/components/FormControls.jsx";
-import { Paper, Button, Stack, TextareaAutosize } from "@mui/material";
+import { Paper, Button, Stack } from "@mui/material";
 import {
   NotebookPen,
   Plus,
@@ -19,16 +19,12 @@ import {
 import {
   Panel,
   Modal,
-  Field,
   PrimaryButton,
-  SubtleButton,
   Empty,
-  TopicSelect,
   DeleteButton,
 } from "../../shared/components/UI.jsx";
 import { fileUrl } from "../../shared/services/api.js";
 import { dateBR } from "../../shared/utils/utils.js";
-import { ScreenshotInput } from "../../shared/components/ScreenshotInput.jsx";
 import { useErrorNotes } from "./hooks/useErrorNotes.jsx";
 export default function ErrorNotes({
   data,
@@ -37,13 +33,6 @@ export default function ErrorNotes({
   navigate,
   focusTopicId,
 }) {
-  const [imageUploads, setImageUploads] = useState({
-    question: false,
-    answer: false,
-  });
-  const uploading = Object.values(imageUploads).some(Boolean);
-  const uploadStatus = (side) => (pending) =>
-    setImageUploads((current) => ({ ...current, [side]: pending }));
   const {
     open,
     setOpen,
@@ -344,128 +333,14 @@ export default function ErrorNotes({
         </Panel>
       </Stack>
       {open && (
-        <Modal
-          title="Registrar erro"
-          subtitle="O erro será incluído automaticamente nos flashcards. Com um ou dois prints, todos os campos de texto são opcionais."
-          wide
-          onClose={() => {
-            if (!working && !uploading) setOpen(false);
-          }}
-        >
-          <form
-            className="form-stack"
-            onSubmit={(event) => {
-              if (uploading) event.preventDefault();
-              else save(event);
-            }}
-          >
-            <Field label="Assunto">
-              <TopicSelect
-                topics={data.topics}
-                value={form.topicId}
-                onChange={(v) =>
-                  setForm({
-                    ...form,
-                    topicId: v,
-                  })
-                }
-              />
-            </Field>
-            <Field label="Fonte da questão">
-              <Input
-                required={!form.questionImageId && !form.answerImageId}
-                maxLength="220"
-                placeholder="Ex.: Cesgranrio — Questão 32"
-                value={form.source}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    source: e.target.value,
-                  })
-                }
-              />
-            </Field>
-            <div className="screenshot-pair">
-              <ScreenshotInput
-                label="Print da questão"
-                onUploadingChange={uploadStatus("question")}
-                id={form.questionImageId}
-                onChange={(id) =>
-                  setForm((f) => ({
-                    ...f,
-                    questionImageId: id,
-                  }))
-                }
-                disabled={working}
-              />
-              <ScreenshotInput
-                label="Print da resposta"
-                onUploadingChange={uploadStatus("answer")}
-                id={form.answerImageId}
-                onChange={(id) =>
-                  setForm((f) => ({
-                    ...f,
-                    answerImageId: id,
-                  }))
-                }
-                disabled={working}
-              />
-            </div>
-            <Field label="Qual foi a pegadinha? Por que errei?">
-              <TextareaAutosize
-                required={!form.questionImageId && !form.answerImageId}
-                minRows="3"
-                maxLength="20000"
-                value={form.trap}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    trap: e.target.value,
-                  })
-                }
-              />
-            </Field>
-            <Field label="Qual é o raciocínio correto?">
-              <TextareaAutosize
-                required={!form.questionImageId && !form.answerImageId}
-                minRows="3"
-                maxLength="20000"
-                value={form.correctAnswer}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    correctAnswer: e.target.value,
-                  })
-                }
-              />
-            </Field>
-            <label className="checkbox-label">
-              <input
-                type="checkbox"
-                checked={form.recurring}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    recurring: e.target.checked,
-                  })
-                }
-              />{" "}
-              Já errei isso mais de uma vez
-            </label>
-            <div className="modal-actions">
-              <SubtleButton
-                type="button"
-                disabled={working || uploading}
-                onClick={() => setOpen(false)}
-              >
-                Cancelar
-              </SubtleButton>
-              <PrimaryButton type="submit" loading={working || uploading}>
-                Salvar no caderno
-              </PrimaryButton>
-            </div>
-          </form>
-        </Modal>
+        <ErrorForm
+          data={data}
+          working={working}
+          setOpen={setOpen}
+          form={form}
+          setForm={setForm}
+          save={save}
+        />
       )}
       {zoom && (
         <Modal

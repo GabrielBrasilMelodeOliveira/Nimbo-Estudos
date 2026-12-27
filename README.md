@@ -1,6 +1,6 @@
-# Nimbo 5.21.0 — Planejamento adaptativo
+# Nimbo 5.22.0 — Central de estudos
 
-A versão **5.21.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
+A versão **5.22.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
 
 ```bash
 git switch main
@@ -10,6 +10,22 @@ docker compose ps
 ```
 
 Recarregue a página após a reconstrução. Apenas `git pull` não substitui o frontend que já está no container. Os volumes existentes são preservados.
+
+## Central de estudos
+
+Abra **Central de estudos** no menu principal ou em **Recursos** ao lado de um assunto. Busque pelo assunto ou pelo nome da disciplina. A Central lembra o último assunto e o material escolhido em cada assunto neste navegador. Se já houver uma sessão em andamento, abrir outro assunto preserva a sessão original.
+
+- **Leitura** — selecione um material no topo do leitor, use **+** para enviar um arquivo, escrever um texto ou cadastrar um link. A opção **Ampliar leitura** mantém o estado do HTML interativo. Marque **Já li** para atualizar a biblioteca.
+- **Anotações** — o caderno pertence ao assunto, mesmo sem material. O Nimbo salva na sua conta após uma pausa na digitação. Use **Ctrl+S** para salvar na hora. Aguarde **Salvo** antes de fechar a aba. Rascunhos pendentes ficam separados por assunto e conta na sessão do navegador. Excluir o assunto também exclui o caderno.
+- **Teoria e questões** — escolha o modo e inicie o cronômetro. Para um treino cronometrado, registre os acertos e erros e clique em **Finalizar**. Confira a contagem e o tempo juntos antes de salvar. Também é possível usar o contador sem cronometrar.
+- **Flashcards e erros** — crie e revise cartões do assunto ou registre um erro com texto e capturas de tela. Os erros vinculados entram na fila de revisão.
+- **Histórico** — acompanhe tempo, questões e acertos por dia. Conclua uma revisão pendente escolhendo o nível de assimilação.
+
+### Intervalos de flashcards
+
+Os cartões manuais e os do caderno de erros usam os [parâmetros FSRS-6 do fsrs-rs 6.6.2](https://github.com/open-spaced-repetition/fsrs-rs/blob/v6.6.2/src/inference.rs), retenção de 90% e as [etapas de aprendizado padrão do Anki](https://github.com/ankitects/anki/blob/main/rslib/src/deckconfig/mod.rs). Na primeira resposta, **Novamente** marca 1 minuto, **Difícil** marca 5 minutos e 30 segundos, **Bom** marca 10 minutos e **Fácil** pula o aprendizado e marca 8 dias.
+
+Os intervalos mudam conforme o histórico de cada cartão. A duração mostrada começa na avaliação. O Nimbo mantém os horários já agendados e aplica os parâmetros novos nas próximas respostas. Usa intervalos determinísticos a partir da hora da resposta. O Anki pode variar o dia por arredondamento, aleatoriedade e parâmetros personalizados.
 
 ## Plano adaptativo
 

@@ -10,7 +10,7 @@ export default function FocusTimerOverlay({ page, navigate, working, action }) {
   const timerPage = timer.clock.kind === "THEORY" ? "cycle" : "questions";
   return (
     <>
-      {timer.active && page !== timerPage && (
+      {timer.active && page !== "hub" && page !== timerPage && (
         <Paper
           role="region"
           aria-label="Cronômetro em andamento"

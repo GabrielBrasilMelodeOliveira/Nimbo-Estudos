@@ -29,7 +29,8 @@ public class AccountSchemaService {
     "study_plan",
     "study_pet",
     "study_sessions",
-    "topics"
+    "topics",
+    "topic_notebooks"
   );
   private final JdbcTemplate jdbc;
 

@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import io.github.openspacedrepetition.Card;
 import io.github.openspacedrepetition.Rating;
 import io.github.openspacedrepetition.Scheduler;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,19 @@ public class FlashcardSchedulingService {
 
   private final ObjectMapper objectMapper;
   private final Scheduler scheduler = Scheduler.builder()
+    // FSRS-6 defaults from fsrs-rs v6.6.2 (src/inference.rs, DEFAULT_PARAMETERS).
+    // Pin them: the bundled JVM scheduler uses an earlier set of model weights.
+    .parameters(new double[] {
+      0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722,
+      0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425,
+      0.0912, 0.0658, 0.1542,
+    })
+    // Anki's default learning and relearning steps, with deterministic FSRS previews.
+    .learningSteps(new Duration[] {
+      Duration.ofMinutes(1),
+      Duration.ofMinutes(10),
+    })
+    .relearningSteps(new Duration[] { Duration.ofMinutes(10) })
     .desiredRetention(0.9)
     .enableFuzzing(false)
     .build();

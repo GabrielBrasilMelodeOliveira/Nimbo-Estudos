@@ -1,0 +1,157 @@
+import { it, expect, vi, afterEach } from "vitest";
+import { screen, render, act, fireEvent } from "@testing-library/react";
+import { ThemeProvider } from "@mui/material";
+import { theme } from "../src/shared/theme/theme.js";
+import * as transport from "../src/shared/services/api.js";
+import { FocusTimerProvider } from "../src/shared/hooks/FocusTimerContext.jsx";
+import FocusTimerOverlay from "../src/shared/components/focus/FocusTimerOverlay.jsx";
+import StudyHub from "../src/pages/studyHub/StudyHub.jsx";
+import Notebook from "../src/pages/studyHub/components/Notebook.jsx";
+
+const topic = {
+  id: 1,
+  title: "Ordenação",
+  discipline: { id: 11, name: "Computação" },
+};
+const other = {
+  id: 2,
+  title: "Crase",
+  discipline: { id: 22, name: "Português" },
+};
+const data = {
+  topics: [topic, other],
+  disciplines: [topic.discipline, other.discipline],
+  materials: [
+    { id: 1, title: "Algoritmos", textContent: "Merge sort", topic },
+    { id: 2, title: "Gramática", textContent: "Regência", topic: other },
+  ],
+  "study-sessions": [{ topic, studyDate: "2026-11-04", durationSeconds: 600 }],
+  questions: [
+    {
+      topic,
+      total: 8,
+      correct: 6,
+      date: "2026-11-04",
+      focusDurationSeconds: 600,
+    },
+    { topic: other, total: 1, correct: 0, date: "2026-11-04" },
+  ],
+  "error-notes": [
+    {
+      topic,
+      id: 1,
+      source: "Simulado 1",
+      trap: "Troca de índices",
+      createdAt: "2026-11-04",
+    },
+    { topic: other, id: 2, source: "Fora do filtro", createdAt: "2026-11-04" },
+  ],
+};
+function setup() {
+  const request = vi
+    .spyOn(transport, "api")
+    .mockResolvedValue({ content: "Primeiro resumo", revision: 3 });
+  const action = vi.fn().mockResolvedValue(true);
+  render(
+    <ThemeProvider theme={theme}>
+      <FocusTimerProvider data={data} action={action}>
+        <StudyHub
+          data={data}
+          action={action}
+          focusTopicId="1"
+          navigate={vi.fn()}
+        />
+        <FocusTimerOverlay page="hub" action={action} />
+      </FocusTimerProvider>
+    </ThemeProvider>,
+  );
+  return { request, action };
+}
+const button = (name) => screen.getByRole("button", { name });
+const select = (name) => fireEvent.click(screen.getByRole("tab", { name }));
+afterEach(() => {
+  vi.useRealTimers();
+  sessionStorage.clear();
+  localStorage.clear();
+});
+it("keeps the reader and the notebook while inspecting errors and history for just one subject", async () => {
+  setup();
+  const field = await screen.findByLabelText("Anotações do assunto");
+  const reader = screen.getByText("Merge sort");
+  expect(screen.queryByText("Regência")).toBeNull();
+  fireEvent.change(field, { target: { value: "Resumo local" } });
+  select("Erros");
+  expect(screen.getByText("Troca de índices")).toBeTruthy();
+  expect(screen.queryByText("Fora do filtro")).toBeNull();
+  select("Histórico");
+  expect(screen.getByText("75%")).toBeTruthy();
+  expect(screen.getAllByText("0h 10m")).toHaveLength(1);
+  select("Anotações");
+  expect(field.value).toBe("Resumo local");
+  expect(screen.getByText("Merge sort")).toBe(reader);
+});
+it("keeps a conflicting draft and never overwrites another session", async () => {
+  const request = vi
+    .spyOn(transport, "api")
+    .mockResolvedValueOnce({ content: "A", revision: 1 })
+    .mockRejectedValueOnce(Object.assign(new Error(), { status: 409 }));
+  render(
+    <ThemeProvider theme={theme}>
+      <Notebook topic={topic} />
+    </ThemeProvider>,
+  );
+  const field = await screen.findByLabelText("Anotações do assunto");
+  fireEvent.change(field, { target: { value: "B" } });
+  fireEvent.click(button("Salvar anotações"));
+  await screen.findByText(/Há outra versão/);
+  expect(field.value).toBe("B");
+  expect(request).toHaveBeenLastCalledWith("topics/1/notebook", "PUT", {
+    content: "B",
+    revision: 1,
+  });
+});
+it("transfers answers and elapsed time to a single question session in the hub", async () => {
+  vi.useFakeTimers();
+  const { action } = setup();
+  await act(async () => {});
+  fireEvent.click(button("Questões"));
+  fireEvent.click(button("Iniciar"));
+  act(() => vi.advanceTimersByTime(5000));
+  fireEvent.click(button(/Acertos/));
+  fireEvent.click(button(/Erros/));
+  fireEvent.click(button("Finalizar com 2 questões"));
+  await act(async () => fireEvent.click(button("Salvar sessão")));
+  expect(action).toHaveBeenCalledTimes(1);
+  expect(action.mock.calls[0][2]).toMatchObject({
+    correct: 1,
+    total: 2,
+    topicId: 1,
+    durationSeconds: 5,
+  });
+});
+it("preserves edits made while the previous save is in flight", async () => {
+  let finish;
+  const request = vi
+    .spyOn(transport, "api")
+    .mockResolvedValueOnce({ content: "", revision: null })
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    )
+    .mockResolvedValueOnce({ content: "Resumo completo", revision: 1 });
+  render(<Notebook topic={topic} />);
+  const field = await screen.findByLabelText("Anotações do assunto");
+  fireEvent.change(field, { target: { value: "Resumo" } });
+  fireEvent.click(button("Salvar anotações"));
+  fireEvent.change(field, { target: { value: "Resumo completo" } });
+  await act(async () => finish({ content: "Resumo", revision: 0 }));
+  expect(field.value).toBe("Resumo completo");
+  await act(async () => fireEvent.click(button("Salvar anotações")));
+  expect(request).toHaveBeenLastCalledWith("topics/1/notebook", "PUT", {
+    content: "Resumo completo",
+    revision: 0,
+  });
+  expect(screen.getByText("Salvo")).toBeTruthy();
+});

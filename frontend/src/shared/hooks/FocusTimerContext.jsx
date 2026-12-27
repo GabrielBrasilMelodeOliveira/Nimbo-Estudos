@@ -19,7 +19,28 @@ export function useFocusTimer() {
   if (!context) throw new Error("O cronômetro precisa do FocusTimerProvider.");
   return context;
 }
+export function useQuestionTally() {
+  const [correct, setCorrect] = useState(0);
+  const [wrong, setWrong] = useState(0);
+  const [topicId, setTopicId] = useState(null);
+  function clear() {
+    setCorrect(0);
+    setWrong(0);
+    setTopicId(null);
+  }
+  return {
+    correct,
+    setCorrect,
+    wrong,
+    setWrong,
+    total: correct + wrong,
+    topicId,
+    setTopicId,
+    clear,
+  };
+}
 export function FocusTimerProvider({ data, action, working, children }) {
+  const tally = useQuestionTally();
   const [sessionStorage] = useState(createAccountSessionStorage);
   const [clock, setClock] = useState(() => restoreFocus(sessionStorage));
   const [now, setNow] = useState(Date.now());
@@ -211,6 +232,7 @@ export function FocusTimerProvider({ data, action, working, children }) {
     <FocusContext.Provider
       value={{
         clock,
+        tally,
         seconds,
         running,
         active,

@@ -13,7 +13,7 @@ import br.com.concursoti.flashcards.services.ManualFlashcardService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.openspacedrepetition.Card;
 import io.github.openspacedrepetition.Rating;
-import io.github.openspacedrepetition.Scheduler;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -49,6 +49,54 @@ class FlashcardServiceTest {
   }
 
   @Test
+  void learningStepsAndPreviewsMatchTheSavedSchedule() {
+    when(repository.findAll()).thenReturn(List.of(errorNote));
+    var fresh = service.list().getFirst();
+    assertEquals("NEW", fresh.stage());
+    var start = fresh.previewAt();
+    assertEquals(start.plusSeconds(60), fresh.nextReviews().get("AGAIN"));
+    assertEquals(start.plusSeconds(330), fresh.nextReviews().get("HARD"));
+    assertEquals(start.plusSeconds(600), fresh.nextReviews().get("GOOD"));
+    assertEquals(
+      start.plus(Duration.ofDays(8)),
+      fresh.nextReviews().get("EASY")
+    );
+    var learning = service.review(
+      42L,
+      new FlashcardService.ReviewInput(Rating.GOOD, 0L)
+    );
+    assertEquals("LEARNING", learning.stage());
+    assertEquals(learning.due(), learning.previewAt());
+    assertEquals(
+      learning.due().plusSeconds(600),
+      learning.nextReviews().get("HARD")
+    );
+    var restored = Card.fromJson(errorNote.flashcardState);
+    assertEquals(
+      Duration.ofMinutes(10),
+      Duration.between(restored.getLastReview(), learning.due())
+    );
+    var scheduler = new FlashcardSchedulingService(new ObjectMapper());
+    restored.setDue(Instant.now().minusSeconds(2));
+    errorNote.flashcardState = restored.toJson();
+    var preview = scheduler.nextReviews(restored, Instant.now());
+    var review = service.review(
+      42L,
+      new FlashcardService.ReviewInput(Rating.GOOD, 1L)
+    );
+    assertEquals("REVIEW", review.stage());
+    assertTrue(
+      Duration.between(preview.get("GOOD"), review.due())
+        .abs()
+        .compareTo(Duration.ofSeconds(5)) < 0
+    );
+    assertEquals(
+      review.due().plusSeconds(600),
+      review.nextReviews().get("AGAIN")
+    );
+  }
+
+  @Test
   void existingErrorsBecomeDueCardsWithoutChangingTheNotes() {
     when(repository.findAll()).thenReturn(List.of(errorNote));
     var card = service.list().getFirst();
@@ -64,24 +112,35 @@ class FlashcardServiceTest {
   void recordsFsrsScheduleAndHistoryAndRejectsRepeatedSubmission() {
     service.review(42L, new FlashcardService.ReviewInput(Rating.GOOD, 0L));
     Card saved = Card.fromJson(errorNote.flashcardState);
-    Card expected = Scheduler.builder()
-      .desiredRetention(0.9)
-      .enableFuzzing(false)
-      .build()
-      .reviewCard(
-        Card.builder().cardId(42).due(saved.getLastReview()).build(),
-        Rating.GOOD,
-        saved.getLastReview()
-      )
-      .card();
-    assertEquals(expected.getDue(), saved.getDue());
-    assertEquals(expected.getStability(), saved.getStability());
+    assertEquals(saved.getLastReview().plusSeconds(600), saved.getDue());
+    assertEquals(2.3065, saved.getStability(), 1e-6);
     assertEquals(1, errorNote.flashcardRevision);
     assertTrue(errorNote.flashcardHistory.contains("rating"));
     assertThrows(ResponseStatusException.class, () ->
       service.review(42L, new FlashcardService.ReviewInput(Rating.GOOD, 0L))
     );
     verify(repository, times(1)).save(errorNote);
+  }
+
+  @Test
+  void eachRatingMatchesPreviewForNewCards() {
+    when(repository.findAll()).thenReturn(List.of(errorNote));
+    for (Rating rating : Rating.values()) {
+      var fresh = service.list().getFirst();
+      var reviewed = service.review(
+        42L,
+        new FlashcardService.ReviewInput(rating, fresh.revision())
+      );
+      var last = Card.fromJson(errorNote.flashcardState).getLastReview();
+      assertEquals(
+        Duration.between(
+          fresh.previewAt(),
+          fresh.nextReviews().get(rating.name())
+        ),
+        Duration.between(last, reviewed.due())
+      );
+      service.undo(42L, new FlashcardService.UndoInput(reviewed.revision()));
+    }
   }
 
   @Test

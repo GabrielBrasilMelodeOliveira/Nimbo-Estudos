@@ -182,6 +182,7 @@ public class ManualFlashcardService {
 
   private FlashcardView view(ManualFlashcard card, Instant now) {
     var state = scheduling.restore(card, card.id, now);
+    Instant previewAt = state.getDue().isAfter(now) ? state.getDue() : now;
     return new FlashcardView(
       card.id,
       "MANUAL",
@@ -196,7 +197,9 @@ public class ManualFlashcardService {
       card.answerImageId,
       state.getDue(),
       card.flashcardRevision,
-      scheduling.nextReviews(state, now)
+      state.getLastReview() == null ? "NEW" : state.getState().name(),
+      previewAt,
+      scheduling.nextReviews(state, previewAt)
     );
   }
 }

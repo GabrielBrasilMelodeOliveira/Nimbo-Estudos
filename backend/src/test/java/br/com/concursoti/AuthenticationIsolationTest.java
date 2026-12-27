@@ -174,6 +174,14 @@ class AuthenticationIsolationTest {
     long ownerTopic = owner.last.path("id").asLong();
     verifyMaterials(owner, ownerTopic);
     verifyAdaptivePlan(owner, ownerTopic);
+    String notebook = "/api/topics/" + ownerTopic + "/notebook";
+    owner.call(get(notebook), 200);
+    assertTrue(owner.last.path("content").asText().isEmpty());
+    owner.call(put(notebook).content(json(Map.of("content", "Rascunho"))), 200);
+    long revision = owner.last.path("revision").asLong();
+    owner.call(put(notebook).content(json(Map.of("content", "Minhas notas", "revision", revision))), 200);
+    owner.call(put(notebook).content(json(Map.of("content", "Antigo", "revision", revision))), 409);
+    owner.call(put(notebook).content(json(Map.of("content", "a".repeat(100001)))), 400);
     owner.call(
       post("/api/flashcards/manual").content(
         json(
@@ -222,6 +230,8 @@ class AuthenticationIsolationTest {
       404
     );
     second.call(delete("/api/topics/" + ownerTopic), 404);
+    second.call(get(notebook), 404);
+    second.call(put(notebook).content(json(Map.of("content", "Outra conta"))), 404);
     second.call(
       post("/api/disciplines").content(
         json(Map.of("name", "Segunda conta", "color", "#BBE1FA"))
@@ -242,6 +252,10 @@ class AuthenticationIsolationTest {
       ),
       200
     );
+    String secondNotebook = "/api/topics/" + second.last.path("id").asLong() + "/notebook";
+    second.call(get(secondNotebook), 200);
+    assertEquals("", second.last.path("content").asText());
+    second.call(put(secondNotebook).content(json(Map.of("content", "Privado"))), 200);
     second.call(get("/api/topics"), 200);
     assertEquals(
       "Segunda conta",
@@ -266,6 +280,8 @@ class AuthenticationIsolationTest {
     );
     second.call(get("/api/topics"), 200);
     assertEquals(0, second.last.size());
+    owner.call(get(notebook), 200);
+    assertEquals("Minhas notas", owner.last.path("content").asText());
     owner.call(get("/api/topics"), 200);
     assertEquals(1, owner.last.size());
     owner.call(get("/api/flashcards"), 200);

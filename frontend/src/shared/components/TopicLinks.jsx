@@ -14,10 +14,12 @@ import {
   Layers,
   ListChecks,
   NotebookPen,
+  PanelsTopLeft,
   Repeat2,
   Timer,
 } from "lucide-react";
 const links = [
+  ["hub", "Central de estudos", PanelsTopLeft],
   ["cycle", "Estudar", Timer],
   ["questions", "Questões", ListChecks],
   ["materials", "Materiais", FileText],

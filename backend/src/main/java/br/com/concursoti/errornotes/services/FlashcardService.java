@@ -115,6 +115,7 @@ public class FlashcardService {
 
   private FlashcardView view(ErrorNote note, Instant now) {
     var card = scheduling.restore(note, note.id, now);
+    Instant previewAt = card.getDue().isAfter(now) ? card.getDue() : now;
     return new FlashcardView(
       note.id,
       "ERROR_NOTE",
@@ -129,7 +130,9 @@ public class FlashcardService {
       note.answerImageId,
       card.getDue(),
       note.flashcardRevision,
-      scheduling.nextReviews(card, now)
+      card.getLastReview() == null ? "NEW" : card.getState().name(),
+      previewAt,
+      scheduling.nextReviews(card, previewAt)
     );
   }
 }
