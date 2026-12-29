@@ -1,3 +1,4 @@
+import { visualOf } from "../../../shared/components/pet/companionVisuals.js";
 import { SearchableSelect } from "../../../shared/components/FormControls.jsx";
 import AccessoryPicker from "./AccessoryPicker.jsx";
 import { spriteAccessories } from "../../../shared/components/pet/spriteAccessories.js";
@@ -68,7 +69,7 @@ function ColorField({ label, value, onChange, disabled }) {
 
 export default function OwlCustomizer({ pet, action, working, onClose }) {
   const [draft, setDraft] = useState(() =>
-    resolveOwlAppearance(pet.appearance, pet.species),
+    resolveOwlAppearance(pet.appearance, visualOf(pet)),
   );
   const [previewRank, setPreviewRank] = useState(pet.stage || 1);
   const [previewMood, setPreviewMood] = useState("neutral");
@@ -141,7 +142,7 @@ export default function OwlCustomizer({ pet, action, working, onClose }) {
               <Stack spacing={2} alignItems="center">
                 <Box sx={{ width: 192, maxWidth: "100%" }}>
                   <PetArt
-                    species={pet.species}
+                    species={visualOf(pet)}
                     stage={previewRank}
                     mood={previewMood}
                     appearance={draft}

@@ -42,6 +42,10 @@ public class CompanionsService {
     return pet.restart(id);
   }
 
+  public Map<String, Object> changeVisual(Long id, PetSelection selection) {
+    return pet.changeVisual(id, selection.species());
+  }
+
   public Map<String, Object> customizePet(
     Long id,
     CompanionAppearance appearance

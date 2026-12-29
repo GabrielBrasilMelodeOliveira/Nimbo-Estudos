@@ -1,6 +1,6 @@
-# Nimbo 5.25.0 — Estudos integrados
+# Nimbo 5.26.0 — Estudos integrados
 
-A versão **5.25.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
+A versão **5.26.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
 
 ```bash
 git switch main
@@ -10,6 +10,13 @@ docker compose ps
 ```
 
 Recarregue a página após a reconstrução. Apenas `git pull` não substitui o frontend que já está no container. Os volumes existentes são preservados.
+
+## 5.26.0 — Companheiros robóticos
+
+- Em **Meu Nimbo → Trocar visual**, experimente os 11 robôs ou volte à coruja. As prévias de treino, refeição, sono e comemoração não consomem recursos. Só a confirmação grava a aparência na conta.
+- Cada companheiro mantém XP, nível, vínculo, sequência, cargas de ressurreição e cuidados. Os equipamentos da coruja ficam guardados enquanto ela usa um visual robótico.
+- Para começar uma coleção ou recrutar outro companheiro, escolha a aba **Robôs**. O recrutamento continua exigindo a quinta classe de todos os Nimbos após a primeira escolha.
+- Os 11 personagens e suas 14 poses foram redesenhados em camadas a partir da referência [Robot Masters, de MegaRed225](https://www.deviantart.com/megared225/art/32-Bit-Style-Sprites-Attept-628432662). Os nomes dos visuais são próprios do Nimbo.
 
 ## 5.25.0 — Pausas, recuperação e sessões com vários assuntos
 

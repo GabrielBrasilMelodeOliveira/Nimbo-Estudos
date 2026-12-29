@@ -85,6 +85,15 @@ export const owlIdentities = Object.fromEntries(
   ]),
 );
 export const classNamesByPath = {
+  ROBOT: [
+    "Robô Viajante",
+    "Aprendiz",
+    "Sentinela",
+    "Guardião de Aço",
+    "Mestre de Batalha",
+    "Comandante da Aurora",
+    "Lenda da Constância",
+  ],
   WARRIOR: [
     "Coruja Viajante",
     "Aprendiz",

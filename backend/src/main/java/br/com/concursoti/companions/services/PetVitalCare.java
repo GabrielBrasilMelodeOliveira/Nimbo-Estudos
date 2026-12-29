@@ -173,7 +173,7 @@ public class PetVitalCare {
               ? "EATING"
               : "IDLE";
     String trainHint = sleeping
-      ? "Oito horas de sono. Nada de acordar a coruja!"
+      ? "Oito horas de sono. Nada de acordar o Nimbo!"
       : training
         ? "30 minutos com a aba visível; sair pausa o treino."
         : trainingCooldown
@@ -182,7 +182,7 @@ public class PetVitalCare {
             ? "Coma ou descanse: energia e saciedade precisam ter pelo menos 20 pontos."
             : "30 min de presença: preparo cheio e +20 pontos de cuidado.";
     String eatHint = sleeping
-      ? "A pizza espera a coruja acordar."
+      ? "A pizza espera o Nimbo acordar."
       : training
         ? "Termine o treino antes da pizza."
         : mealCooldown
@@ -230,7 +230,7 @@ public class PetVitalCare {
   public void interact(PetCompanion pet, String action) {
     VitalView state = view(pet);
     if (pet.diedAt != null) throw new IllegalArgumentException(
-      "Esta jornada terminou. Recomece uma vida para cuidar da coruja."
+      "Esta jornada terminou. Recomece uma vida para cuidar do Nimbo."
     );
     Instant now = clock.instant();
     switch (action) {

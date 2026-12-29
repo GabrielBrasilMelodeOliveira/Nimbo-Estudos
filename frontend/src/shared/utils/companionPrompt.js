@@ -18,7 +18,7 @@ export function companionPrompt(pet, data = {}) {
     };
   if (vitals?.activity === "TRAINING")
     return {
-      text: "Óculos no bico. Silêncio, estou ficando intelectualmente perigoso! Estude comigo: o treino cuida das penas; seu estudo dá XP.",
+      text: "Silêncio, estou ficando intelectualmente perigoso! O treino aumenta meu preparo. Estude comigo para ganhar XP.",
       page: data.topics?.length ? "hub" : "cycle",
       link: "Estudar junto",
     };
@@ -38,11 +38,11 @@ export function companionPrompt(pet, data = {}) {
     };
   if (vitals?.energy < 35)
     return {
-      text: "Estou rodando com uma pena de bateria. Complete treino e refeição para liberar meu sono de oito horas.",
+      text: "Estou rodando com um fiapo de bateria. Complete treino e refeição para liberar meu sono de oito horas.",
     };
   if (vitals?.readiness < 35)
     return {
-      text: "Meu preparo está derretendo! Me coloque para treinar: 30 minutos de óculos e livro. Nada de fugir da aba.",
+      text: "Meu preparo está derretendo! Me coloque para treinar: 30 minutos com o livro. Nada de fugir da aba.",
     };
   const today = studyDay(data);
   const reviews = (data.reviews || []).filter(
@@ -89,7 +89,7 @@ export function companionPrompt(pet, data = {}) {
   return {
     text:
       pet?.message ||
-      "Penas prontas, drama aquecido. Abra o cronômetro e registre um estudo: é assim que eu viro lenda!",
+      "Armadura pronta, drama aquecido. Abra o cronômetro e registre um estudo: é assim que eu viro lenda!",
     page: "cycle",
     link: "Estudar e ganhar XP",
   };

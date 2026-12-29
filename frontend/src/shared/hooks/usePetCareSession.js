@@ -73,7 +73,7 @@ export default function usePetCareSession(pet, onUpdate) {
       [
         "training",
         pet.vitals?.trainedAt,
-        "Treino concluído! +20 pontos de cuidado. Penas afiadas, cérebro perigosíssimo.",
+        "Treino concluído! +20 pontos de cuidado. Foco afiado, cérebro perigosíssimo.",
       ],
       [
         "sleep",

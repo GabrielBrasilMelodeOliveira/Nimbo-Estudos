@@ -117,7 +117,7 @@ export default function Authentication({ setupRequired, onAuthenticated }) {
             Sua jornada.
           </Typography>
           <Typography sx={{ opacity: 0.85 }}>
-            Agenda, questões, flashcards e sua coruja, juntos em uma conta só.
+            Agenda, questões, flashcards e seu Nimbo, juntos em uma conta só.
           </Typography>
           <Stack direction="row" spacing={1} alignItems="center">
             <ShieldCheck size={18} />

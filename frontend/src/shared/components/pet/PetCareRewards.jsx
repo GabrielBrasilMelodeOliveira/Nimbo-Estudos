@@ -1,9 +1,9 @@
 import { Chip, Stack, Typography } from "@mui/material";
 import { Award } from "lucide-react";
 const titles = [
-  { at: 0, name: "Aprendiz das penas" },
+  { at: 0, name: "Aprendiz de cuidados" },
   { at: 30, name: "Parceiro de toca" },
-  { at: 100, name: "Tutor da coruja" },
+  { at: 100, name: "Tutor do Nimbo" },
   { at: 300, name: "Mestre da pizza" },
   { at: 600, name: "Lenda do cobertor" },
 ];
@@ -28,7 +28,7 @@ export default function PetCareRewards({ pet }) {
         {next
           ? `Faltam ${next.at - points} pontos para “${next.name}”. `
           : "Todos os títulos de cuidado conquistados! "}
-        Esses títulos são recompensas de cuidado; a classe da coruja evolui com
+        Esses títulos são recompensas de cuidado. A classe do Nimbo evolui com
         XP de estudo.
       </Typography>
     </Stack>

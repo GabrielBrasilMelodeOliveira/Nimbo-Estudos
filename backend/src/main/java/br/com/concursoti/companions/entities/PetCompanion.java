@@ -16,6 +16,10 @@ public class PetCompanion {
   @Column(nullable = false, length = 25, unique = true)
   public String species;
 
+  // Cosmetic override only. Collection membership and progress belong to species.
+  @Column(length = 25)
+  public String visualSpecies;
+
   @Column(nullable = false)
   public Integer xp = 0;
 

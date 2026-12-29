@@ -3,6 +3,7 @@ import React from "react";
 import {
   Dialog,
   DialogTitle,
+  DialogActions,
   DialogContent,
   IconButton,
   Button,
@@ -25,6 +26,7 @@ export function Modal({
   subtitle,
   onClose,
   children,
+  footer,
   wide = false,
   fullScreen = false,
   onToggleFullScreen,
@@ -78,6 +80,17 @@ export function Modal({
       >
         {children}
       </DialogContent>
+      {footer && (
+        <DialogActions
+          sx={{
+            px: { xs: 2, sm: 3 },
+            py: 1.5,
+            pb: "max(12px, env(safe-area-inset-bottom))",
+          }}
+        >
+          {footer}
+        </DialogActions>
+      )}
     </Dialog>
   );
 }

@@ -320,7 +320,13 @@ class AuthenticationIsolationTest {
     assertEquals(0, owner.last.path("xp").asInt());
     second.call(get("/api/pet"), 200);
     assertTrue(second.last.isNull());
-    second.call(post("/api/pet").content(json(Map.of("species", "nori"))), 200);
+    second.call(post("/api/pet").content(json(Map.of("species", "jade"))), 200);
+    assertEquals("jade", second.last.path("visualSpecies").asText());
+    assertEquals(21, second.last.path("availableSpecies").size());
+    assertEquals(
+      "Robô Viajante",
+      second.last.at("/career/current/name").asText()
+    );
     second.call(
       post("/api/pet/interact").content(json(Map.of("action", "FEED"))),
       200
@@ -359,7 +365,27 @@ class AuthenticationIsolationTest {
       ),
       200
     );
+    String visual = "/api/pet/" + ownerPet + "/visual";
+    owner.call(
+      put(visual).content(json(Map.of("species", "desconhecido"))),
+      400
+    );
+    owner.call(put(visual).content(json(Map.of("species", "jade"))), 200);
     owner.call(get("/api/pet"), 200);
+    assertEquals("nori", owner.last.path("species").asText());
+    assertEquals("jade", owner.last.path("visualSpecies").asText());
+    assertEquals("jade", owner.last.at("/collection/0/visualSpecies").asText());
+    assertEquals(
+      "Robô Viajante",
+      owner.last.at("/career/current/name").asText()
+    );
+    assertEquals("Sentinela", owner.last.at("/classJourney/2/name").asText());
+    assertEquals("TRAINING", owner.last.at("/vitals/activity").asText());
+    assertFalse(owner.last.path("canAdopt").asBoolean());
+    owner.call(put(visual).content(json(Map.of("species", "nori"))), 200);
+    owner.call(get("/api/pet"), 200);
+    assertEquals("nori", owner.last.path("visualSpecies").asText());
+    assertEquals("Mago", owner.last.at("/classJourney/2/name").asText());
     assertEquals(
       "W_STAFF_MAGE",
       owner.last.path("appearance").path("weaponAccessory").asText()
@@ -383,7 +409,9 @@ class AuthenticationIsolationTest {
       String.class
     );
     jdbc.execute(
-      "alter table " + secondSchema + ".pet_companions drop column care_points"
+      "alter table " +
+        secondSchema +
+        ".pet_companions drop column care_points, drop column visual_species"
     );
     jdbc.execute(
       "alter table " +
@@ -393,6 +421,7 @@ class AuthenticationIsolationTest {
     accountSchemas.synchronize(secondSchema);
     accountSchemas.synchronize(secondSchema);
     second.call(get("/api/pet"), 200);
+    assertEquals("jade", second.last.path("visualSpecies").asText());
     assertEquals(0, second.last.path("vitals").path("carePoints").asInt());
     assertEquals(
       "AUTO",

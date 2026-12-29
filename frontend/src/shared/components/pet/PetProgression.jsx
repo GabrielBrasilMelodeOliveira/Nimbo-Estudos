@@ -45,7 +45,7 @@ export function PetClassProgress({ pet, compact = false }) {
       </Typography>
       {pet.care?.dead && (
         <Typography variant="caption" color="text.secondary">
-          Esta vida terminou. Ao recomeçar, você volta a Coruja Viajante.
+          Esta vida terminou. Ao recomeçar, você volta à primeira classe.
         </Typography>
       )}
     </Stack>

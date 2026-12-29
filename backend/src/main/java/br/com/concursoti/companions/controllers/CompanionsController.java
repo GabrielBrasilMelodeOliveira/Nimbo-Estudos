@@ -39,6 +39,14 @@ public class CompanionsController {
     return service.presence(id, input);
   }
 
+  @PutMapping("/pet/{id}/visual")
+  public Map<String, Object> changeVisual(
+    @PathVariable Long id,
+    @RequestBody PetSelection selection
+  ) {
+    return service.changeVisual(id, selection);
+  }
+
   @PutMapping("/pet/{id}/appearance")
   public Map<String, Object> customizePet(
     @PathVariable Long id,

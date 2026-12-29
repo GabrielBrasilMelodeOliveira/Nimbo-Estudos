@@ -210,11 +210,11 @@ export default function PetCareStatus({
           <Typography>
             {reviving
               ? (care.freeRevivalAvailable
-                  ? "Esta coruja tem uma volta gratuita. Você mantém os "
+                  ? "Este Nimbo tem uma volta gratuita. Você mantém os "
                   : "Você vai usar uma carga e manter os ") +
                 pet.xp +
-                " XP, o nível e o vínculo da coruja."
-              : "O XP da coruja volta a zero e ela retorna ao nível 1. As cargas de ressurreição ficam guardadas."}
+                " XP, o nível e o vínculo do Nimbo."
+              : "O XP do Nimbo volta a zero e ele retorna ao nível 1. As cargas de ressurreição ficam guardadas."}
           </Typography>
           <Typography sx={{ mt: 1 }}>
             As barras voltam a 80 pontos e as sequências recomeçam. Seus

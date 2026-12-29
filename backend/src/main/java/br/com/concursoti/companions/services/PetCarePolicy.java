@@ -164,7 +164,7 @@ public class PetCarePolicy {
             " dias seguidos. Estou " +
             label.toLowerCase(java.util.Locale.ROOT) +
             " com nossa constância!"
-          : "Eu sou oficialmente uma coruja insuportavelmente orgulhosa!");
+          : "Eu sou oficialmente um Nimbo insuportavelmente orgulhoso!");
     } else if (pet.missedDays >= 3) {
       mood = LocalTime.now(clock).getHour() < 12 ? "sad" : "angry";
       label = mood.equals("sad") ? "Triste" : "Irritado";
@@ -184,7 +184,7 @@ public class PetCarePolicy {
       mood = "neutral";
       label = "Neutro";
       message =
-        "Penas penteadas, drama carregado. Cadê o primeiro estudo do dia? Minha armadura não evolui olhando para ela.";
+        "Armadura polida, drama carregado. Cadê o primeiro estudo do dia? Minha armadura não evolui olhando para ela.";
     }
     if (pet.diedAt != null) pet.energy = 0;
     int nextMilestone =

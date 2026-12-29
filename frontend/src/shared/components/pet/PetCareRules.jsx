@@ -31,7 +31,7 @@ export default function PetCareRules() {
             60 horas.
           </Typography>
           <Typography variant="body2">
-            <strong>Ressurreição.</strong> Cada coruja tem uma volta gratuita,
+            <strong>Ressurreição.</strong> Cada Nimbo tem uma volta gratuita,
             usada antes das cargas conquistadas. A primeira carga vem com 5 dias
             seguidos de progresso parcial ou completo e outra a cada 10 dias
             seguidos depois disso. Um dia encerrado sem progresso ou uma morte
@@ -59,14 +59,14 @@ export default function PetCareRules() {
             70. Os estudos do usuário podem continuar normalmente.
           </Typography>
           <Typography variant="body2">
-            <strong>Descanso e recuperação.</strong> Uma barra zerada deixa a
-            coruja cansada, mas ela continua viva. Enquanto estiver ativa e
-            acordada, perde por hora 2 pontos de saciedade, 1,5 de energia e 1
+            <strong>Descanso e recuperação.</strong> Uma barra zerada deixa o
+            Nimbo cansado, mas ele continua vivo. Enquanto estiver ativo e
+            acordado, perde por hora 2 pontos de saciedade, 1,5 de energia e 1
             de preparo. O sono e a reserva pausam o desgaste.
           </Typography>
           <Typography variant="body2">
             <strong>Bônus diário de estudo.</strong> O primeiro progresso do dia
-            recupera até 20 pontos em cada barra da coruja ativa. Completar as
+            recupera até 20 pontos em cada barra do Nimbo ativo. Completar as
             metas recupera mais 20, respeitando o limite de cada barra.
           </Typography>
           <Typography variant="body2">

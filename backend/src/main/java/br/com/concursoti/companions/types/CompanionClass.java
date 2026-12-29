@@ -73,6 +73,15 @@ public enum CompanionClass {
 
   public ClassView view(String path) {
     String name = displayName;
+    if ("ROBOT".equals(path)) name = List.of(
+      "Robô Viajante",
+      "Aprendiz",
+      "Sentinela",
+      "Guardião de Aço",
+      "Mestre de Batalha",
+      "Comandante da Aurora",
+      "Lenda da Constância"
+    ).get(ordinal());
     if ("MAGE".equals(path)) name = List.of(
       "Coruja Viajante",
       "Aprendiz",

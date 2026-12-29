@@ -1,3 +1,4 @@
+import { visualOf } from "./pet/companionVisuals.js";
 import { useEffect, useRef, useState } from "react";
 import {
   Alert,
@@ -187,7 +188,7 @@ export default function PetCompanion({
             }}
           >
             <PetArt
-              species={pet.species}
+              species={visualOf(pet)}
               stage={pet.stage}
               appearance={pet.appearance}
               mood={mood}
@@ -218,7 +219,7 @@ export default function PetCompanion({
               }}
             >
               <Typography fontWeight={700} variant="body2" sx={{ flex: 1 }}>
-                {speciesInfo(pet.species).name}
+                {speciesInfo(visualOf(pet)).name}
               </Typography>
               {pet.care?.streak > 0 && (
                 <Chip
@@ -242,7 +243,7 @@ export default function PetCompanion({
                 }}
               >
                 <PetArt
-                  species={pet.species}
+                  species={visualOf(pet)}
                   stage={pet.stage}
                   appearance={pet.appearance}
                   mood={mood}
@@ -322,7 +323,7 @@ export default function PetCompanion({
                   )}
                   {pet.vitals?.exhausted && (
                     <Alert severity="info" sx={{ py: 0 }}>
-                      Uma barra zerou. A coruja pode se recuperar com estudo ou
+                      Uma barra zerou. O Nimbo pode se recuperar com estudo ou
                       cuidados.
                     </Alert>
                   )}
