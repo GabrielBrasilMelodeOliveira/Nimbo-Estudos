@@ -87,12 +87,115 @@ public class QuestionsService {
       "O tempo deve estar entre zero e 24 horas."
     );
     Topic selected = topic(request.topicId());
+    QuestionRecord saved = recordQuestions(
+      selected,
+      request.total(),
+      request.correct(),
+      dateOrToday(request.date()),
+      request.notes(),
+      duration
+    );
+    rewardSession(duration, request.correct());
+    return saved;
+  }
+
+  public record TopicResult(
+    Long topicId,
+    Integer total,
+    Integer correct,
+    String notes
+  ) {}
+
+  public record SplitQuestionsInput(
+    Long disciplineId,
+    LocalDate date,
+    Long durationSeconds,
+    List<TopicResult> results
+  ) {}
+
+  @Transactional
+  public List<QuestionRecord> splitQuestions(SplitQuestionsInput request) {
+    List<TopicResult> rows = request.results();
+    Long duration = request.durationSeconds();
+    if (
+      rows == null ||
+      rows.isEmpty() ||
+      duration == null ||
+      duration < rows.size() ||
+      duration > 86400
+    ) throw new IllegalArgumentException(
+      "Reserve pelo menos um segundo por assunto, até 24 horas."
+    );
+    Set<Long> ids = new LinkedHashSet<>();
+    long correct = 0;
+    for (TopicResult row : rows) {
+      if (
+        row == null || row.topicId() == null || !ids.add(row.topicId())
+      ) throw new IllegalArgumentException(
+        "Informe cada assunto uma única vez."
+      );
+      countPair(row.total(), row.correct());
+      if (
+        row.total() > 100000 ||
+        (row.notes() != null && row.notes().length() > 400)
+      ) throw new IllegalArgumentException(
+        "Revise o total e a observação de cada assunto."
+      );
+      correct += row.correct();
+    }
+    Map<Long, Topic> selected = new HashMap<>();
+    for (Topic topic : topics.findAllById(ids)) {
+      if (
+        !topic.discipline.id.equals(request.disciplineId())
+      ) throw new IllegalArgumentException(
+        "Escolha assuntos da mesma disciplina."
+      );
+      selected.put(topic.id, topic);
+    }
+    if (selected.size() != rows.size()) throw new IllegalArgumentException(
+      "Assunto indisponível."
+    );
+    LocalDate date = dateOrToday(request.date());
+    List<QuestionRecord> saved = new ArrayList<>();
+    for (int i = 0; i < rows.size(); i++) {
+      TopicResult row = rows.get(i);
+      long seconds =
+        duration / rows.size() + (i < duration % rows.size() ? 1 : 0);
+      saved.add(
+        recordQuestions(
+          selected.get(row.topicId()),
+          row.total(),
+          row.correct(),
+          date,
+          row.notes(),
+          seconds
+        )
+      );
+    }
+    rewardSession(duration, correct);
+    return saved;
+  }
+
+  private void rewardSession(long duration, long correct) {
+    pet.awardExperience(
+      (int) (Math.min(120, duration / 60) + Math.min(120, correct * 3))
+    );
+  }
+
+  private QuestionRecord recordQuestions(
+    Topic selected,
+    int total,
+    int correct,
+    LocalDate date,
+    String notes,
+    long duration
+  ) {
     QuestionRecord q = new QuestionRecord();
     q.topic = selected;
-    q.total = request.total();
-    q.correct = request.correct();
-    q.date = dateOrToday(request.date());
-    q.notes = request.notes() == null ? "" : request.notes().trim();
+    q.total = total;
+    q.correct = correct;
+    q.date = date;
+    q.notes = notes == null ? "" : notes.trim();
     q.focusDurationSeconds = duration > 0 ? duration : null;
     QuestionRecord saved = questions.save(q);
     if (duration > 0) {
@@ -103,9 +206,7 @@ public class QuestionsService {
       focus.durationSeconds = duration;
       focus.studyDate = q.date;
       sessions.save(focus);
-      pet.awardExperience((int) Math.min(120, duration / 60));
     }
-    pet.awardExperience(Math.min(120, request.correct() * 3));
     return saved;
   }
 

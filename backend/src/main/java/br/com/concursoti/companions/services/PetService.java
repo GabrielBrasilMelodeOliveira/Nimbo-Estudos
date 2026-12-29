@@ -256,12 +256,15 @@ public class PetService {
     if (pet.diedAt == null) throw new IllegalArgumentException(
       "Esta vida ainda está ativa."
     );
-    if (revive && pet.revivalCharges <= 0) throw new IllegalArgumentException(
+    if (
+      revive && pet.freeRevivalUsed && pet.revivalCharges <= 0
+    ) throw new IllegalArgumentException(
       "Esta coruja não tem cargas de ressurreição."
     );
     pet.previousLifeXp = pet.xp;
     if (revive) {
-      pet.revivalCharges--;
+      if (!pet.freeRevivalUsed) pet.freeRevivalUsed = true;
+      else pet.revivalCharges--;
     } else {
       pet.xp = 0;
       pet.bond = 20;

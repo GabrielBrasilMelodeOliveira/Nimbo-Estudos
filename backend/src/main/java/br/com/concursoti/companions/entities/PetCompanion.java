@@ -42,6 +42,14 @@ public class PetCompanion {
   @Column(nullable = false, columnDefinition = "integer default 0")
   public int revivalCharges;
 
+  @Column(nullable = false, columnDefinition = "boolean default false")
+  public boolean freeRevivalUsed;
+
+  public LocalDate studyBonusDate;
+
+  @Column(nullable = false, columnDefinition = "integer default 0")
+  public int studyBonusPoints;
+
   @Column(nullable = false, columnDefinition = "integer default 0")
   public int missedDays;
 

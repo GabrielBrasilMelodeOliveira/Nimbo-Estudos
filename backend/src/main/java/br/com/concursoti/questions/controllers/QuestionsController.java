@@ -28,6 +28,13 @@ public class QuestionsController {
     return service.addQuestions(request);
   }
 
+  @PostMapping("/questions/split")
+  public List<QuestionRecord> splitQuestions(
+    @RequestBody SplitQuestionsInput request
+  ) {
+    return service.splitQuestions(request);
+  }
+
   @DeleteMapping("/questions/{id}")
   public void deleteQuestions(@PathVariable Long id) {
     service.deleteQuestions(id);

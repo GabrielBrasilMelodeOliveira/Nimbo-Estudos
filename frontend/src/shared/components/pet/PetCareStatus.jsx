@@ -32,12 +32,20 @@ export function RevivalPower({ care, compact = false }) {
         sx={{
           gap: 0.75,
           flexWrap: "wrap",
-          color: charges ? "success.main" : "text.secondary",
+          color:
+            charges || care.freeRevivalAvailable
+              ? "success.main"
+              : "text.secondary",
         }}
       >
         <HeartPulse size={16} aria-hidden />
         <Typography variant={compact ? "caption" : "body2"} fontWeight={700}>
-          Ressurreição · {balance}
+          Ressurreição ·{" "}
+          {care.freeRevivalAvailable
+            ? charges
+              ? "1 grátis + " + balance
+              : "1 grátis"
+            : balance}
         </Typography>
         {!care.dead && (
           <Typography
@@ -59,11 +67,19 @@ export function RevivalPower({ care, compact = false }) {
           sx={{ height: 5, borderRadius: 3 }}
         />
       )}
+      {!care.dead && care.studyBonusToday > 0 && (
+        <Typography variant="caption" color="success.main">
+          Bônus de estudo hoje · +{care.studyBonusToday} por barra, até o
+          limite.
+        </Typography>
+      )}
       {care.dead ? (
         <Typography variant="body2">
-          {charges
-            ? "Use uma carga para manter seu XP e nível."
-            : "Sem cargas disponíveis. Recomece para voltar a acumular dias."}
+          {care.freeRevivalAvailable
+            ? "Sua volta gratuita mantém o XP, o nível e as cargas conquistadas."
+            : charges
+              ? "Use uma carga para manter seu XP e nível."
+              : "Sem cargas disponíveis. Recomece para voltar a acumular dias."}
         </Typography>
       ) : (
         !compact && (
@@ -156,14 +172,14 @@ export default function PetCareStatus({
       <RevivalPower care={care} compact={compact} />
       {care.dead && (
         <>
-          {care.revival?.charges > 0 && (
+          {(care.freeRevivalAvailable || care.revival?.charges > 0) && (
             <Button
               variant="contained"
               startIcon={<HeartPulse size={18} />}
               disabled={working}
               onClick={() => setChoice("revive")}
             >
-              Ressuscitar
+              {care.freeRevivalAvailable ? "Reviver grátis" : "Ressuscitar"}
             </Button>
           )}
           <Button
@@ -193,7 +209,9 @@ export default function PetCareStatus({
         <DialogContent>
           <Typography>
             {reviving
-              ? "Você vai usar uma carga e manter os " +
+              ? (care.freeRevivalAvailable
+                  ? "Esta coruja tem uma volta gratuita. Você mantém os "
+                  : "Você vai usar uma carga e manter os ") +
                 pet.xp +
                 " XP, o nível e o vínculo da coruja."
               : "O XP da coruja volta a zero e ela retorna ao nível 1. As cargas de ressurreição ficam guardadas."}
@@ -208,7 +226,11 @@ export default function PetCareStatus({
             Cancelar
           </Button>
           <Button variant="contained" onClick={confirm} disabled={working}>
-            {reviving ? "Usar 1 carga" : "Iniciar nova vida"}
+            {reviving
+              ? care.freeRevivalAvailable
+                ? "Confirmar volta gratuita"
+                : "Usar 1 carga"
+              : "Iniciar nova vida"}
           </Button>
         </DialogActions>
       </Dialog>

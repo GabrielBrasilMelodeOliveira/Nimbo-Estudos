@@ -10,7 +10,6 @@ public class PetVitalCare {
 
   public static final Duration TRAINING_DURATION = Duration.ofMinutes(30);
   public static final Duration SLEEP_DURATION = Duration.ofHours(8);
-  public static final Duration CRITICAL_GRACE = Duration.ofHours(12);
   private static final Duration PRESENCE_GAP = Duration.ofSeconds(45);
   private final Clock clock;
 
@@ -33,7 +32,7 @@ public class PetVitalCare {
     Instant eatingUntil,
     Instant trainedAt,
     Instant wokeAt,
-    Instant criticalUntil,
+    boolean exhausted,
     boolean canTrain,
     boolean canEat,
     boolean canRest,
@@ -54,7 +53,7 @@ public class PetVitalCare {
     pet.satiety = Math.min(max, pet.satiety + gain);
     pet.stamina = Math.min(max, pet.stamina + gain);
     pet.readiness = Math.min(max, pet.readiness + gain);
-    clearCriticalWhenRecovered(pet);
+
     pet.energy = rounded(pet.stamina);
   }
 
@@ -68,6 +67,7 @@ public class PetVitalCare {
 
   public void evaluate(PetCompanion pet) {
     initialize(pet);
+    pet.criticalSince = null; // Retire pending deadlines from older versions.
     Instant now = clock.instant();
     if (pet.diedAt != null) {
       pet.energy = 0;
@@ -87,15 +87,12 @@ public class PetVitalCare {
       pet.stamina = (double) capacity(pet);
       pet.satiety = Math.max(60, pet.satiety);
       pet.readiness = Math.max(70, pet.readiness);
-      pet.criticalSince = null;
+
       pet.carePoints += 10;
       pet.completedCareCycles++;
     }
     if (!Boolean.TRUE.equals(pet.active)) {
       // Reserve companions keep their vital state; daily study rules still apply.
-      if (pet.criticalSince != null) pet.criticalSince = pet.criticalSince.plus(
-        Duration.between(from, now)
-      );
       pet.trainingHeartbeatAt = null;
       pet.vitalsUpdatedAt = now;
       pet.energy = rounded(pet.stamina);
@@ -105,31 +102,35 @@ public class PetVitalCare {
       0,
       Duration.between(from, now).toMillis() / 3_600_000.0
     );
-    double hoursToEmpty = Math.min(
-      pet.satiety / 4,
-      Math.min(pet.stamina / 3, pet.readiness / 2)
-    );
-    if (pet.criticalSince == null && elapsedHours >= hoursToEmpty) {
-      pet.criticalSince = from.plusMillis((long) (hoursToEmpty * 3_600_000));
-    }
-    pet.satiety = Math.max(0, pet.satiety - elapsedHours * 4);
-    pet.stamina = Math.max(0, pet.stamina - elapsedHours * 3);
-    pet.readiness = Math.max(0, pet.readiness - elapsedHours * 2);
+    pet.satiety = Math.max(0, pet.satiety - elapsedHours * 2);
+    pet.stamina = Math.max(0, pet.stamina - elapsedHours * 1.5);
+    pet.readiness = Math.max(0, pet.readiness - elapsedHours);
     pet.vitalsUpdatedAt = now;
+    pet.energy = rounded(pet.stamina);
+  }
+
+  // Each day's progress pays only the difference from its highest rewarded tier.
+  static void rewardStudy(PetCompanion pet, LocalDate today, String outcome) {
     if (
-      pet.criticalSince != null &&
-      !now.isBefore(pet.criticalSince.plus(CRITICAL_GRACE))
-    ) {
-      pet.diedAt = pet.criticalSince
-        .plus(CRITICAL_GRACE)
-        .atZone(clock.getZone())
-        .toLocalDate();
-      pet.deathCause = "VITALS";
-      pet.deathCount++;
-      pet.trainingStartedAt = null;
-      pet.trainingHeartbeatAt = null;
-    }
-    pet.energy = pet.diedAt == null ? rounded(pet.stamina) : 0;
+      pet.diedAt != null ||
+      !Boolean.TRUE.equals(pet.active) ||
+      pet.vitalsUpdatedAt == null
+    ) return;
+    int target = switch (outcome) {
+      case "COMPLETE" -> 40;
+      case "PARTIAL" -> 20;
+      default -> 0;
+    };
+    int paid = today.equals(pet.studyBonusDate) ? pet.studyBonusPoints : 0;
+    if (target <= paid) return;
+    int gain = target - paid;
+    int max = capacity(pet);
+    pet.satiety = Math.min(max, pet.satiety + gain);
+    pet.stamina = Math.min(max, pet.stamina + gain);
+    pet.readiness = Math.min(max, pet.readiness + gain);
+    pet.energy = rounded(pet.stamina);
+    pet.studyBonusDate = today;
+    pet.studyBonusPoints = target;
   }
 
   public VitalView view(PetCompanion pet) {
@@ -214,7 +215,8 @@ public class PetVitalCare {
       pet.eatingUntil,
       pet.trainingCompletedAt,
       pet.wokeAt,
-      pet.criticalSince == null ? null : pet.criticalSince.plus(CRITICAL_GRACE),
+      pet.diedAt == null &&
+        (pet.satiety == 0 || pet.stamina == 0 || pet.readiness == 0),
       canTrain && !training,
       canEat,
       canRest,
@@ -260,13 +262,12 @@ public class PetVitalCare {
         pet.sleepUntil = now.plus(SLEEP_DURATION);
         pet.trainedSinceRest = false;
         pet.fedSinceRest = false;
-        pet.criticalSince = null;
       }
       default -> throw new IllegalArgumentException(
         "Escolha treinar, comer ou descansar."
       );
     }
-    clearCriticalWhenRecovered(pet);
+
     pet.energy = rounded(pet.stamina);
   }
 
@@ -295,13 +296,12 @@ public class PetVitalCare {
       pet.trainedSinceRest = true;
       pet.readiness = (double) capacity(pet);
       pet.carePoints += 20;
-      clearCriticalWhenRecovered(pet);
     }
   }
 
   public void restart(PetCompanion pet) {
     pet.vitalsUpdatedAt = null;
-    pet.criticalSince = null;
+
     pet.deathCause = null;
     pet.trainingStartedAt = null;
     pet.trainingHeartbeatAt = null;
@@ -317,13 +317,7 @@ public class PetVitalCare {
     initialize(pet);
   }
 
-  private void clearCriticalWhenRecovered(PetCompanion pet) {
-    if (
-      pet.satiety > 0 && pet.stamina > 0 && pet.readiness > 0
-    ) pet.criticalSince = null;
-  }
-
-  private int rounded(double value) {
+  private static int rounded(double value) {
     return (int) Math.ceil(Math.max(0, value));
   }
 }

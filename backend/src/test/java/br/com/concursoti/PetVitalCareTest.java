@@ -3,6 +3,7 @@ package br.com.concursoti;
 import static org.junit.jupiter.api.Assertions.*;
 
 import br.com.concursoti.companions.entities.PetCompanion;
+import br.com.concursoti.companions.services.PetCarePolicy;
 import br.com.concursoti.companions.services.PetVitalCare;
 import java.time.*;
 import org.junit.jupiter.api.Test;
@@ -135,46 +136,67 @@ class PetVitalCareTest {
   }
 
   @Test
-  void elapsedTimeAfterWakingStillCountsAndCanCauseDeath() {
+  void elapsedTimeAfterWakingCanExhaustButNeverKill() {
     PetCompanion pet = pet();
     train(pet);
     policy.interact(pet, "FEED");
     clock.advance(Duration.ofSeconds(12));
     policy.interact(pet, "REST");
-    clock.advance(Duration.ofHours(50));
+    clock.advance(Duration.ofHours(80));
     policy.evaluate(pet);
-    assertNotNull(pet.diedAt);
-    assertEquals("VITALS", pet.deathCause);
-    assertEquals(1, pet.deathCount);
-    policy.evaluate(pet);
-    assertEquals(1, pet.deathCount);
+    assertNull(pet.diedAt);
+    assertTrue(policy.view(pet).exhausted());
+    assertEquals(0, pet.deathCount);
   }
 
   @Test
-  void neglectUsesExactZeroCrossingEvenWhenNoOneVisitsTheSite() {
+  void returningAfterADayOffIsSafeEvenWithALegacyCriticalDeadline() {
     PetCompanion pet = pet();
-    clock.advance(Duration.ofHours(20));
+    pet.criticalSince = clock.instant().minus(Duration.ofHours(13));
+    clock.advance(Duration.ofHours(48));
     policy.evaluate(pet);
     assertEquals(0, pet.satiety);
-    assertNotNull(pet.criticalSince);
+    assertEquals(8, pet.stamina);
+    assertEquals(32, pet.readiness);
     assertNull(pet.diedAt);
-    clock.advance(Duration.ofHours(12).minusSeconds(1));
+    assertNull(pet.criticalSince);
+    policy.interact(pet, "FEED");
+    assertFalse(policy.view(pet).exhausted());
+  }
+
+  @Test
+  void dailyStudyRestoresEnergyOncePerTierAndOnlyWhileAlive() {
+    PetCompanion pet = pet();
+    clock.advance(Duration.ofHours(48));
     policy.evaluate(pet);
-    assertNull(pet.diedAt);
-    clock.advance(Duration.ofSeconds(1));
-    policy.evaluate(pet);
-    assertNotNull(pet.diedAt);
-    assertEquals(0, pet.energy);
-    assertEquals(1, pet.deathCount);
-    assertThrows(IllegalArgumentException.class, () ->
-      policy.interact(pet, "FEED")
-    );
+    LocalDate today = LocalDate.now(clock);
+    PetCarePolicy care = new PetCarePolicy(clock);
+    var day = new br.com.concursoti.dailygoals.entities.DailyGoalDay();
+    day.studyDate = today;
+    day.outcome = "PARTIAL";
+    var days = java.util.List.of(day);
+    care.evaluate(pet, days);
+    care.evaluate(pet, days);
+    assertEquals(20, pet.satiety);
+    assertEquals(28, pet.stamina);
+    assertEquals(52, pet.readiness);
+    day.outcome = "COMPLETE";
+    care.evaluate(pet, days);
+    assertEquals(40, care.evaluate(pet, days).studyBonusToday());
+    assertEquals(40, pet.satiety);
+    assertEquals(48, pet.stamina);
+    assertEquals(72, pet.readiness);
+    pet.diedAt = today;
+    day.studyDate = today.plusDays(1);
+    clock.advance(Duration.ofDays(1));
+    care.evaluate(pet, days);
+    assertEquals(40, pet.satiety);
   }
 
   @Test
   void feedingRescuesCriticalVitalsAndCannotBeSpammed() {
     PetCompanion pet = pet();
-    clock.advance(Duration.ofHours(21));
+    clock.advance(Duration.ofHours(42));
     policy.evaluate(pet);
     policy.interact(pet, "FEED");
     assertNull(pet.criticalSince);
@@ -221,7 +243,7 @@ class PetVitalCareTest {
   }
 
   @Test
-  void capacityCapsAt120AndTheSameTwelveHourRescueWindowStillApplies() {
+  void capacityCapsAt120AndFullSatietyLastsSixtyHours() {
     PetCompanion pet = pet();
     pet.xp = 5000;
     pet.stamina = 100.0;
@@ -229,12 +251,12 @@ class PetVitalCareTest {
     assertEquals(120, policy.view(pet).capacity());
     assertEquals(120, pet.satiety);
     assertEquals(120, pet.stamina);
-    clock.advance(Duration.ofHours(30));
+    clock.advance(Duration.ofHours(60));
     policy.evaluate(pet);
-    assertEquals(clock.instant(), pet.criticalSince);
+    assertEquals(0, pet.satiety);
     assertNull(pet.diedAt);
     clock.advance(Duration.ofHours(12));
     policy.evaluate(pet);
-    assertNotNull(pet.diedAt);
+    assertNull(pet.diedAt);
   }
 }

@@ -1,3 +1,4 @@
+import QuestionResults from "./QuestionResults.jsx";
 import StudyTopics from "./StudyTopics.jsx";
 import { Button, Paper, Stack, Typography, TextField } from "@mui/material";
 import { useFocusTimer } from "../../hooks/FocusTimerContext.jsx";
@@ -79,83 +80,92 @@ export default function FocusTimerOverlay({ page, navigate, working, action }) {
             if (!timer.saving) timer.closeRecord();
           }}
         >
-          <form onSubmit={timer.save}>
-            <Stack spacing={2} sx={{ pt: 1 }}>
-              <Typography>
-                {timer.discipline?.name}
-                {timer.topic && " · " + timer.topic.title}
-              </Typography>
-              <Typography fontWeight={700}>
-                {fmtTimer(timer.seconds)} · {dateBR(timer.clock.studyDate)}
-              </Typography>
-              {timer.clock.kind === "THEORY" && (
-                <StudyTopics
-                  topics={timer.topics}
-                  ids={timer.clock.topicIds}
-                  onChange={timer.selectTopics}
-                  disabled={working || timer.saving}
-                  seconds={timer.seconds}
-                />
-              )}
-              {timer.clock.kind === "QUESTIONS" && (
-                <>
-                  <TextField
-                    label="Questões resolvidas"
-                    type="number"
-                    required
-                    value={timer.result.total}
-                    onChange={(event) =>
-                      timer.setResult({
-                        ...timer.result,
-                        total: event.target.value,
-                      })
+          <Stack spacing={2} sx={{ pt: 1 }}>
+            <Typography>
+              {timer.discipline?.name}
+              {!timer.grouped && timer.topic && " · " + timer.topic.title}
+            </Typography>
+            <Typography fontWeight={700}>
+              {fmtTimer(timer.seconds)} · {dateBR(timer.clock.studyDate)}
+            </Typography>
+            {timer.grouped ? (
+              <QuestionResults timer={timer} working={working} />
+            ) : (
+              <form onSubmit={timer.save}>
+                <Stack spacing={2}>
+                  {timer.clock.kind === "THEORY" && (
+                    <StudyTopics
+                      topics={timer.topics}
+                      ids={timer.clock.topicIds}
+                      onChange={timer.selectTopics}
+                      disabled={working || timer.saving}
+                      seconds={timer.seconds}
+                    />
+                  )}
+                  {timer.clock.kind === "QUESTIONS" && (
+                    <>
+                      <TextField
+                        label="Questões resolvidas"
+                        type="number"
+                        required
+                        value={timer.result.total}
+                        onChange={(event) =>
+                          timer.setResult({
+                            ...timer.result,
+                            total: event.target.value,
+                          })
+                        }
+                        slotProps={{ htmlInput: { min: 1, max: 100000 } }}
+                      />
+                      <TextField
+                        label="Acertos"
+                        type="number"
+                        required
+                        value={timer.result.correct}
+                        onChange={(event) =>
+                          timer.setResult({
+                            ...timer.result,
+                            correct: event.target.value,
+                          })
+                        }
+                        slotProps={{
+                          htmlInput: {
+                            min: 0,
+                            max: Number(timer.result.total),
+                          },
+                        }}
+                      />
+                      <TextField
+                        label="Observação"
+                        multiline
+                        minRows={2}
+                        value={timer.result.notes}
+                        onChange={(event) =>
+                          timer.setResult({
+                            ...timer.result,
+                            notes: event.target.value,
+                          })
+                        }
+                        slotProps={{ htmlInput: { maxLength: 400 } }}
+                      />
+                    </>
+                  )}
+                  <Button
+                    type="submit"
+                    variant="contained"
+                    disabled={
+                      working ||
+                      timer.saving ||
+                      (timer.clock.kind === "THEORY" &&
+                        timer.seconds < timer.clock.topicIds.length)
                     }
-                    slotProps={{ htmlInput: { min: 1, max: 100000 } }}
-                  />
-                  <TextField
-                    label="Acertos"
-                    type="number"
-                    required
-                    value={timer.result.correct}
-                    onChange={(event) =>
-                      timer.setResult({
-                        ...timer.result,
-                        correct: event.target.value,
-                      })
-                    }
-                    slotProps={{
-                      htmlInput: { min: 0, max: Number(timer.result.total) },
-                    }}
-                  />
-                  <TextField
-                    label="Observação"
-                    multiline
-                    minRows={2}
-                    value={timer.result.notes}
-                    onChange={(event) =>
-                      timer.setResult({
-                        ...timer.result,
-                        notes: event.target.value,
-                      })
-                    }
-                    slotProps={{ htmlInput: { maxLength: 400 } }}
-                  />
-                </>
-              )}
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={
-                  working ||
-                  timer.saving ||
-                  (timer.clock.kind === "THEORY" &&
-                    timer.seconds < timer.clock.topicIds.length)
-                }
-              >
-                Salvar sessão
-              </Button>
-            </Stack>
-          </form>
+                  >
+                    Salvar sessão
+                  </Button>
+                </Stack>
+              </form>
+            )}
+          </Stack>
         </Modal>
       )}
       {timer.concludeTopic && (

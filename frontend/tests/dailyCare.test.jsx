@@ -242,6 +242,37 @@ describe("Nimbo diário", () => {
     expect(screen.getByText("Ressurreição · 1 carga")).toBeTruthy();
   });
 
+  it("offers a free return even for an older dead owl with no charges", async () => {
+    const action = vi.fn().mockResolvedValue(true);
+    show(
+      <PetCareStatus
+        pet={{
+          id: 9,
+          xp: 800,
+          care: {
+            dead: true,
+            freeRevivalAvailable: true,
+            revival: { charges: 0, progress: 0, target: 5 },
+          },
+        }}
+        action={action}
+        compact
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Reviver grátis" }));
+    expect(action).not.toHaveBeenCalled();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Confirmar volta gratuita" }),
+    );
+    await waitFor(() =>
+      expect(action).toHaveBeenCalledWith(
+        "pet/9/revive",
+        "POST",
+        undefined,
+        expect.any(String),
+      ),
+    );
+  });
   it("spends a charge only after explicit confirmation", async () => {
     const action = vi.fn().mockResolvedValue(true);
     show(

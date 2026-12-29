@@ -8,6 +8,9 @@ export default function StudyTopics({
   onChange,
   disabled,
   seconds,
+  label = "Assuntos (opcional)",
+  placeholder,
+  hint = "Selecione um ou mais assuntos. O tempo será dividido igualmente.",
 }) {
   const titles = new Map(topics.map((topic) => [topic.id, topic.title]));
   const invalid = seconds !== undefined && seconds < ids.length;
@@ -34,9 +37,10 @@ export default function StudyTopics({
         renderInput={(params) => (
           <TextField
             {...params}
-            label="Assuntos (opcional)"
+            label={label}
             placeholder={
-              ids.length ? "Adicionar assunto" : "Estudo geral da disciplina"
+              placeholder ??
+              (ids.length ? "Adicionar assunto" : "Estudo geral da disciplina")
             }
             error={invalid}
             helperText={
@@ -44,7 +48,7 @@ export default function StudyTopics({
                 ? "Reserve pelo menos um segundo por assunto."
                 : preview
                   ? undefined
-                  : "Selecione um ou mais assuntos. O tempo será dividido igualmente."
+                  : hint
             }
           />
         )}

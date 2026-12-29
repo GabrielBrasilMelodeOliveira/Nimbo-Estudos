@@ -1,5 +1,5 @@
 import { it, expect, vi, afterEach } from "vitest";
-import { screen, render, act, fireEvent } from "@testing-library/react";
+import { screen, render, act, fireEvent, within } from "@testing-library/react";
 import { ThemeProvider } from "@mui/material";
 import { theme } from "../src/shared/theme/theme.js";
 import * as transport from "../src/shared/services/api.js";
@@ -18,8 +18,9 @@ const other = {
   title: "Crase",
   discipline: { id: 22, name: "Português" },
 };
+const third = { id: 3, title: "Grafos", discipline: topic.discipline };
 const data = {
-  topics: [topic, other],
+  topics: [topic, other, third],
   disciplines: [topic.discipline, other.discipline],
   materials: [
     { id: 1, title: "Algoritmos", textContent: "Merge sort", topic },
@@ -177,4 +178,81 @@ it("can unlink an error directly in the hub without deleting the note", async ()
     { enabled: false },
     expect.any(String),
   );
+});
+
+function addGraphs() {
+  fireEvent.click(button("Adicionar assuntos"));
+  const modal = within(screen.getByRole("dialog"));
+  const input = modal.getByRole("combobox");
+  fireEvent.mouseDown(input);
+  expect(screen.queryByRole("option", { name: "Crase" })).toBeNull();
+  fireEvent.click(screen.getByRole("option", { name: "Grafos" }));
+  fireEvent.keyDown(input, { key: "Escape" });
+  fireEvent.click(modal.getByRole("button", { name: "Aplicar seleção" }));
+}
+
+it("opens multiple topics before starting and keeps the running theory timer through topic switches", async () => {
+  vi.useFakeTimers();
+  const { action } = setup();
+  await act(async () => {});
+  fireEvent.click(button("Teoria"));
+  addGraphs();
+  fireEvent.click(button("Iniciar"));
+  act(() => vi.advanceTimersByTime(2000));
+  await act(async () => fireEvent.click(button("Grafos")));
+  expect(screen.queryByText("Merge sort")).toBeNull();
+  expect(screen.queryByText("Voltar ao estudo")).toBeNull();
+  act(() => vi.advanceTimersByTime(3000));
+  fireEvent.click(button("Finalizar"));
+  expect(within(screen.getByRole("dialog")).getByText("00:00:03")).toBeTruthy();
+  expect(within(screen.getByRole("dialog")).getByText("00:00:02")).toBeTruthy();
+  await act(async () => fireEvent.click(button("Salvar sessão")));
+  expect(action).toHaveBeenCalledTimes(1);
+  expect(action).toHaveBeenCalledWith(
+    "study-sessions/split",
+    "POST",
+    expect.objectContaining({
+      topicIds: [1, 3],
+      disciplineId: 11,
+      durationSeconds: 5,
+    }),
+    expect.any(String),
+  );
+  expect(button("Confirmar e avançar")).toBeTruthy();
+});
+
+it("adds a topic during a question session and saves independent counts in a single request", async () => {
+  vi.useFakeTimers();
+  const { action } = setup();
+  await act(async () => {});
+  fireEvent.click(button("Questões"));
+  fireEvent.click(button("Iniciar"));
+  act(() => vi.advanceTimersByTime(5000));
+  fireEvent.click(button(/Acertos/));
+  addGraphs();
+  await act(async () => fireEvent.click(button("Grafos")));
+  expect(button("Acertos · 0 +")).toBeTruthy();
+  fireEvent.click(button(/Erros/));
+  await act(async () => fireEvent.click(button(/Ordenação · 1/)));
+  expect(button("Acertos · 1 +")).toBeTruthy();
+  fireEvent.click(button("Finalizar com 2 questões"));
+  const modal = within(screen.getByRole("dialog"));
+  expect(modal.getByText("00:00:03")).toBeTruthy();
+  expect(modal.getByText("00:00:02")).toBeTruthy();
+  await act(async () => fireEvent.click(button("Salvar sessão")));
+  expect(action).toHaveBeenCalledTimes(1);
+  expect(action).toHaveBeenCalledWith(
+    "questions/split",
+    "POST",
+    expect.objectContaining({
+      durationSeconds: 5,
+      disciplineId: 11,
+      results: [
+        { topicId: 1, total: 1, correct: 1, notes: "" },
+        { topicId: 3, total: 1, correct: 0, notes: "" },
+      ],
+    }),
+    expect.any(String),
+  );
+  expect(button("Acertos · 0 +")).toBeTruthy();
 });

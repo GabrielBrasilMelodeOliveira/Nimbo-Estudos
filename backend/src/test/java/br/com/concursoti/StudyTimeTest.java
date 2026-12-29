@@ -6,6 +6,9 @@ import static org.mockito.Mockito.*;
 import br.com.concursoti.companions.services.PetService;
 import br.com.concursoti.curriculum.entities.*;
 import br.com.concursoti.curriculum.repositories.*;
+import br.com.concursoti.questions.repositories.QuestionRecordRepository;
+import br.com.concursoti.questions.services.QuestionsService;
+import br.com.concursoti.questions.services.QuestionsService.*;
 import br.com.concursoti.studying.entities.StudySession;
 import br.com.concursoti.studying.repositories.StudySessionRepository;
 import br.com.concursoti.studying.services.StudyingService;
@@ -98,5 +101,80 @@ class StudyTimeTest {
       service.splitSession(new SplitSessionInput(1L, ids, 2L, date))
     );
     verifyNoInteractions(sessions, pet);
+  }
+
+  private final QuestionRecordRepository questions = mock(
+    QuestionRecordRepository.class
+  );
+  private final QuestionsService answers = new QuestionsService(
+    disciplines,
+    topics,
+    questions,
+    sessions,
+    pet
+  );
+
+  @Test
+  void dividesQuestionTimeWithoutDividingScoresOrMultiplyingXp() {
+    when(topics.findAllById(any())).thenReturn(
+      List.of(topic(4, 1), topic(9, 1))
+    );
+    when(questions.save(any())).thenAnswer(call -> call.getArgument(0));
+    var saved = answers.splitQuestions(
+      new SplitQuestionsInput(
+        1L,
+        date,
+        125L,
+        List.of(
+          new TopicResult(9L, 50, 48, " primeiro "),
+          new TopicResult(4L, 3, 0, "")
+        )
+      )
+    );
+    assertEquals(9L, saved.getFirst().topic.id);
+    assertEquals(48, saved.getFirst().correct);
+    assertEquals("primeiro", saved.getFirst().notes);
+    assertEquals(63L, saved.getFirst().focusDurationSeconds);
+    assertEquals(62L, saved.getLast().focusDurationSeconds);
+    assertEquals(0, saved.getLast().correct);
+    assertEquals(3, saved.getLast().total);
+    verify(sessions).save(
+      argThat(
+        s ->
+          s.topic.id == 9 &&
+          s.durationSeconds == 63 &&
+          date.equals(s.studyDate) &&
+          s.kind == StudySession.Kind.QUESTIONS
+      )
+    );
+    verify(sessions).save(
+      argThat(s -> s.topic.id == 4 && s.durationSeconds == 62)
+    );
+    verify(pet).awardExperience(122);
+    verifyNoMoreInteractions(pet);
+  }
+
+  @Test
+  void invalidQuestionGroupsDoNotWritePartialSessions() {
+    var first = new TopicResult(9L, 4, 1, null);
+    var second = new TopicResult(4L, 2, 0, null);
+    when(topics.findAllById(any())).thenReturn(
+      List.of(topic(9, 1), topic(4, 2))
+    );
+    for (var rows : List.of(
+      List.of(first, first),
+      List.of(first, second),
+      List.of(first, new TopicResult(4L, 2, 3, null))
+    )) {
+      assertThrows(IllegalArgumentException.class, () ->
+        answers.splitQuestions(new SplitQuestionsInput(1L, date, 60L, rows))
+      );
+    }
+    assertThrows(IllegalArgumentException.class, () ->
+      answers.splitQuestions(
+        new SplitQuestionsInput(1L, date, 1L, List.of(first, second))
+      )
+    );
+    verifyNoInteractions(sessions, questions, pet);
   }
 }

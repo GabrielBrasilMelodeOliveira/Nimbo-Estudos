@@ -21,6 +21,7 @@ export default function SessionSummary({
     timer.concludeTopic
   )
     return null;
+  const errors = session.errorsByTopic?.[topic.id] ?? session.errors;
   const next = queue[0];
   const same = next?.topicId === topic.id;
   return (
@@ -51,12 +52,11 @@ export default function SessionSummary({
       >
         <Typography variant="body2" sx={{ mr: "auto", fontWeight: 700 }}>
           Sessão salva · {fmtTimer(session.durationSeconds)}
-          {session.errors > 0 &&
-            " · " +
-              session.errors +
-              (session.errors === 1 ? " erro" : " erros")}
+          {session.topicIds.length > 1 &&
+            " · " + session.topicIds.length + " assuntos"}
+          {errors > 0 && " · " + errors + (errors === 1 ? " erro" : " erros")}
         </Typography>
-        {session.errors > 0 && (
+        {errors > 0 && (
           <CaptureError
             {...{ data, action, working, topic }}
             source={"Questões de " + dateBR(session.date) + " · " + topic.title}

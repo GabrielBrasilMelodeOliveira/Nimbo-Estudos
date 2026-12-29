@@ -19,7 +19,10 @@ export default function SessionBar({
   data,
   topic,
   block,
-  initialKind,
+  mode,
+  setMode,
+  ids,
+  bound,
   working,
   action,
   pick,
@@ -27,34 +30,37 @@ export default function SessionBar({
 }) {
   const timer = useFocusTimer();
   const { tally, active, clock } = timer;
-  const [mode, setMode] = useState(
-    (initialKind || block?.studyKind) === "QUESTIONS" ? "QUESTIONS" : "THEORY",
-  );
   const [confirm, setConfirm] = useState(false);
   const runningTopic =
     timer.topic || timer.topics.find((t) => clock.topicIds.includes(t.id));
-  const bound =
-    active &&
-    (timer.topic
-      ? timer.topic.id === topic.id
-      : clock.topicIds.includes(topic.id));
-  const target = mode === block?.studyKind ? block : null;
-  const timed = bound && clock.kind === "QUESTIONS";
+  const target = ids.length === 1 && mode === block?.studyKind ? block : null;
+  const timed = active && bound && clock.kind === "QUESTIONS";
   const foreign =
+    !timer.grouped &&
     tally.total > 0 &&
     tally.topicId !== topic.id &&
     data.topics.find((t) => t.id === tally.topicId);
   const busy = working || timer.saving;
-  const unassigned = tally.total > 0 && !foreign && tally.topicId !== topic.id;
+  const total = timer.grouped
+    ? Object.values(clock.questionCounts).reduce(
+        (sum, row) => sum + row.correct + row.wrong,
+        0,
+      )
+    : tally.total;
+  const unassigned =
+    !timer.grouped && tally.total > 0 && !foreign && tally.topicId !== topic.id;
 
   const start = () =>
-    timer.startBlock({
-      ...target,
-      topic,
-      topicId: topic.id,
-      studyKind: mode,
-      durationMinutes: target?.durationMinutes || 0,
-    });
+    timer.startBlock(
+      {
+        ...target,
+        topic,
+        topicId: topic.id,
+        studyKind: mode,
+        durationMinutes: target?.durationMinutes || 0,
+      },
+      ids,
+    );
   const goal = active
     ? clock.targetSeconds
     : (target?.remainingSeconds ?? (target?.durationMinutes || 0) * 60);
@@ -216,16 +222,16 @@ export default function SessionBar({
                 startIcon={<Square size={14} />}
                 onClick={timer.finish}
               >
-                {timed && tally.total && !foreign && !unassigned
+                {timed && total && (timer.grouped || (!foreign && !unassigned))
                   ? "Finalizar com " +
-                    tally.total +
-                    (tally.total === 1 ? " questão" : " questões")
+                    total +
+                    (total === 1 ? " questão" : " questões")
                   : "Finalizar"}
               </Button>
             </>
           )}
         </Stack>
-        {foreign ? (
+        {timer.grouped && !bound ? null : foreign ? (
           <Button onClick={() => pick(foreign)}>
             Contagem pendente · {foreign.title}
           </Button>
@@ -282,7 +288,7 @@ export default function SessionBar({
                   disabled={busy}
                   startIcon={<Icon size={15} />}
                   onClick={() => {
-                    tally.setTopicId(topic.id);
+                    if (!timer.grouped) tally.setTopicId(topic.id);
                     set((n) => n + 1);
                   }}
                   sx={{ fontWeight: 700, px: 0.9 }}

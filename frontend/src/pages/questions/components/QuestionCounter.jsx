@@ -200,7 +200,7 @@ export default function QuestionCounter({
                   color={color}
                   disabled={working || timer?.saving}
                   onClick={() => {
-                    if (!total)
+                    if (!total && !timer?.grouped)
                       tally.setTopicId(
                         timedQuestions?.id ??
                           topics.find(
@@ -230,19 +230,23 @@ export default function QuestionCounter({
                   !total || working || timer.seconds < 1 || timer.saving
                 }
                 onClick={() =>
-                  timer.finishWithCount(total, correct, clearCount)
+                  timer.grouped
+                    ? timer.finish()
+                    : timer.finishWithCount(total, correct, clearCount)
                 }
               >
                 Finalizar com o cronômetro
               </Button>
             )}
-            <Button
-              variant={timedQuestions ? "outlined" : "contained"}
-              disabled={!total || working}
-              onClick={openResult}
-            >
-              {timedQuestions ? "Salvar separadamente" : "Salvar"}
-            </Button>
+            {!timer?.grouped && (
+              <Button
+                variant={timedQuestions ? "outlined" : "contained"}
+                disabled={!total || working}
+                onClick={openResult}
+              >
+                {timedQuestions ? "Salvar separadamente" : "Salvar"}
+              </Button>
+            )}
           </Stack>
         )}
       </Paper>

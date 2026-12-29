@@ -28,15 +28,15 @@ export default function PetCareRules() {
             <strong>Bônus de nível.</strong> As três barras começam com limite
             de 100 pontos. Cada nível ganho até o 21 aumenta o limite e o saldo
             de cada barra em 1 ponto. No máximo de 120, a saciedade cheia dura
-            30 horas.
+            60 horas.
           </Typography>
           <Typography variant="body2">
-            <strong>Ressurreição.</strong> Cada coruja ganha a primeira carga
-            com 5 dias seguidos de progresso parcial ou completo e outra a cada
-            10 dias seguidos depois disso. Um dia encerrado sem progresso ou uma
-            morte reinicia a contagem. As cargas acumuladas ficam guardadas.
-            Após a morte, use uma carga para voltar com o mesmo XP, nível e
-            vínculo.
+            <strong>Ressurreição.</strong> Cada coruja tem uma volta gratuita,
+            usada antes das cargas conquistadas. A primeira carga vem com 5 dias
+            seguidos de progresso parcial ou completo e outra a cada 10 dias
+            seguidos depois disso. Um dia encerrado sem progresso ou uma morte
+            reinicia a contagem. As cargas acumuladas ficam guardadas. Após a
+            morte, use uma carga para voltar com o mesmo XP, nível e vínculo.
           </Typography>
           <Typography variant="body2">
             <strong>Treinar:</strong> 30 minutos com uma aba do Nimbo visível,
@@ -59,22 +59,21 @@ export default function PetCareRules() {
             70. Os estudos do usuário podem continuar normalmente.
           </Typography>
           <Typography variant="body2">
-            <strong>Mantenha as três barras em 35 pontos ou mais.</strong>{" "}
-            Enquanto o companheiro está ativo e acordado, saciedade cai 4 pontos
-            por hora, energia 3 e preparo 2, inclusive fora do site. Uma barra
-            zerada inicia uma crise de 12 horas. Se qualquer barra continuar
-            zerada durante toda essa crise, a vida termina. Recuperar todas para
-            acima de zero encerra a crise; dormir a interrompe. Companheiros em
-            reserva não sofrem desgaste vital.
+            <strong>Descanso e recuperação.</strong> Uma barra zerada deixa a
+            coruja cansada, mas ela continua viva. Enquanto estiver ativa e
+            acordada, perde por hora 2 pontos de saciedade, 1,5 de energia e 1
+            de preparo. O sono e a reserva pausam o desgaste.
           </Typography>
           <Typography variant="body2">
-            <strong>As metas continuam valendo para toda a coleção.</strong> Um
-            dia encerrado sem progresso dá fome; dois dão cansaço; três trazem
-            tristeza pela manhã e irritação à tarde. O quarto dia consecutivo
-            sem progresso causa a morte, mesmo se os cuidados estiverem em dia.
-            Progresso parcial interrompe a sequência de faltas e deixa o humor
-            de estudo neutro; metas completas geram felicidade e marcos em 3, 7,
-            14 e 30 dias.
+            <strong>Bônus diário de estudo.</strong> O primeiro progresso do dia
+            recupera até 20 pontos em cada barra da coruja ativa. Completar as
+            metas recupera mais 20, respeitando o limite de cada barra.
+          </Typography>
+          <Typography variant="body2">
+            <strong>Uma pausa faz parte.</strong> Só quatro dias completos
+            seguidos sem progresso encerram a vida. Registrar uma questão ou
+            tempo de estudo já interrompe a sequência de faltas. Metas completas
+            rendem marcos de humor em 3, 7, 14 e 30 dias.
           </Typography>
           <Typography variant="body2">
             O fechamento usa o horário de Fortaleza. Alterações retroativas não

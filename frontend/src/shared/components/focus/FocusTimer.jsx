@@ -132,18 +132,29 @@ export default function FocusTimer({
           ) : (
             <SearchableSelect
               label="Assunto"
-              disabled={timer.active || !timer.clock.disciplineId || working}
+              disabled={
+                (timer.active && !timer.grouped) ||
+                !timer.clock.disciplineId ||
+                working
+              }
               value={timer.clock.topicId}
               onChange={(event) =>
-                timer.configure({ topicId: event.target.value })
+                timer.grouped
+                  ? timer.changeQuestionTopic(Number(event.target.value))
+                  : timer.configure({ topicId: event.target.value })
               }
             >
               <option value="">Escolha o assunto</option>
-              {timer.topics.map((topic) => (
-                <option key={topic.id} value={topic.id}>
-                  {topic.title}
-                </option>
-              ))}
+              {timer.topics
+                .filter(
+                  (topic) =>
+                    !timer.grouped || timer.clock.topicIds.includes(topic.id),
+                )
+                .map((topic) => (
+                  <option key={topic.id} value={topic.id}>
+                    {topic.title}
+                  </option>
+                ))}
             </SearchableSelect>
           )}
           <Typography variant="body2" color="text.secondary">
@@ -235,7 +246,13 @@ export default function FocusTimer({
             <Button
               disabled={!timer.active || working || timer.saving}
               onClick={() => {
-                if (window.confirm("Zerar o tempo atual sem salvar?"))
+                if (
+                  window.confirm(
+                    timer.grouped
+                      ? "Descartar o tempo e todas as contagens desta sessão?"
+                      : "Zerar o tempo atual sem salvar?",
+                  )
+                )
                   timer.reset();
               }}
               startIcon={<RotateCcw size={16} />}

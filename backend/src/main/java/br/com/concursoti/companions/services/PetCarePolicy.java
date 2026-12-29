@@ -71,6 +71,8 @@ public class PetCarePolicy {
     LocalDate trackingStart,
     int lifeNumber,
     int previousLifeXp,
+    boolean freeRevivalAvailable,
+    int studyBonusToday,
     Revival revival
   ) {}
 
@@ -115,6 +117,7 @@ public class PetCarePolicy {
       .map(day -> day.outcome)
       .findFirst()
       .orElse("PENDING");
+    PetVitalCare.rewardStudy(pet, today, outcome);
     int streak = pet.goalStreak + (outcome.equals("COMPLETE") ? 1 : 0);
     if (outcome.equals("PARTIAL")) streak = 0;
     String mood;
@@ -125,13 +128,13 @@ public class PetCarePolicy {
       label = "Jornada encerrada";
       streak = 0;
       message = "VITALS".equals(pet.deathCause)
-        ? "As barras zeraram, o resgate não veio e minhas penas pediram demissão. Esta vida acabou; seus estudos continuam salvos."
-        : "Quatro dias sem progresso. O conselho das corujas encerrou minha jornada. Recomeçamos? Seus estudos estão intactos.";
+        ? "Minha jornada terminou pela regra antiga das barras. Agora posso voltar e descansar sem esse risco."
+        : "Passaram quatro dias completos sem progresso. Vamos voltar juntos? Seus estudos estão salvos.";
     } else if (outcome.equals("PARTIAL")) {
       mood = "neutral";
       label = "Neutro";
       message =
-        "Já saiu progresso! Minhas penas aprovaram com ressalvas. Complete as metas e eu libero o escândalo da vitória.";
+        "Já avançamos hoje! Que tal mais um passo para completar as metas?";
     } else if (outcome.equals("COMPLETE")) {
       mood =
         streak >= 30
@@ -166,17 +169,17 @@ public class PetCarePolicy {
       mood = LocalTime.now(clock).getHour() < 12 ? "sad" : "angry";
       label = mood.equals("sad") ? "Triste" : "Irritado";
       message =
-        "Três dias sem estudo. Estou a UMA página de abrir um sindicato das penas! Estude hoje: outro dia vazio encerra minha vida.";
+        "Já são três dias sem progresso. Registre uma questão ou um pouco de estudo hoje para manter nossa jornada.";
     } else if (pet.missedDays == 2) {
       mood = "tired";
       label = "Cansado";
       message =
-        "Dois dias sem progresso. Meu cérebro virou purê de apostila. Vamos registrar um estudo antes que eu vire decoração.";
+        "Dois dias de pausa. Uma questão hoje já interrompe a sequência de faltas.";
     } else if (pet.missedDays == 1) {
       mood = "hungry";
       label = "Com fome";
       message =
-        "Ontem o estudo evaporou! Meu estômago está tentando resolver questões sozinho. Faça um pouco hoje e me dê uma pizza.";
+        "Um dia de pausa faz parte. Vamos recomeçar com uma questão hoje?";
     } else {
       mood = "neutral";
       label = "Neutro";
@@ -207,6 +210,8 @@ public class PetCarePolicy {
       pet.careStartedAt,
       pet.deathCount + (pet.diedAt == null ? 1 : 0),
       pet.previousLifeXp,
+      !pet.freeRevivalUsed,
+      today.equals(pet.studyBonusDate) ? pet.studyBonusPoints : 0,
       revival(pet, days, today)
     );
   }

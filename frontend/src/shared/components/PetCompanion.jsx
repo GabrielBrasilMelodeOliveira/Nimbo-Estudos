@@ -320,13 +320,10 @@ export default function PetCompanion({
                       {pet.vitals?.restHint}
                     </Typography>
                   )}
-                  {pet.vitals?.criticalUntil && (
-                    <Alert severity="error" sx={{ py: 0 }}>
-                      Barra zerada: cuide antes de{" "}
-                      {new Date(pet.vitals.criticalUntil).toLocaleString(
-                        "pt-BR",
-                      )}
-                      .
+                  {pet.vitals?.exhausted && (
+                    <Alert severity="info" sx={{ py: 0 }}>
+                      Uma barra zerou. A coruja pode se recuperar com estudo ou
+                      cuidados.
                     </Alert>
                   )}
                 </>

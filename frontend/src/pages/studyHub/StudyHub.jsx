@@ -13,6 +13,7 @@ import { useFocusTimer } from "../../shared/hooks/FocusTimerContext.jsx";
 import { recall, remember } from "./preferences.js";
 import { adaptivePlan } from "../../shared/utils/adaptivePlan.js";
 import SessionSummary from "./components/SessionSummary.jsx";
+import SessionTopics from "./components/SessionTopics.jsx";
 import SessionBar from "./components/SessionBar.jsx";
 import Library from "./components/Library.jsx";
 import Tools from "./components/Tools.jsx";
@@ -33,13 +34,15 @@ export default function StudyHub({
   const topics = data.topics || [];
   const queue = useMemo(() => adaptivePlan(data).queue, [data]);
   const activeIds = timer.active
-    ? timer.topic
+    ? timer.topic && !timer.grouped
       ? [timer.topic.id]
       : timer.clock.topicIds
     : [];
+  const [selection, setSelection] = useState(activeIds);
   const [choice, setChoice] = useState(() =>
     String(
       focusTopicId ||
+        (timer.active && timer.topic?.id) ||
         activeIds[0] ||
         timer.tally.topicId ||
         recall("topic") ||
@@ -51,6 +54,28 @@ export default function StudyHub({
     topics.find((t) => String(t.id) === choice) || queue[0]?.topic || topics[0];
   const block = queue.find((b) => b.topicId === topic?.id);
   const [initialKind, setInitialKind] = useState(studyOptions.studyKind);
+  const sameDiscipline = useMemo(
+    () => topics.filter((t) => t.discipline.id === topic?.discipline.id),
+    [topics, topic?.discipline.id],
+  );
+  const draftIds = selection.filter((id) =>
+    sameDiscipline.some((t) => t.id === id),
+  );
+  const ids = timer.active
+    ? activeIds
+    : draftIds.includes(topic?.id)
+      ? draftIds
+      : [topic?.id];
+  const bound = ids.includes(topic?.id);
+  const mode = timer.active
+    ? timer.clock.kind
+    : (initialKind || block?.studyKind) === "QUESTIONS"
+      ? "QUESTIONS"
+      : "THEORY";
+  useEffect(() => {
+    if (timer.grouped && bound && topic?.id !== timer.topic?.id)
+      timer.changeQuestionTopic(topic.id);
+  }, [timer.grouped, bound, topic?.id, timer.topic?.id]);
   const [panel, changePanel] = useState(studyOptions.panel || "notes");
   const setPanel = useCallback(
     (next) => {
@@ -78,7 +103,10 @@ export default function StudyHub({
       </Paper>
     );
   const pick = (t, kind) => {
-    setInitialKind(kind);
+    if (kind || !ids.includes(t.id)) {
+      setInitialKind(kind);
+      if (!timer.active) setSelection([]);
+    } else if (!timer.active) setInitialKind(mode);
     setChoice(String(t.id));
   };
   return (
@@ -158,8 +186,27 @@ export default function StudyHub({
           <TopicLinks topic={topic} navigate={navigate} current="hub" />
         </Stack>
       </Stack>
+      {bound && (
+        <SessionTopics
+          key={topic.discipline.id}
+          topic={topic}
+          topics={sameDiscipline}
+          ids={ids}
+          counts={timer.clock.questionCounts}
+          questions={mode === "QUESTIONS"}
+          busy={working || timer.saving}
+          pick={pick}
+          apply={(values) => {
+            const current = values.includes(topic.id) ? topic.id : values[0];
+            if (timer.active) timer.editSessionTopics(values, current);
+            setSelection(values);
+            setInitialKind(mode);
+            setChoice(String(current));
+          }}
+        />
+      )}
       <SessionBar
-        key={topic.id + ":" + (initialKind || "")}
+        key={topic.id}
         {...{
           data,
           topic,
@@ -167,7 +214,10 @@ export default function StudyHub({
           working,
           action,
           pick,
-          initialKind,
+          mode,
+          setMode: setInitialKind,
+          ids,
+          bound,
           navigate,
         }}
       />

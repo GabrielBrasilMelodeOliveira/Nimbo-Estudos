@@ -135,6 +135,15 @@ class PetInteractionTest {
       new PetVitalCare(clock),
       clock
     );
+    var free = service.revive(1L);
+    assertTrue(pet.freeRevivalUsed);
+    assertFalse(
+      ((PetCarePolicy.CareView) free.get("care")).freeRevivalAvailable()
+    );
+    assertEquals(850, pet.xp);
+    assertEquals(80, pet.bond);
+    assertEquals(0, pet.revivalCharges);
+    pet.diedAt = LocalDate.now(clock);
     assertThrows(IllegalArgumentException.class, () -> service.revive(1L));
     assertNotNull(pet.diedAt);
     pet.revivalCharges = 2;

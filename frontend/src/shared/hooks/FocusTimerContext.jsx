@@ -1,3 +1,4 @@
+import { groupTally } from "../utils/questionGroups.js";
 import { recordTheory } from "../utils/studyTime.js";
 import { createAccountSessionStorage } from "../utils/accountStorage.js";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
@@ -68,7 +69,7 @@ export function useQuestionTally(persist = false) {
   };
 }
 export function FocusTimerProvider({ data, action, working, children }) {
-  const tally = useQuestionTally(true);
+  const standalone = useQuestionTally(true);
   const [lastSession, setLastSession] = useState(null);
   const [sessionStorage] = useState(createAccountSessionStorage);
   const [clock, setClock] = useState(() => restoreFocus(sessionStorage));
@@ -82,6 +83,9 @@ export function FocusTimerProvider({ data, action, working, children }) {
   const running = clock.runningSince !== null;
   const seconds = Math.floor(elapsedMilliseconds(clock, now) / 1000);
   const active = running || clock.elapsedMs > 0;
+  const grouped =
+    active && clock.kind === "QUESTIONS" && !!clock.questionCounts;
+  const tally = grouped ? groupTally(clock, setClock) : standalone;
   const topic =
     clock.kind === "QUESTIONS" &&
     data.topics?.find((item) => String(item.id) === clock.topicId);
@@ -91,6 +95,28 @@ export function FocusTimerProvider({ data, action, working, children }) {
   const topics = (data.topics || []).filter(
     (item) => item.discipline.id === discipline?.id,
   );
+  function beginGroup(ids) {
+    if (!standalone.total || !ids.includes(standalone.topicId)) return {};
+    const { correct, wrong, topicId } = standalone;
+    standalone.clear();
+    return { [topicId]: { correct, wrong } };
+  }
+  function changeQuestionTopic(id) {
+    if (grouped && clock.topicIds.includes(id))
+      setClock((current) => ({ ...current, topicId: String(id) }));
+  }
+  function editSessionTopics(ids, currentId) {
+    if (!active || saving || recordOpen || !ids.length) return;
+    if (clock.kind === "THEORY") return selectTopics(ids);
+    if (!grouped && ids.length === 1 && ids[0] === topic?.id) return;
+    const questionCounts = grouped ? clock.questionCounts : beginGroup(ids);
+    setClock((current) => ({
+      ...current,
+      topicIds: ids,
+      topicId: String(currentId),
+      questionCounts,
+    }));
+  }
   function selectTopics(topicIds) {
     setClock((current) => ({ ...current, topicIds }));
   }
@@ -113,7 +139,7 @@ export function FocusTimerProvider({ data, action, working, children }) {
         ? current
         : { ...current, ...selection },
     );
-  const startBlock = (block) => {
+  const startBlock = (block, ids = [block.topicId]) => {
     if (active || saving || working || recordOpen || !block.topic?.discipline)
       return;
     const timestamp = Date.now();
@@ -123,7 +149,10 @@ export function FocusTimerProvider({ data, action, working, children }) {
       ...freshFocus(),
       kind: questions ? "QUESTIONS" : "THEORY",
       topicId: questions ? String(block.topicId) : "",
-      topicIds: questions ? [] : [block.topicId],
+      topicIds: questions && ids.length === 1 ? [] : ids,
+      ...(questions && ids.length > 1
+        ? { questionCounts: beginGroup(ids) }
+        : {}),
       disciplineId: String(block.topic.discipline.id),
       runningSince: timestamp,
       studyDate: studyDay(data),
@@ -174,7 +203,7 @@ export function FocusTimerProvider({ data, action, working, children }) {
       kind: current.kind,
       disciplineId: current.disciplineId,
       topicId: current.topicId,
-      topicIds: current.topicIds,
+      topicIds: current.kind === "THEORY" ? current.topicIds : [],
     }));
     setNow(Date.now());
   };
@@ -197,7 +226,7 @@ export function FocusTimerProvider({ data, action, working, children }) {
     openRecord();
   }
   function finish() {
-    if (topic && tally.total && tally.topicId === topic.id) {
+    if (!grouped && topic && tally.total && tally.topicId === topic.id) {
       finishWithCount(tally.total, tally.correct, tally.clear);
     } else openRecord();
   }
@@ -211,7 +240,7 @@ export function FocusTimerProvider({ data, action, working, children }) {
       ids.map((id) => data.topics.find((t) => t.id === id)).filter(Boolean),
     );
   }
-  const save = async (event) => {
+  const save = async (event, rows) => {
     event.preventDefault();
     if (savingReference.current || working) return;
     const durationSeconds = Math.floor(elapsedMilliseconds(clock) / 1000);
@@ -219,7 +248,9 @@ export function FocusTimerProvider({ data, action, working, children }) {
       !discipline ||
       durationSeconds < 1 ||
       (clock.kind === "THEORY" && durationSeconds < clock.topicIds.length) ||
+      (grouped && (!rows?.length || rows.length > durationSeconds)) ||
       (clock.kind === "QUESTIONS" &&
+        !grouped &&
         (!topic ||
           !result.correct.trim() ||
           Number(result.total) < 1 ||
@@ -231,34 +262,56 @@ export function FocusTimerProvider({ data, action, working, children }) {
     setSaving(true);
     try {
       const questionSession = clock.kind === "QUESTIONS";
-      const success = questionSession
+      const success = grouped
         ? await action(
-            "questions",
+            "questions/split",
             "POST",
             {
-              topicId: topic.id,
-              total: Number(result.total),
-              correct: Number(result.correct),
-              notes: result.notes,
+              disciplineId: discipline.id,
               date: clock.studyDate || studyDay(data),
               durationSeconds,
+              results: rows,
             },
-            "Sessão registrada! Bom trabalho.",
+            "Tempo e resultados registrados por assunto.",
           )
-        : await recordTheory(action, {
-            disciplineId: discipline.id,
-            topicIds: clock.topicIds,
-            studyDate: clock.studyDate || studyDay(data),
-            durationSeconds,
-          });
+        : questionSession
+          ? await action(
+              "questions",
+              "POST",
+              {
+                topicId: topic.id,
+                total: Number(result.total),
+                correct: Number(result.correct),
+                notes: result.notes,
+                date: clock.studyDate || studyDay(data),
+                durationSeconds,
+              },
+              "Sessão registrada! Bom trabalho.",
+            )
+          : await recordTheory(action, {
+              disciplineId: discipline.id,
+              topicIds: clock.topicIds,
+              studyDate: clock.studyDate || studyDay(data),
+              durationSeconds,
+            });
       if (success) {
         setLastSession({
-          topicIds: questionSession ? [topic.id] : clock.topicIds,
+          topicIds: grouped
+            ? rows.map((row) => row.topicId)
+            : questionSession
+              ? [topic.id]
+              : clock.topicIds,
+          errorsByTopic: grouped
+            ? Object.fromEntries(
+                rows.map((row) => [row.topicId, row.total - row.correct]),
+              )
+            : null,
           durationSeconds,
           date: clock.studyDate || studyDay(data),
-          errors: questionSession
-            ? Number(result.total) - Number(result.correct)
-            : 0,
+          errors:
+            questionSession && !grouped
+              ? Number(result.total) - Number(result.correct)
+              : 0,
         });
         counterTransfer.current?.onSaved();
         counterTransfer.current = null;
@@ -277,6 +330,9 @@ export function FocusTimerProvider({ data, action, working, children }) {
       value={{
         clock,
         tally,
+        grouped,
+        changeQuestionTopic,
+        editSessionTopics,
         lastSession,
         dismissSession: () => setLastSession(null),
         seconds,

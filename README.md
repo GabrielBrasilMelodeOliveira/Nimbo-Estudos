@@ -1,6 +1,6 @@
-# Nimbo 5.24.0 — Estudos integrados
+# Nimbo 5.25.0 — Estudos integrados
 
-A versão **5.24.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
+A versão **5.25.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
 
 ```bash
 git switch main
@@ -11,11 +11,20 @@ docker compose ps
 
 Recarregue a página após a reconstrução. Apenas `git pull` não substitui o frontend que já está no container. Os volumes existentes são preservados.
 
+## 5.25.0 — Pausas, recuperação e sessões com vários assuntos
+
+- **Volta gratuita.** Cada coruja tem uma ressurreição gratuita, inclusive se já estava morta. No painel do Nimbo ou em **Meu Nimbo**, escolha **Reviver grátis → Confirmar volta gratuita**. A coruja mantém XP, nível, vínculo, acessórios e cargas de ressurreição. O presente vale uma vez por coruja, mesmo que ela recomece outra vida.
+- **Uma pausa é segura.** Barras zeradas causam cansaço recuperável. A vida só termina após quatro dias completos seguidos sem progresso nas metas. O fechamento diário segue o horário de Fortaleza.
+- **O estudo ajuda nos cuidados.** O primeiro progresso do dia recupera até 20 pontos em cada barra da coruja ativa. Completar as metas recupera mais 20, respeitando o limite de cada barra. Se as metas forem completadas de uma vez, a recompensa é de até 40 pontos por barra.
+- **Central de estudos.** Abra um assunto e clique em **Adicionar assuntos**. Selecione outros temas da mesma disciplina e clique em **Aplicar seleção**. Use **Editar assuntos** para ajustar a lista durante o estudo. Clique nos nomes para alternar entre materiais, anotações, flashcards, erros e histórico sem parar o cronômetro.
+- **Teoria.** Confira a divisão igual do tempo ao finalizar e atualize a assimilação de cada assunto. Os segundos restantes vão para os primeiros assuntos selecionados.
+- **Questões.** Inicie a sessão e selecione o assunto antes de marcar acertos e erros. Ao finalizar, confira ou preencha o resultado de cada tema. Só os assuntos preenchidos recebem uma parte do tempo. O Nimbo registra os resultados juntos e calcula o XP uma vez para a sessão.
+
 ## 5.24.0 — Ressurreição e evolução da coruja
 
 - **Ressurreição.** Cada coruja ganha uma carga após cinco dias seguidos com progresso parcial ou completo nas metas diárias. As próximas exigem dez dias seguidos cada. Sem interrupções, você ganha cargas nos dias 5, 15, 25 e assim por diante. A atualização considera os registros da vida atual. Um dia encerrado sem progresso ou uma morte zera a contagem em andamento e preserva as cargas.
 - **Volta à vida.** Acompanhe o saldo no painel flutuante ou em **Meu Nimbo**. Depois de uma morte, escolha **Ressuscitar → Usar 1 carga** para manter XP, nível e vínculo, ou **Recomeçar uma vida** para voltar ao nível 1 sem gastar uma carga. As barras recomeçam com 80 pontos.
-- **Resistência.** Até o nível 21, subir de nível acrescenta um ponto ao saldo e ao limite de cada barra. O limite vai de 100 a 120 pontos. A saciedade cheia dura de 25 a 30 horas com a coruja ativa e acordada. A crise ainda dura 12 horas e quatro dias consecutivos sem progresso encerram a vida.
+- **Resistência.** Até o nível 21, subir de nível acrescenta um ponto ao saldo e ao limite de cada barra. O limite vai de 100 a 120 pontos. Com o desgaste da versão 5.25.0, a saciedade cheia dura de 50 a 60 horas com a coruja ativa e acordada.
 - **Guarda-roupa.** Em **Meu Nimbo → Personalizar coruja**, procure capuz de urso, chapéu de detetive, chifres de marfim, lança de cristal, maça de fogo, lâmina elétrica, lanterna de vigília, grimório azul, chama esmeralda e escudo de caveira. O catálogo de pixel art agora reúne 101 peças.
 
 ## Como as áreas trabalham juntas
@@ -126,7 +135,7 @@ Recursos da versão 5.15.0 preservados:
 - **Treino de 30 minutos:** óculos e livro animados, progresso confirmado no servidor a cada 15 segundos, recompensa única de 20 pontos e preparo cheio. A aba precisa permanecer visível; fechar, minimizar, trocar para outro site ou perder conexão pausa a contagem. Voltar retoma o tempo já confirmado. Recarregar e abrir várias abas não multiplicam a recompensa.
 - **Pizza:** animação de 12 segundos, saciedade cheia e +25 de energia. Intervalo de quatro horas entre refeições.
 - **Sono de oito horas:** liberado após treinar e comer desde o último sono. Continua offline, preserva as barras enquanto dorme e termina com energia cheia, saciedade mínima de 60 pontos, preparo mínimo de 70 pontos e +10 pontos. Treino/sono concluídos geram aviso de sucesso e comemoração.
-- **Desafio vital:** saciedade cai 4 pontos/h, energia 3 e preparo 2 enquanto o companheiro está ativo e acordado, inclusive offline. O recomendado é manter as três em pelo menos 35 pontos. Uma barra zerada inicia uma crise de 12 horas; recuperar todas para acima de zero ou iniciar o sono encerra a crise. Sem recuperação, a vida termina. Companheiros em reserva preservam os sinais vitais.
+- **Cuidados.** Enquanto a coruja está ativa e acordada, a saciedade cai 2 pontos por hora, a energia 1,5 e o preparo 1, inclusive fora do site. Uma barra zerada causa cansaço. O sono e a reserva pausam o desgaste.
 - **Regras diárias mantidas para toda a coleção:** 1 dia encerrado sem progresso dá fome; 2, cansaço; 3, tristeza pela manhã/irritação à tarde; o 4º causa morte. Cuidados não substituem estudo. Recomeçar preserva estudos, aparência, recordes e pontos de cuidado, mas reinicia o XP daquela vida.
 - **Recompensas de cuidado:** títulos em 30, 100, 300 e 600 pontos, exibidos em Meu Nimbo, além do histórico de ciclos completos. O próximo treino fica disponível oito horas após concluir o anterior.
 

@@ -6,6 +6,12 @@ import { nextPlannedDiscipline } from "./dailyPlanning.js";
 export function companionPrompt(pet, data = {}) {
   const vitals = pet?.vitals;
   if (pet?.care?.dead) return { text: pet.message };
+  if (pet?.care?.missedDays >= 3 && !pet.care.studyBonusToday)
+    return {
+      text: pet.message,
+      page: "cycle",
+      link: "Estudar antes do fechamento do dia",
+    };
   if (vitals?.activity === "SLEEPING")
     return {
       text: "Zzz… quem mexer no meu cobertor vai revisar o edital INTEIRO. Volto em oito horas, mesmo se você sair.",
@@ -20,9 +26,11 @@ export function companionPrompt(pet, data = {}) {
     return {
       text: "PIZZA! Uma fatia para mim, outra para mim e a última também. Energia entrando, drama diminuindo.",
     };
-  if (vitals?.criticalUntil)
+  if (vitals?.exhausted && !pet?.care?.studyBonusToday)
     return {
-      text: "ALERTA VERMELHO NAS PENAS! Uma barra zerou. Tenho 12 horas desde o início da crise para sair dessa. Cuide de mim agora.",
+      text: "Que tal uma questão para retomar? O primeiro progresso de hoje recupera até 20 pontos em cada barra.",
+      page: data.topics?.length ? "hub" : "cycle",
+      link: "Voltar a estudar",
     };
   if (vitals?.satiety < 35)
     return {
@@ -35,12 +43,6 @@ export function companionPrompt(pet, data = {}) {
   if (vitals?.readiness < 35)
     return {
       text: "Meu preparo está derretendo! Me coloque para treinar: 30 minutos de óculos e livro. Nada de fugir da aba.",
-    };
-  if (pet?.care?.missedDays >= 3)
-    return {
-      text: pet.message,
-      page: "cycle",
-      link: "Estudar antes do fechamento do dia",
     };
   const today = studyDay(data);
   const reviews = (data.reviews || []).filter(
