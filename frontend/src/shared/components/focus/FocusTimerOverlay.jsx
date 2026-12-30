@@ -16,25 +16,25 @@ export default function FocusTimerOverlay({ page, navigate, working, action }) {
     <>
       {timer.active && page !== "hub" && page !== timerPage && (
         <Paper
+          className="active-timer"
           role="region"
           aria-label="Cronômetro em andamento"
-          elevation={6}
+          elevation={0}
           sx={{
-            position: "fixed",
-            bottom: "max(12px, env(safe-area-inset-bottom))",
-            left: "calc(var(--sidebar-width, 0px) + 12px)",
-            zIndex: 1150,
-            p: 1.5,
-            width: "min(620px, calc(100% - var(--sidebar-width, 0px) - 24px))",
-            maxHeight: "45dvh",
-            overflowY: "auto",
-            border: "1px solid",
+            bgcolor: "action.hover",
+            borderBottom: 1,
             borderColor: "divider",
+            borderRadius: 0,
+            px: { xs: 1, sm: 3 },
+            py: 0.75,
+            flexShrink: 0,
+            maxHeight: "30dvh",
+            overflowY: "auto",
           }}
         >
           <Stack
             direction="row"
-            sx={{ gap: 1.5, alignItems: "center", flexWrap: "wrap" }}
+            sx={{ gap: 1, alignItems: "center", flexWrap: "wrap" }}
           >
             <Button
               sx={{

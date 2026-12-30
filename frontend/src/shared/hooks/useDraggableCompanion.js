@@ -22,7 +22,9 @@ function viewportSize() {
       : 0;
   const clockBounds = floatingClock()?.getBoundingClientRect();
   const bottomInset =
-    window.innerWidth < 1024 && clockBounds?.height > 0
+    window.innerWidth < 1024 &&
+    clockBounds?.height > 0 &&
+    !floatingClock()?.closest(".workspace-frame")
       ? Math.max(0, window.innerHeight - clockBounds.top + 8)
       : 0;
   return {
@@ -57,7 +59,11 @@ function savePosition(position) {
   }
 }
 
-export function useDraggableCompanion(onExpand, reserveBottom = 0) {
+export function useDraggableCompanion(
+  onExpand,
+  reserveBottom = 0,
+  undock = null,
+) {
   const [viewport, setViewport] = useState(viewportSize);
   const [savedPosition, setPosition] = useState(() =>
     readPosition(viewportSize()),
@@ -138,11 +144,12 @@ export function useDraggableCompanion(onExpand, reserveBottom = 0) {
       onPointerDown: (event) => {
         if (event.button !== 0 || event.isPrimary === false) return;
         ignoreClick.current = false;
+        const rect = event.currentTarget.getBoundingClientRect();
         gesture.current = {
           pointerId: event.pointerId,
           clientX: event.clientX,
           clientY: event.clientY,
-          start: position,
+          start: undock ? { x: rect.left, y: rect.top } : position,
           position,
           moved: false,
         };
@@ -154,6 +161,7 @@ export function useDraggableCompanion(onExpand, reserveBottom = 0) {
         const deltaX = event.clientX - current.clientX;
         const deltaY = event.clientY - current.clientY;
         if (!current.moved && Math.hypot(deltaX, deltaY) < 6) return;
+        if (!current.moved) undock?.();
         current.moved = true;
         current.position = clampFloatingPosition(
           { x: current.start.x + deltaX, y: current.start.y + deltaY },
@@ -183,8 +191,13 @@ export function useDraggableCompanion(onExpand, reserveBottom = 0) {
         if (!moves[event.key]) return;
         event.preventDefault();
         const [deltaX, deltaY] = moves[event.key];
+        const rect = event.currentTarget.getBoundingClientRect();
+        undock?.();
         const nextPosition = clampFloatingPosition(
-          { x: position.x + deltaX, y: position.y + deltaY },
+          {
+            x: (undock ? rect.left : position.x) + deltaX,
+            y: (undock ? rect.top : position.y) + deltaY,
+          },
           bounds,
         );
         setPosition(nextPosition);

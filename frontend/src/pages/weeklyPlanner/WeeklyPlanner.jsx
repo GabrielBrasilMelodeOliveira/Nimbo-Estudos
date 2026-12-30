@@ -2,7 +2,7 @@ import { studyDay } from "../../shared/utils/adaptivePlan.js";
 import AdaptivePlanner from "../../shared/components/planning/AdaptivePlanner.jsx";
 import DayClosing from "../../shared/sections/dayClosing/DayClosing.jsx";
 import DailyStudyPlan from "./components/DailyStudyPlan.jsx";
-import { Paper, Typography, Stack, TextField, MenuItem } from "@mui/material";
+import { Paper, Stack, TextField, MenuItem } from "@mui/material";
 import { AgendaDay } from "./sections/AgendaDay.jsx";
 import { WeekBoard } from "./sections/WeekBoard.jsx";
 import AssimilationPicker from "../../shared/components/AssimilationPicker.jsx";
@@ -127,6 +127,7 @@ export default function WeeklyPlanner({ data, action, working, navigate }) {
           aria-label="Visualização"
         >
           <Button
+            aria-pressed={mode === "week"}
             className={mode === "week" ? "selected" : ""}
             onClick={() => chooseView("week")}
             type="button"
@@ -134,6 +135,7 @@ export default function WeeklyPlanner({ data, action, working, navigate }) {
             <CalendarRange size={17} /> Semana
           </Button>
           <Button
+            aria-pressed={mode === "month"}
             className={mode === "month" ? "selected" : ""}
             onClick={() => chooseView("month")}
             type="button"
@@ -142,6 +144,15 @@ export default function WeeklyPlanner({ data, action, working, navigate }) {
           </Button>
         </div>
         <div className="n55-toolbar-actions">
+          <Button
+            className="btn btn-subtle"
+            onClick={() => {
+              setGoalForm(goalInitial(data, periodType, start));
+              setGoalOpen(true);
+            }}
+          >
+            Editar metas
+          </Button>
           <Button
             className="btn btn-subtle"
             onClick={() => setSuggestionsOpen((x) => !x)}
@@ -158,71 +169,6 @@ export default function WeeklyPlanner({ data, action, working, navigate }) {
           </Button>
         </div>
       </div>
-      <section
-        className="n55-summary"
-        aria-label="Metas e resultados do período"
-      >
-        <GoalStat
-          label="Horas estudadas"
-          actual={+(metrics.seconds / 3600).toFixed(1)}
-          target={+(targetMinutes / 60).toFixed(1)}
-          unit="h"
-          completed={targetMinutes > 0 && metrics.seconds >= targetMinutes * 60}
-          onClick={() => {
-            setGoalForm(goalInitial(data, periodType, start));
-            setGoalOpen(true);
-          }}
-        />
-        <GoalStat
-          label="Questões resolvidas"
-          actual={metrics.questions}
-          target={targetQuestions}
-          onClick={() => {
-            setGoalForm(goalInitial(data, periodType, start));
-            setGoalOpen(true);
-          }}
-        />
-        <GoalStat
-          label="Assuntos estudados"
-          actual={metrics.studiedTopics}
-          target={targetTopics}
-          onClick={() => {
-            setGoalForm(goalInitial(data, periodType, start));
-            setGoalOpen(true);
-          }}
-        />
-        <Paper
-          component="div"
-          variant="outlined"
-          className="n55-goal-stat n55-static"
-        >
-          <span>Revisões realizadas</span>
-          <strong>{metrics.reviewDone}</strong>
-          <small>{metrics.reviewDue} agendadas no período</small>
-        </Paper>
-      </section>
-      <div className="n55-metrics-detail">
-        <span>
-          <b>Teoria</b> {fmtHours(metrics.theorySeconds)}
-        </span>
-        <span>
-          <b>Questões</b> {fmtHours(metrics.questionSeconds)}
-        </span>
-        <span>
-          <b>Estudos planejados</b> {metrics.completedBlocks}/
-          {metrics.plannedBlocks} metas atingidas
-        </span>
-        <Button
-          className="text-link"
-          onClick={() => {
-            setGoalForm(goalInitial(data, periodType, start));
-            setGoalOpen(true);
-          }}
-          type="button"
-        >
-          Editar metas
-        </Button>
-      </div>
       {suggestionsOpen && (
         <AdaptivePlanner
           anchor={anchor}
@@ -233,7 +179,11 @@ export default function WeeklyPlanner({ data, action, working, navigate }) {
           onClose={() => setSuggestionsOpen(false)}
         />
       )}
-      <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
+      <Stack
+        className="agenda-search"
+        direction={{ xs: "column", md: "row" }}
+        spacing={2}
+      >
         <TextField
           size="small"
           label="Buscar atividade"
@@ -252,11 +202,20 @@ export default function WeeklyPlanner({ data, action, working, navigate }) {
           <MenuItem value="PENDING">Pendentes</MenuItem>
           <MenuItem value="DONE">Concluídas</MenuItem>
         </SearchableSelect>
+        <SearchableSelect
+          label="Área"
+          value={area}
+          sx={{ width: { xs: "100%", md: 220 } }}
+          onChange={(e) => setArea(e.target.value)}
+        >
+          <option value="ALL">Todas</option>
+          {Object.entries(CATEGORIES).map(([key, value]) => (
+            <option key={key} value={key}>
+              {value.name}
+            </option>
+          ))}
+        </SearchableSelect>
       </Stack>
-      <Typography variant="caption" color="text.secondary">
-        Arraste as atividades pendentes para outro dia ou use Mover. Planeje até
-        duas disciplinas em cada dia.
-      </Typography>
       <Paper component="section" variant="outlined" className="n55-calendar">
         <div className="n55-calendar-head">
           <div className="n55-date-nav">
@@ -289,21 +248,6 @@ export default function WeeklyPlanner({ data, action, working, navigate }) {
               Hoje
             </Button>
           </div>
-          <label className="n55-area">
-            Área{" "}
-            <SearchableSelect
-              value={area}
-              sx={{ width: 200 }}
-              onChange={(e) => setArea(e.target.value)}
-            >
-              <option value="ALL">Todas</option>
-              {Object.entries(CATEGORIES).map(([key, value]) => (
-                <option key={key} value={key}>
-                  {value.name}
-                </option>
-              ))}
-            </SearchableSelect>
-          </label>
         </div>
         {mode === "month" ? (
           <div className="n55-month-scroll">
@@ -388,6 +332,71 @@ export default function WeeklyPlanner({ data, action, working, navigate }) {
           />
         )}
       </Paper>
+      <details className="period-goals">
+        <summary>
+          Metas e resultados {mode === "week" ? "da semana" : "do mês"}
+          <span>
+            {fmtHours(metrics.seconds)} · {metrics.questions} questões
+          </span>
+        </summary>
+        <section
+          className="n55-summary"
+          aria-label="Metas e resultados do período"
+        >
+          <GoalStat
+            label="Horas estudadas"
+            actual={+(metrics.seconds / 3600).toFixed(1)}
+            target={+(targetMinutes / 60).toFixed(1)}
+            unit="h"
+            completed={
+              targetMinutes > 0 && metrics.seconds >= targetMinutes * 60
+            }
+            onClick={() => {
+              setGoalForm(goalInitial(data, periodType, start));
+              setGoalOpen(true);
+            }}
+          />
+          <GoalStat
+            label="Questões resolvidas"
+            actual={metrics.questions}
+            target={targetQuestions}
+            onClick={() => {
+              setGoalForm(goalInitial(data, periodType, start));
+              setGoalOpen(true);
+            }}
+          />
+          <GoalStat
+            label="Assuntos estudados"
+            actual={metrics.studiedTopics}
+            target={targetTopics}
+            onClick={() => {
+              setGoalForm(goalInitial(data, periodType, start));
+              setGoalOpen(true);
+            }}
+          />
+          <Paper
+            component="div"
+            variant="outlined"
+            className="n55-goal-stat n55-static"
+          >
+            <span>Revisões realizadas</span>
+            <strong>{metrics.reviewDone}</strong>
+            <small>{metrics.reviewDue} agendadas no período</small>
+          </Paper>
+        </section>
+        <div className="n55-metrics-detail">
+          <span>
+            <b>Teoria</b> {fmtHours(metrics.theorySeconds)}
+          </span>
+          <span>
+            <b>Questões</b> {fmtHours(metrics.questionSeconds)}
+          </span>
+          <span>
+            <b>Estudos planejados</b> {metrics.completedBlocks}/
+            {metrics.plannedBlocks} metas atingidas
+          </span>
+        </div>
+      </details>
       <DayClosing data={data} action={action} working={working} />
       {selectedDay && (
         <Modal title={dateBR(selectedDay)} onClose={() => setSelectedDay(null)}>

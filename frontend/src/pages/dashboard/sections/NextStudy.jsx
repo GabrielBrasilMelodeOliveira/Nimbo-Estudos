@@ -1,3 +1,4 @@
+import StudyLandscape from "../../../shared/components/StudyLandscape.jsx";
 import { useState, useMemo } from "react";
 import { Button, Box, Paper, Stack, Typography } from "@mui/material";
 import { ArrowRight, CalendarDays, Timer } from "lucide-react";
@@ -8,16 +9,14 @@ import AdaptivePlanner, {
   emptyReason,
 } from "../../../shared/components/planning/AdaptivePlanner.jsx";
 import TopicLinks from "../../../shared/components/TopicLinks.jsx";
-import { fmtHours, fmtTimer } from "../../../shared/utils/utils.js";
+import { fmtHours } from "../../../shared/utils/utils.js";
 
 export default function NextStudy({
   data,
   navigate,
   action,
   working,
-  greet,
   plannedDiscipline,
-  pendingCards,
 }) {
   const timer = useOptionalFocusTimer();
   const today = studyDay(data);
@@ -48,108 +47,116 @@ export default function NextStudy({
     navigate(data.topics?.length ? "weekly" : "edital");
   };
   return (
-    <Paper
-      component="section"
-      variant="outlined"
-      className="ux-home-focus"
-      aria-label="Próximo passo de estudo"
-    >
-      <div className="ux-home-focus-top">
-        <span className="ux-kicker">{greet} · Seu próximo passo</span>
-        <span className="ux-focus-reason">
+    <div className="next-layout">
+      <Paper
+        component="section"
+        variant="outlined"
+        className="ux-home-focus"
+        aria-label="Próximo passo de estudo"
+      >
+        <StudyLandscape />
+        <div className="ux-home-focus-top">
+          <span className="ux-kicker">
+            {active ? "Sessão de estudo" : "Seu próximo passo"}
+          </span>
+          <span className="ux-focus-reason">
+            {active
+              ? timer.running
+                ? "Em andamento"
+                : "Pausado"
+              : selected
+                ? [
+                    blockType(selected),
+                    selected.durationMinutes
+                      ? selected.durationMinutes + " min"
+                      : null,
+                    selected.targetQuestions
+                      ? selected.targetQuestions + " questões"
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")
+                : fallback
+                  ? "Planejado para hoje"
+                  : "Plano adaptativo"}
+          </span>
+        </div>
+        <h2>
           {active
-            ? (timer.running ? "Em andamento" : "Pausado") +
-              " · " +
-              fmtTimer(timer.seconds)
+            ? topic?.title || timer.discipline?.name
+            : selected?.topic.title ||
+              fallback?.name ||
+              (!data.topics?.length
+                ? "Pronto para começar?"
+                : plan.goal && plan.done >= plan.goal
+                  ? "Meta semanal atingida!"
+                  : "Sem novos blocos para hoje")}
+        </h2>
+        <p>
+          {active
+            ? [
+                topic && timer.discipline?.name,
+                timer.clock.kind === "QUESTIONS" ? "Questões" : "Teoria",
+                timer.clock.topicIds.length > 1 &&
+                  timer.clock.topicIds.length + " assuntos",
+              ]
+                .filter(Boolean)
+                .join(" · ")
             : selected
-              ? [
-                  blockType(selected),
-                  selected.durationMinutes
-                    ? selected.durationMinutes + " min"
-                    : null,
-                  selected.targetQuestions
-                    ? selected.targetQuestions + " questões"
-                    : null,
-                ]
+              ? [selected.topic.discipline?.name, selected.reason]
                   .filter(Boolean)
                   .join(" · ")
               : fallback
-                ? "Planejado para hoje"
-                : "Plano adaptativo"}
-        </span>
-      </div>
-      <h2>
-        {active
-          ? topic?.title || timer.discipline?.name
-          : selected?.topic.title ||
-            fallback?.name ||
-            (!data.topics?.length
-              ? "Pronto para começar?"
-              : plan.goal && plan.done >= plan.goal
-                ? "Meta semanal atingida!"
-                : "Sem novos blocos para hoje")}
-      </h2>
-      <p>
-        {active
-          ? timer.discipline?.name +
-            " · Seu tempo fica salvo ao navegar pelo Nimbo."
-          : selected
-            ? [selected.topic.discipline?.name, selected.reason]
-                .filter(Boolean)
-                .join(" · ")
-            : fallback
-              ? "Disciplina escolhida na sua agenda."
-              : plan.suggestions.length
-                ? "Confira os próximos dias no plano adaptativo."
-                : emptyReason(data, plan, today)}
-      </p>
-      <div className="ux-home-focus-actions">
-        <Button className="btn btn-primary" onClick={launch} disabled={working}>
-          <Timer size={17} />
-          {active
-            ? "Voltar ao cronômetro"
-            : selected
-              ? "Iniciar próximo estudo"
-              : fallback
-                ? "Estudar esta disciplina"
-                : data.topics?.length
-                  ? "Ver agenda"
-                  : "Abrir meu edital"}{" "}
-          <ArrowRight size={16} />
-        </Button>
-        <Button className="btn btn-subtle" onClick={() => setOpen(true)}>
-          <CalendarDays size={17} />
-          Plano adaptativo
-        </Button>
-        {pendingCards?.total > 0 && (
+                ? "Disciplina escolhida na sua agenda."
+                : plan.suggestions.length
+                  ? "Confira os próximos dias no plano adaptativo."
+                  : emptyReason(data, plan, today)}
+        </p>
+        <div className="ux-home-focus-actions">
           <Button
-            className="btn btn-subtle"
-            onClick={() => navigate("flashcards")}
+            className="btn btn-primary"
+            onClick={launch}
+            disabled={working}
           >
-            Revisar flashcards ({pendingCards.total})
+            <Timer size={17} />
+            {active
+              ? "Voltar ao cronômetro"
+              : selected
+                ? "Iniciar próximo estudo"
+                : fallback
+                  ? "Estudar esta disciplina"
+                  : data.topics?.length
+                    ? "Ver agenda"
+                    : "Abrir meu edital"}{" "}
+            <ArrowRight size={16} />
           </Button>
-        )}
-        {ready && <TopicLinks topic={topic} navigate={navigate} />}
-      </div>
+          <Button className="btn btn-subtle" onClick={() => setOpen(true)}>
+            <CalendarDays size={17} />
+            Plano adaptativo
+          </Button>
+          {ready && <TopicLinks topic={topic} navigate={navigate} />}
+        </div>
+      </Paper>
       {!active && plan.queue.length > 1 && (
-        <Box sx={{ mt: 2, pt: 2, borderTop: 1, borderColor: "divider" }}>
+        <Paper component="section" variant="outlined" className="queue-panel">
           <Typography
             component="span"
             variant="subtitle2"
             color="text.secondary"
           >
-            Hoje ·{" "}
+            <strong>Plano de hoje</strong>{" "}
             {fmtHours(
               plan.queue.reduce((sum, b) => sum + b.durationMinutes * 60, 0),
             )}{" "}
             restantes
           </Typography>
-          <Stack direction="row" sx={{ mt: 1, gap: 1, flexWrap: "wrap" }}>
+          <Stack className="queue-items" sx={{ mt: 1, gap: 0.6 }}>
             {plan.queue.map((b, index) => (
               <Button
                 key={b.id || "new-" + b.topicId}
                 size="small"
-                variant={selected === b ? "contained" : "outlined"}
+                variant="text"
+                title={b.topic.title}
                 aria-pressed={selected === b}
                 onClick={() => setChoice(b.id || "new-" + b.topicId)}
                 sx={{ maxWidth: "100%", gap: 1 }}
@@ -160,10 +167,10 @@ export default function NextStudy({
                     overflow: "hidden",
                     textOverflow: "ellipsis",
                     whiteSpace: "nowrap",
-                    maxWidth: 210,
+                    textAlign: "left",
                   }}
                 >
-                  {index + 1}. {b.topic.title}
+                  <b>{index + 1}</b> {b.topic.title}
                 </Box>
                 <Box component="span" sx={{ whiteSpace: "nowrap" }}>
                   {b.durationMinutes
@@ -173,7 +180,7 @@ export default function NextStudy({
               </Button>
             ))}
           </Stack>
-        </Box>
+        </Paper>
       )}
       {open && (
         <AdaptivePlanner
@@ -184,6 +191,6 @@ export default function NextStudy({
           onClose={() => setOpen(false)}
         />
       )}
-    </Paper>
+    </div>
   );
 }

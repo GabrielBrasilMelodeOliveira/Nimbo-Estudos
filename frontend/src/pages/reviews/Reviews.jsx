@@ -43,33 +43,45 @@ export default function Reviews({
     : pendingCards?.total;
   return (
     <div className="view-stack">
-      {dueCards > 0 && (
-        <Button
-          variant="outlined"
-          onClick={() =>
-            navigate(focused ? "hub" : "flashcards", {
-              topicId: focused?.id,
-              panel: "cards",
-            })
-          }
-        >
-          Revisar flashcards ({dueCards})
-        </Button>
-      )}
+      <div className="section-toolbar">
+        <span className="toolbar-info">
+          <CalendarDays size={18} />
+          {due.length ? `${due.length} para revisar` : "Agenda de revisões"}
+        </span>
+        {dueCards > 0 && (
+          <Button
+            variant="outlined"
+            onClick={() =>
+              navigate(focused ? "hub" : "flashcards", {
+                topicId: focused?.id,
+                panel: "cards",
+              })
+            }
+          >
+            Revisar flashcards ({dueCards})
+          </Button>
+        )}
+      </div>
       <TopicScope
         topic={focused}
         navigate={navigate}
         clear={clear}
         current="reviews"
       />
-      <Panel title="Revisões">
+      <Panel>
         <Tabs
           value={tab}
           onChange={(_, value) => setTab(value)}
           variant="scrollable"
           scrollButtons="auto"
           aria-label="Filtrar revisões"
-          sx={{ mb: 2 }}
+          sx={{
+            mb: 2,
+            "& .MuiTab-root": {
+              px: { xs: 0.8, sm: 2 },
+              fontSize: { xs: 12, sm: 14 },
+            },
+          }}
         >
           <Tab value="due" label={`Pendentes (${due.length})`} />
           <Tab value="upcoming" label={`Próximas (${upcoming.length})`} />
@@ -162,6 +174,13 @@ export default function Reviews({
         ) : (
           <Empty
             icon={CalendarDays}
+            description={
+              tab === "due"
+                ? ""
+                : tab === "upcoming"
+                  ? "Ao registrar um estudo, indique quanto assimilou para agendar a revisão."
+                  : "As revisões concluídas aparecerão aqui."
+            }
             title={
               tab === "due"
                 ? "Tudo em dia!"

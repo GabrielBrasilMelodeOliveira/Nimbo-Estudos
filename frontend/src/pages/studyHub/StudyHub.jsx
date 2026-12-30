@@ -91,7 +91,7 @@ export default function StudyHub({
     return (
       <Paper variant="outlined" sx={{ p: 4, textAlign: "center" }}>
         <BookOpen size={32} />
-        <Typography variant="h5" component="h1" sx={{ mt: 1 }}>
+        <Typography variant="h5" component="h2" sx={{ mt: 1 }}>
           Central de estudos
         </Typography>
         <Typography sx={{ mt: 1, mb: 2 }}>
@@ -110,101 +110,106 @@ export default function StudyHub({
     setChoice(String(t.id));
   };
   return (
-    <Stack spacing={2} sx={{ minWidth: 0 }}>
-      <Stack
-        direction="row"
-        sx={{ gap: 2, alignItems: "center", flexWrap: "wrap" }}
-      >
-        <Box sx={{ flex: "1 1 225px" }}>
-          <Typography
-            variant="h5"
-            component="h1"
-            sx={{ fontWeight: 800, letterSpacing: "-.6px" }}
-          >
-            Central de estudos
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.4 }}>
-            {topic.discipline.name}
-          </Typography>
-        </Box>
+    <Stack className="study-workspace" spacing={1.5} sx={{ minWidth: 0 }}>
+      <Box className="subject-tools">
         <Stack
           direction="row"
-          sx={{ gap: 1, alignItems: "center", flex: "2 1 450px", minWidth: 0 }}
-        >
-          <Autocomplete
-            options={topics}
-            value={topic}
-            disableClearable
-            size="small"
-            sx={{ flex: 1, minWidth: 0 }}
-            getOptionKey={(t) => t.id}
-            getOptionLabel={(t) => t.title}
-            isOptionEqualToValue={(a, b) => a.id === b.id}
-            filterOptions={(options, { inputValue }) => {
-              const clean = (v) =>
-                v
-                  .toLocaleLowerCase("pt-BR")
-                  .normalize("NFD")
-                  .replace(/[\u0300-\u036f]/g, "");
-              const terms = clean(inputValue).split(/\s+/);
-              return options.filter((t) => {
-                const text = clean(t.discipline.name + " " + t.title);
-                return terms.every((term) => text.includes(term));
-              });
-            }}
-            noOptionsText="Nenhum assunto encontrado"
-            onChange={(_, t) => pick(t)}
-            renderOption={({ key, ...props }, t) => (
-              <li key={key} {...props}>
-                <div>
-                  <strong>{t.title}</strong>
-                  <Typography variant="body2" color="text.secondary">
-                    {t.discipline.name}
-                  </Typography>
-                </div>
-              </li>
-            )}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Assunto"
-                slotProps={{
-                  ...params.slotProps,
-                  input: {
-                    ...params.slotProps.input,
-                    startAdornment: (
-                      <Search
-                        size={17}
-                        style={{ flexShrink: 0, marginLeft: 5 }}
-                      />
-                    ),
-                  },
-                }}
-              />
-            )}
-          />
-          <TopicLinks topic={topic} navigate={navigate} current="hub" />
-        </Stack>
-      </Stack>
-      {bound && (
-        <SessionTopics
-          key={topic.discipline.id}
-          topic={topic}
-          topics={sameDiscipline}
-          ids={ids}
-          counts={timer.clock.questionCounts}
-          questions={mode === "QUESTIONS"}
-          busy={working || timer.saving}
-          pick={pick}
-          apply={(values) => {
-            const current = values.includes(topic.id) ? topic.id : values[0];
-            if (timer.active) timer.editSessionTopics(values, current);
-            setSelection(values);
-            setInitialKind(mode);
-            setChoice(String(current));
+          sx={{
+            gap: 1.5,
+            alignItems: "center",
+            flexWrap: "wrap",
+            flex: 1,
+            minWidth: 0,
           }}
-        />
-      )}
+        >
+          <Box sx={{ flex: "1 1 158px", minWidth: 0 }}>
+            <Typography className="context-label">Disciplina</Typography>
+            <Typography variant="h6">{topic.discipline.name}</Typography>
+          </Box>
+          <Stack
+            direction="row"
+            sx={{
+              gap: 1,
+              alignItems: "center",
+              flex: "2 1 450px",
+              minWidth: 0,
+            }}
+          >
+            <Autocomplete
+              options={topics}
+              value={topic}
+              disableClearable
+              size="small"
+              sx={{ flex: 1, minWidth: 0 }}
+              getOptionKey={(t) => t.id}
+              getOptionLabel={(t) => t.title}
+              isOptionEqualToValue={(a, b) => a.id === b.id}
+              filterOptions={(options, { inputValue }) => {
+                const clean = (v) =>
+                  v
+                    .toLocaleLowerCase("pt-BR")
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "");
+                const terms = clean(inputValue).split(/\s+/);
+                return options.filter((t) => {
+                  const text = clean(t.discipline.name + " " + t.title);
+                  return terms.every((term) => text.includes(term));
+                });
+              }}
+              noOptionsText="Nenhum assunto encontrado"
+              onChange={(_, t) => pick(t)}
+              renderOption={({ key, ...props }, t) => (
+                <li key={key} {...props}>
+                  <div>
+                    <strong>{t.title}</strong>
+                    <Typography variant="body2" color="text.secondary">
+                      {t.discipline.name}
+                    </Typography>
+                  </div>
+                </li>
+              )}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Assunto"
+                  slotProps={{
+                    ...params.slotProps,
+                    input: {
+                      ...params.slotProps.input,
+                      startAdornment: (
+                        <Search
+                          size={17}
+                          style={{ flexShrink: 0, marginLeft: 5 }}
+                        />
+                      ),
+                    },
+                  }}
+                />
+              )}
+            />
+            <TopicLinks topic={topic} navigate={navigate} current="hub" />
+          </Stack>
+        </Stack>
+        {bound && (
+          <SessionTopics
+            key={topic.discipline.id}
+            topic={topic}
+            topics={sameDiscipline}
+            ids={ids}
+            counts={timer.clock.questionCounts}
+            questions={mode === "QUESTIONS"}
+            busy={working || timer.saving}
+            pick={pick}
+            apply={(values) => {
+              const current = values.includes(topic.id) ? topic.id : values[0];
+              if (timer.active) timer.editSessionTopics(values, current);
+              setSelection(values);
+              setInitialKind(mode);
+              setChoice(String(current));
+            }}
+          />
+        )}
+      </Box>
       <SessionBar
         key={topic.id}
         {...{
@@ -230,7 +235,7 @@ export default function StudyHub({
           gap: 2,
           minWidth: 0,
           gridTemplateColumns: "minmax(0,1.65fr) minmax(370px,1fr)",
-          height: "max(530px, calc(100dvh - 251px))",
+          height: "max(420px, calc(100dvh - 252px))",
           "@container workspace (max-width: 850px)": {
             height: "auto",
             gridTemplateColumns: "minmax(0,1fr)",

@@ -71,10 +71,11 @@ export default function ErrorNotes({
     working,
   });
   return (
-    <div className="view-stack">
+    <div className="view-stack error-notebook">
       <div className="section-toolbar">
         <span className="toolbar-info">
-          <NotebookPen size={19} /> Seus erros registrados
+          <NotebookPen size={19} /> {notes.length}{" "}
+          {notes.length === 1 ? "anotação" : "anotações"}
         </span>
         <div className="toolbar-buttons">
           <TopicLinks
@@ -95,7 +96,7 @@ export default function ErrorNotes({
       </div>
 
       <Stack spacing={3}>
-        <Panel title="Encontrar anotação">
+        <Panel className="notebook-filters" title="Encontrar anotação">
           <div className="filter-workspace">
             <label className="filter-item filter-search">
               <span>Buscar</span>
@@ -198,15 +199,18 @@ export default function ErrorNotes({
               </div>
             </details>
           </div>
-          <div className="filter-foot">
-            <span>
-              <strong>{visible.length}</strong> de {notes.length} anotações
-              encontradas
-            </span>
-            <Button type="button" className="btn btn-subtle" onClick={reset}>
-              <RotateCcw size={15} /> Limpar filtros
+          {(search ||
+            discipline !== "all" ||
+            topic !== "all" ||
+            recurring !== "all" ||
+            photo !== "all" ||
+            from ||
+            to ||
+            order !== "recent") && (
+            <Button onClick={reset} startIcon={<RotateCcw size={15} />}>
+              Limpar filtros
             </Button>
-          </div>
+          )}
         </Panel>
         <div className="mini-metric-grid">
           <Paper component="div" variant="outlined" className="mini-metric">
@@ -215,31 +219,37 @@ export default function ErrorNotes({
             </div>
             <span>ERROS FILTRADOS</span>
             <strong>{visible.length}</strong>
-            <small>Registros no caderno</small>
           </Paper>
-          <Paper component="div" variant="outlined" className="mini-metric">
+          <Paper
+            component="button"
+            type="button"
+            variant="outlined"
+            className="mini-metric"
+            aria-pressed={recurring === "true"}
+            onClick={() => setRecurring(recurring === "true" ? "all" : "true")}
+          >
             <div className="mini-icon purple">
               <AlertTriangle size={21} />
             </div>
             <span>RECORRENTES</span>
             <strong>{recurringCount}</strong>
-            <small>Erros repetidos</small>
           </Paper>
-          <Paper component="div" variant="outlined" className="mini-metric">
+          <Paper
+            component="button"
+            type="button"
+            variant="outlined"
+            className="mini-metric"
+            aria-pressed={photo === "some"}
+            onClick={() => setPhoto(photo === "some" ? "all" : "some")}
+          >
             <div className="mini-icon teal">
               <Camera size={21} />
             </div>
             <span>COM PRINTS</span>
             <strong>{withPhotos}</strong>
-            <small>Com captura anexada</small>
           </Paper>
         </div>
-        <Panel
-          title="Minhas anotações"
-          action={
-            <span className="small-chip">{visible.length} anotações</span>
-          }
-        >
+        <Panel title="Minhas anotações">
           {visible.length ? (
             <div className="note-grid">
               {visible.map((n) => (
@@ -307,18 +317,22 @@ export default function ErrorNotes({
                         ))}
                     </div>
                   )}
-                  {n.trap && (
-                    <div className="note-block">
-                      <span>POR QUE ERREI?</span>
-                      <p>{n.trap}</p>
-                    </div>
-                  )}
-                  {n.correctAnswer && (
-                    <div className="note-block correct-block">
-                      <span>
-                        <CircleCheck size={14} /> COMO RESOLVER
-                      </span>
-                      <p>{n.correctAnswer}</p>
+                  {(n.trap || n.correctAnswer) && (
+                    <div className="note-comparison">
+                      {n.trap && (
+                        <div className="note-block">
+                          <span>POR QUE ERREI?</span>
+                          <p>{n.trap}</p>
+                        </div>
+                      )}
+                      {n.correctAnswer && (
+                        <div className="note-block correct-block">
+                          <span>
+                            <CircleCheck size={14} /> COMO RESOLVER
+                          </span>
+                          <p>{n.correctAnswer}</p>
+                        </div>
+                      )}
                     </div>
                   )}
                   <Stack

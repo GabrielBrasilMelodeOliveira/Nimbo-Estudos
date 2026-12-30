@@ -9,9 +9,9 @@ import { FocusTimerProvider } from "./shared/hooks/FocusTimerContext.jsx";
 import FocusTimerOverlay from "./shared/components/focus/FocusTimerOverlay.jsx";
 import Flashcards from "./pages/flashcards/Flashcards.jsx";
 import { version as appVersion } from "../package.json";
-import { Input } from "./shared/components/FormControls.jsx";
+import PageSearch from "./shared/components/navigation/PageSearch.jsx";
 import { Box, Button } from "@mui/material";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   LayoutDashboard,
   PanelsTopLeft,
@@ -24,14 +24,11 @@ import {
   LibraryBig,
   NotebookPen,
   Settings2,
-  X,
   AlertCircle,
   CheckCircle2,
   CalendarDays,
   BarChart3,
   UsersRound,
-  Search,
-  ArrowRight,
 } from "lucide-react";
 import { api, endpoints } from "./shared/services/api.js";
 import Dashboard from "./pages/dashboard/Dashboard.jsx";
@@ -180,8 +177,7 @@ export default function App({ account, onLogout }) {
     [working, setWorking] = useState(false),
     [mobileNav, setMobileNav] = useState(false),
     [more, setMore] = useState(false),
-    [quickOpen, setQuickOpen] = useState(false),
-    [quickSearch, setQuickSearch] = useState("");
+    [quickOpen, setQuickOpen] = useState(false);
   const { inLibrary, materialId } = useMaterialRoute();
   const page = inLibrary ? "materials" : section;
   const [pendingCards, refreshCards] = usePendingCards(
@@ -239,6 +235,13 @@ export default function App({ account, onLogout }) {
     const onShortcut = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        if (
+          document.querySelector(
+            '[aria-modal="true"]:not([aria-label="Ir para uma página"])',
+          )
+        )
+          return;
+        setMobileNav(false);
         setQuickOpen((x) => !x);
       } else if (e.key === "Escape") {
         setQuickOpen(false);
@@ -297,10 +300,8 @@ export default function App({ account, onLogout }) {
     if (inLibrary) leaveMaterialRoute();
     setQuickOpen(false);
     setMobileNav(false);
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+    const workspace = document.getElementById("conteudo");
+    if (workspace) workspace.scrollTop = 0;
   };
   const views = {
     dashboard: Dashboard,
@@ -321,15 +322,9 @@ export default function App({ account, onLogout }) {
   const Screen = views[page],
     pending = data.dashboard?.dueReviews || 0;
   const allMenu = [...mainMenu, ...extraMenu];
-  const quickResults = useMemo(
-    () =>
-      allMenu.filter((item) =>
-        item.label
-          .toLocaleLowerCase("pt-BR")
-          .includes(quickSearch.trim().toLocaleLowerCase("pt-BR")),
-      ),
-    [quickSearch],
-  );
+  useEffect(() => {
+    document.title = labels[page] + " · Nimbo";
+  }, [page]);
   return (
     <FocusTimerProvider data={data} action={action} working={working}>
       <Box
@@ -353,28 +348,72 @@ export default function App({ account, onLogout }) {
           />
         )}
         <Box
-          sx={{
-            minWidth: 0,
-            flex: 1,
-            ml: materialId ? 0 : "var(--sidebar-width)",
-          }}
+          className={
+            materialId ? "workspace-frame reader-frame" : "workspace-frame"
+          }
+          sx={{ ml: materialId ? 0 : "var(--sidebar-width)" }}
         >
-          {!materialId && (
-            <AppHeader
-              title={labels[page]}
-              planName={data.plan?.name}
-              account={account}
-              onLogout={onLogout}
-              onOpenMenu={() => setMobileNav(true)}
-              onOpenSearch={() => {
-                setQuickSearch("");
-                setQuickOpen(true);
-              }}
-            />
-          )}
+          <a
+            className="skip-content"
+            href="#conteudo"
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById("conteudo")?.focus();
+            }}
+          >
+            Pular para o conteúdo
+          </a>
+          <AppHeader
+            title={labels[page]}
+            reading={!!materialId}
+            page={page}
+            navigate={navigate}
+            planName={data.plan?.name}
+            account={account}
+            onLogout={onLogout}
+            onOpenMenu={() => setMobileNav(true)}
+            onOpenSearch={() => setQuickOpen(true)}
+          >
+            {/* Keep one care session mounted across all routes, including the reader. */}
+            {!loading && (
+              <PetCompanion
+                dock
+                pet={data.pet}
+                data={data}
+                onPetUpdate={updatePet}
+                navigate={navigate}
+                action={action}
+                working={working}
+              />
+            )}
+            {!loading && page !== "hub" && (
+              <QuestionCounter
+                dock
+                date={data["daily-progress"]?.date}
+                focusTopicId={
+                  materialId
+                    ? data.materials.find((m) => String(m.id) === materialId)
+                        ?.topic?.id
+                    : focusTopicId
+                }
+                key={account?.id}
+                topics={data.topics}
+                action={action}
+                working={working}
+              />
+            )}
+          </AppHeader>
+          <FocusTimerOverlay
+            page={page}
+            navigate={navigate}
+            working={working}
+            action={action}
+          />
           <Box
             component="main"
             id="conteudo"
+            tabIndex={-1}
+            data-page={page}
             className={
               materialId ? "reading-workspace" : "responsive-workspace"
             }
@@ -384,11 +423,7 @@ export default function App({ account, onLogout }) {
                 : {
                     width: "100%",
                     minWidth: 0,
-                    p: { xs: 1.5, sm: 2.5, lg: 3 },
-                    pb:
-                      page === "hub"
-                        ? 2
-                        : "calc(170px + env(safe-area-inset-bottom))",
+                    p: { xs: 1.75, sm: 2.5, lg: 3.5 },
                     containerType: "inline-size",
                     containerName: "workspace",
                   }
@@ -408,11 +443,6 @@ export default function App({ account, onLogout }) {
                 >
                   Tentar novamente
                 </Button>
-              </div>
-            )}
-            {!materialId && page !== "hub" && (
-              <div className="page-header">
-                <h1>{labels[page]}</h1>
               </div>
             )}
             {loading ? (
@@ -437,92 +467,13 @@ export default function App({ account, onLogout }) {
             )}
           </Box>
         </Box>
-        {/* Keep one care session mounted across all routes, including the reader. */}
-        {!loading && (
-          <PetCompanion
-            reserveBottom={page === "hub" || materialId ? 72 : 0}
-            pet={data.pet}
-            data={data}
-            onPetUpdate={updatePet}
-            navigate={navigate}
-            action={action}
-            working={working}
-          />
-        )}
-        {!loading && page !== "hub" && (
-          <QuestionCounter
-            date={data["daily-progress"]?.date}
-            focusTopicId={
-              materialId
-                ? data.materials.find((m) => String(m.id) === materialId)?.topic
-                    ?.id
-                : focusTopicId
-            }
-            key={account?.id}
-            topics={data.topics}
-            action={action}
-            working={working}
-          />
-        )}
         {quickOpen && (
-          <div
-            className="ux-command-backdrop"
-            onMouseDown={(e) => {
-              if (e.target === e.currentTarget) setQuickOpen(false);
-            }}
-            role="presentation"
-          >
-            <div
-              className="ux-command-dialog"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Ir para uma página"
-            >
-              <div className="ux-command-input">
-                <Search size={20} />
-                <Input
-                  autoFocus
-                  type="search"
-                  aria-label="Buscar página"
-                  placeholder="Qual página você quer abrir?"
-                  value={quickSearch}
-                  onChange={(e) => setQuickSearch(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && quickResults[0])
-                      navigate(quickResults[0].key);
-                  }}
-                />
-                <Button
-                  type="button"
-                  className="icon-button"
-                  onClick={() => setQuickOpen(false)}
-                  aria-label="Fechar"
-                >
-                  <X size={19} />
-                </Button>
-              </div>
-              <div className="ux-command-results">
-                {quickResults.length ? (
-                  quickResults.map((item) => (
-                    <Button
-                      type="button"
-                      key={item.key}
-                      onClick={() => navigate(item.key)}
-                    >
-                      <item.icon size={19} />
-                      <span>{item.label}</span>
-                      <ArrowRight size={16} />
-                    </Button>
-                  ))
-                ) : (
-                  <p>Nenhuma página encontrada.</p>
-                )}
-              </div>
-              <div className="ux-command-hint">
-                Enter para abrir o primeiro resultado · Esc para fechar
-              </div>
-            </div>
-          </div>
+          <PageSearch
+            items={allMenu}
+            current={page}
+            navigate={navigate}
+            onClose={() => setQuickOpen(false)}
+          />
         )}
         {toast && (
           <div
@@ -544,12 +495,6 @@ export default function App({ account, onLogout }) {
             </Button>
           </div>
         )}
-        <FocusTimerOverlay
-          page={page}
-          navigate={navigate}
-          working={working}
-          action={action}
-        />
       </Box>
     </FocusTimerProvider>
   );

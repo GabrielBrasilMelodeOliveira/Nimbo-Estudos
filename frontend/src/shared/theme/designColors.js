@@ -5,7 +5,7 @@
  */
 export const colorPalettes = {
   ocean: {
-    dark: "#1B262C",
+    dark: "#182E43",
     primary: "#0F4C75",
     accent: "#3282B8",
     light: "#BBE1FA",
@@ -60,15 +60,15 @@ export const designColors = {
   background: siteBackground,
   paper: siteBackground,
   text: palette.dark,
-  muted: mix(palette.dark, siteBackground, 0.34),
+  muted: mix(palette.dark, siteBackground, 0.3),
   subtle: mix(palette.dark, siteBackground, 0.48),
   // Bordas estruturais neutras, independentes da paleta ativa.
   border: "#D0D0D0",
-  borderHover: "#9E9E9E",
+  borderHover: "#839bae",
   surface: mix(palette.light, siteBackground, 0.82),
   selected: mix(palette.light, siteBackground, 0.35),
   primaryDark: mix(palette.primary, palette.dark, 0.24),
-  sidebar: palette.dark,
+  sidebar: mix(palette.dark, palette.primary, 0.16),
 };
 
 // Cores semânticas: acertos continuam verdes e erros vermelhos em qualquer paleta.

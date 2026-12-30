@@ -3,7 +3,6 @@ import {
   Badge,
   Box,
   Button,
-  Divider,
   Drawer,
   IconButton,
   List,
@@ -16,7 +15,7 @@ import {
 import {
   ChevronDown,
   LocateFixed,
-  Leaf,
+  Cloud,
   PanelLeftClose,
   PanelLeftOpen,
   X,
@@ -46,6 +45,15 @@ export default function Sidebar({
     : compact
       ? sidebarWidths.compact
       : sidebarWidths.medium;
+  const menus = [...mainMenu, ...extraMenu];
+  const groups = [
+    ["Planejar", ["dashboard", "weekly", "edital"]],
+    ["Praticar", ["hub", "cycle", "flashcards", "questions", "reviews"]],
+    ["Biblioteca e resultados", ["materials", "errors", "exams", "analytics"]],
+  ];
+  const secondary = menus.filter(
+    (item) => !groups.some(([, ids]) => ids.includes(item.key)),
+  );
   const navigationItem = (item) => {
     const selected = page === item.key;
     const hasPending = item.key === "reviews" && pending > 0;
@@ -69,16 +77,17 @@ export default function Sidebar({
           sx={{
             width: "100%",
             minWidth: 0,
-            minHeight: 46,
-            my: 0.5,
-            borderRadius: 2,
+            minHeight: isMobile ? 46 : 39,
+            my: 0.25,
+            borderRadius: "10px",
             px: compact ? 1 : 1.5,
             gap: 1.5,
             justifyContent: compact ? "center" : "flex-start",
-            color: designColors.light,
+            color: "#d3e5f1",
             textAlign: "left",
             "&.Mui-selected, &.Mui-selected:hover": {
-              bgcolor: "primary.main",
+              bgcolor: "#255276",
+              boxShadow: "inset 3px 0 #7cdee2",
               color: "common.white",
             },
             "&:hover": { bgcolor: "primary.dark", color: "common.white" },
@@ -147,7 +156,9 @@ export default function Sidebar({
             overflowX: "hidden",
             overflowY: "auto",
             bgcolor: designColors.sidebar,
-            color: designColors.light,
+            scrollbarWidth: "thin",
+            scrollbarColor: "#426584 transparent",
+            color: "#d3e5f1",
             borderRight: 0,
             ...(!isMobile && !compact
               ? {
@@ -178,15 +189,15 @@ export default function Sidebar({
         >
           <Box
             sx={{
-              bgcolor: "primary.main",
+              bgcolor: "#255276",
               color: "common.white",
               p: 0.75,
-              borderRadius: 2,
+              borderRadius: "10px",
               display: "flex",
               flexShrink: 0,
             }}
           >
-            <Leaf size={22} />
+            <Cloud size={23} strokeWidth={2.6} />
           </Box>
           {!compact && (
             <Typography
@@ -238,14 +249,35 @@ export default function Sidebar({
         aria-label="Navegação principal"
         sx={{ px: 1, minWidth: 0 }}
       >
-        {!compact && (
-          <Typography variant="overline" sx={{ px: 1.5, color: "inherit" }}>
-            Principal
-          </Typography>
-        )}
-        <List disablePadding>{mainMenu.map(navigationItem)}</List>
-        <Divider sx={{ my: 1.5, borderColor: "divider" }} />
-        {!compact && (
+        {groups.map(([label, ids]) => {
+          const items = ids
+            .map((id) => menus.find((item) => item.key === id))
+            .filter(Boolean);
+          if (!items.length) return null;
+          return (
+            <Box key={label} sx={{ mb: 1 }}>
+              {!compact && (
+                <Typography
+                  component="div"
+                  sx={{
+                    px: 1.5,
+                    pt: 0.65,
+                    pb: 0.4,
+                    fontSize: 10.5,
+                    fontWeight: 730,
+                    textTransform: "uppercase",
+                    letterSpacing: "1.4px",
+                    color: "#9dbbd0",
+                  }}
+                >
+                  {label}
+                </Typography>
+              )}
+              <List disablePadding>{items.map(navigationItem)}</List>
+            </Box>
+          );
+        })}
+        {isMobile && secondary.length > 0 && (
           <Button
             onClick={onToggleMore}
             aria-expanded={more}
@@ -279,10 +311,14 @@ export default function Sidebar({
         <List
           id="additional-navigation"
           disablePadding
-          hidden={!compact && !more}
-          sx={{ "&[hidden]": { display: "none" } }}
+          hidden={isMobile && !more}
+          sx={{
+            borderTop: "1px solid #ffffff24",
+            pt: 1,
+            "&[hidden]": { display: "none" },
+          }}
         >
-          {extraMenu.map(navigationItem)}
+          {secondary.map(navigationItem)}
         </List>
       </Box>
       <Tooltip title="Recuperar companheiro" placement="right">
@@ -298,7 +334,8 @@ export default function Sidebar({
             color: "inherit",
             minWidth: 0,
             gap: 1,
-            py: 1.5,
+            py: 1,
+            fontSize: 12,
           }}
         >
           <LocateFixed size={20} />
@@ -308,8 +345,10 @@ export default function Sidebar({
       <Typography
         variant="caption"
         sx={{
-          p: compact ? 1 : 3,
-          color: "inherit",
+          px: compact ? 1 : 2.5,
+          py: 1,
+          fontSize: 11,
+          color: "#a9c7db",
           textAlign: compact ? "center" : "left",
           overflowWrap: "anywhere",
         }}

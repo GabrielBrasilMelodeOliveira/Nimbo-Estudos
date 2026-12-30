@@ -52,7 +52,7 @@ export default function StudyCycle({
         second.studyDate.localeCompare(first.studyDate) || second.id - first.id,
     );
   return (
-    <Stack spacing={3}>
+    <Stack spacing={2}>
       <FocusTimer
         navigate={navigate}
         kind="THEORY"
@@ -61,7 +61,16 @@ export default function StudyCycle({
         focusTopicId={focusTopicId}
         focusDisciplineId={focusDisciplineId}
       />
-      <Stack direction="row" sx={{ justifyContent: "flex-end" }}>
+      <Stack
+        direction="row"
+        sx={{
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 1,
+          flexWrap: "wrap",
+        }}
+      >
+        <strong>Registros de estudo</strong>
         <SubtleButton
           onClick={() => {
             if (timer.clock.kind === "THEORY" && timer.discipline) {

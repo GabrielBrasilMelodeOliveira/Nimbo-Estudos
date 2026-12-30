@@ -16,11 +16,13 @@ export default function MaterialPreview({ material, expanded = false }) {
           fontSize: { xs: "1.06rem", sm: "1.2rem" },
           lineHeight: 1.8,
           bgcolor: "background.paper",
-          maxWidth: "82ch",
+          maxWidth: "85ch",
+          border: "1px solid",
+          borderColor: "divider",
           mx: "auto",
           minHeight: "100%",
           borderRadius: 2,
-          p: { xs: 2, sm: 5, md: 7 },
+          p: { xs: 2, sm: 4, md: 5 },
         }}
       >
         {material.textContent}

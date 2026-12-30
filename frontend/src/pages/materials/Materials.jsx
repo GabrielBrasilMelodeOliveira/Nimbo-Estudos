@@ -13,10 +13,8 @@ import {
   LibraryBig,
   Plus,
   Link2,
-  FileText,
   Search,
   Eye,
-  CheckCircle2,
   SlidersHorizontal,
 } from "lucide-react";
 import {
@@ -27,7 +25,7 @@ import {
 } from "../../shared/components/UI.jsx";
 import { materialLabels } from "../../shared/utils/utils.js";
 import { previewUrl } from "../../shared/services/api.js";
-import { icons, blank, mastery, fmt } from "./utils/pageDefinitions.jsx";
+import { icons, blank, mastery } from "./utils/pageDefinitions.jsx";
 import { useMaterials } from "./hooks/useMaterials.jsx";
 export default function Materials({
   data,
@@ -57,18 +55,21 @@ export default function Materials({
   } = model;
   const position = useRef(null);
   function read(id) {
-    position.current = { id, top: window.scrollY };
+    position.current = {
+      id,
+      top: document.getElementById("conteudo")?.scrollTop || 0,
+    };
     openMaterial(id);
   }
   useLayoutEffect(() => {
     if (viewing) {
-      if (window.scrollY) window.scrollTo(0, 0);
+      document.getElementById("conteudo")?.scrollTo?.(0, 0);
     } else if (position.current) {
       const { id, top } = position.current;
       document
         .querySelector(`[data-material-id="${id}"]`)
         ?.focus({ preventScroll: true });
-      if (top) window.scrollTo(0, top);
+      if (top) document.getElementById("conteudo")?.scrollTo?.(0, top);
     }
   }, [viewing]);
   if (viewing)
@@ -85,7 +86,10 @@ export default function Materials({
     <div className="view-stack material-vault">
       <div className="section-toolbar">
         <span className="toolbar-info">
-          <LibraryBig size={19} /> Arquivos, links e textos
+          <LibraryBig size={19} /> <span>Meus materiais</span> ·{" "}
+          {visible.length === counts.all
+            ? counts.all
+            : visible.length + " de " + counts.all}
         </span>
         <div className="toolbar-buttons">
           <PrimaryButton
@@ -109,33 +113,14 @@ export default function Materials({
         clear={() => model.setTopicId("")}
         navigate={navigate}
       />
-      <div className="vault-metrics">
-        <Paper component="div" variant="outlined">
-          <LibraryBig size={20} />
-          <strong>{counts.all}</strong>
-          <span>Total</span>
-        </Paper>
-        <Paper component="div" variant="outlined">
-          <FileText size={20} />
-          <strong>{counts.files}</strong>
-          <span>Arquivos salvos</span>
-        </Paper>
-        <Paper component="div" variant="outlined">
-          <CheckCircle2 size={20} />
-          <strong>{counts.reviewed}</strong>
-          <span>Revisados</span>
-        </Paper>
-      </div>
-      <Panel
-        title="Meus materiais"
-        action={<span className="small-chip">{fmt(visible.length)}</span>}
-      >
+      <Panel className="library-panel">
         <div className="vault-filters">
           <div className="search-wrap">
             <Search size={17} />
             <Input
               type="search"
               placeholder="Buscar título ou assunto"
+              aria-label="Buscar título ou assunto"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -209,14 +194,18 @@ export default function Materials({
                       />
                     ) : (
                       <div className="vault-preview-empty">
-                        <Icon size={42} />
-                        <span>
-                          {m.type === "HTML"
-                            ? "HTML interativo"
-                            : m.textContent
-                              ? "Texto"
-                              : "Link"}
-                        </span>
+                        {m.textContent ? (
+                          <span className="text-excerpt">
+                            {m.textContent.slice(0, 200)}
+                          </span>
+                        ) : (
+                          <>
+                            <Icon size={38} />
+                            <span>
+                              {m.type === "HTML" ? "HTML interativo" : "Link"}
+                            </span>
+                          </>
+                        )}
                       </div>
                     )}
                     <span className="vault-preview-action">
@@ -228,7 +217,9 @@ export default function Materials({
                       <span className="vault-type">
                         {m.type === "DOCX"
                           ? "WORD"
-                          : materialLabels[m.type] || m.type}
+                          : m.textContent
+                            ? "Texto"
+                            : materialLabels[m.type] || m.type}
                       </span>
                       <DeleteButton
                         onClick={() => {

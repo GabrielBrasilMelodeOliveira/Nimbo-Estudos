@@ -54,14 +54,16 @@ export default function FocusTimer({
       component="section"
       variant="outlined"
       aria-label={`Cronômetro de ${kind === "THEORY" ? "teoria" : "questões"}`}
-      sx={{ p: { xs: 2, md: 4 }, minHeight: 330 }}
+      className="focus-card"
+      sx={{ p: { xs: 2, md: 3 } }}
     >
       <Stack
         direction="row"
         sx={{
           justifyContent: "space-between",
           gap: 1,
-          mb: 3,
+          mb: 2,
+          alignItems: "center",
           flexWrap: "wrap",
         }}
       >
@@ -158,7 +160,11 @@ export default function FocusTimer({
             </SearchableSelect>
           )}
           <Typography variant="body2" color="text.secondary">
-            O cronômetro continua contando enquanto você navega pelo Nimbo.
+            {timer.active
+              ? "Sessão salva enquanto você navega."
+              : timer.clock.kind === "THEORY"
+                ? "Selecione a disciplina para iniciar."
+                : "Selecione a disciplina e o assunto para iniciar."}
           </Typography>
           {chosen.map((t) => (
             <Stack
@@ -190,12 +196,18 @@ export default function FocusTimer({
             </Stack>
           ))}
         </Stack>
-        <Stack spacing={2} sx={{ alignItems: "center" }}>
+        <Stack
+          className="timer-face"
+          spacing={1.5}
+          sx={{ alignItems: "center" }}
+        >
           <Typography
             component="output"
             aria-label="Tempo de foco"
             sx={{
-              fontSize: "clamp(36px, 4.5vw, 64px)",
+              fontSize: "clamp(36px, 4.2vw, 64px)",
+              lineHeight: 1.05,
+              letterSpacing: "-.045em",
               fontWeight: 700,
               fontVariantNumeric: "tabular-nums",
               color: "primary.dark",

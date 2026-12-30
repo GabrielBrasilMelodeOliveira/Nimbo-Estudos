@@ -32,13 +32,13 @@ export function GoalStat({
           bgcolor: completed ? designColors.surface : "background.paper",
         }}
       >
-        <CardContent>
+        <CardContent sx={{ p: 1.75, "&:last-child": { pb: 1.75 } }}>
           <Typography variant="body2" color="text.secondary">
             {label}
           </Typography>
           <Typography variant="h5" sx={{ my: 1, fontWeight: 700 }}>
-            {actual}
-            {target > 0 ? ` / ${target}` : ""}
+            {actual.toLocaleString("pt-BR")}
+            {target > 0 ? ` / ${target.toLocaleString("pt-BR")}` : ""}
             {unit}
           </Typography>
           {completed && (

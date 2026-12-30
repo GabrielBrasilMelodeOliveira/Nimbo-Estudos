@@ -86,7 +86,7 @@ export default function Questions({
       />
       <div className="section-toolbar">
         <span className="toolbar-info">
-          <Target size={18} /> Questões registradas
+          <Target size={18} /> Questões registradas ({records.length})
         </span>
         <div className="toolbar-buttons">
           <TopicLinks

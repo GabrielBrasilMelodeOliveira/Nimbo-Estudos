@@ -56,7 +56,7 @@ export default function DayClosing({ data, action, working }) {
     (data["study-plan"] || []).find((plan) => plan.studyDate === state.today)
       ?.disciplines || [];
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 2, md: 3 }, width: "100%" }}>
+    <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, width: "100%" }}>
       <Stack
         direction="row"
         sx={{ alignItems: "center", flexWrap: "wrap", gap: 1, mb: 2 }}
@@ -65,14 +65,15 @@ export default function DayClosing({ data, action, working }) {
         <Typography variant="h6" component="h2" sx={{ flex: 1 }}>
           Fechamento do dia
         </Typography>
-        <Chip label={label} color={color} />
+        <Tooltip title="O dia encerra à meia-noite em Fortaleza. Registre seus estudos antes desse horário.">
+          <Chip
+            size="small"
+            label={dateBR(state.today) + " · " + label}
+            color={color}
+          />
+        </Tooltip>
         <DailyGoalEditor goal={goal} action={action} working={working} />
       </Stack>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        {dateBR(state.today)} · O dia encerra à meia-noite em Fortaleza.
-        Registre seus estudos antes disso; resultados encerrados ficam
-        preservados.
-      </Typography>
       {goal.outcome === "COMPLETE" && (
         <Alert severity="success" color="info" sx={{ mb: 2 }}>
           Todas as metas de hoje atingidas. Mais um dia para celebrar com o
@@ -93,8 +94,7 @@ export default function DayClosing({ data, action, working }) {
           <Box key={metric.label}>
             <Stack
               direction="row"
-              justifyContent="space-between"
-              sx={{ gap: 1, mb: 1 }}
+              sx={{ justifyContent: "space-between", gap: 1, mb: 1 }}
             >
               <Typography variant="body2">{metric.label}</Typography>
               <Typography variant="body2" fontWeight={700}>
@@ -152,22 +152,26 @@ export default function DayClosing({ data, action, working }) {
             <Typography fontWeight={600}>
               Revisar atividades e reagendar
             </Typography>
-            <Chip
-              size="small"
-              label={`${state.activities.length} planejadas hoje`}
-            />
-            <Chip
-              size="small"
-              color="primary"
-              variant="outlined"
-              label={`${state.completed.length} concluídas`}
-            />
-            <Chip
-              size="small"
-              color="warning"
-              variant="outlined"
-              label={`${state.activities.length - state.completed.length} pendentes`}
-            />
+            {state.activities.length > 0 && (
+              <>
+                <Chip
+                  size="small"
+                  label={`${state.activities.length} planejadas hoje`}
+                />
+                <Chip
+                  size="small"
+                  color="primary"
+                  variant="outlined"
+                  label={`${state.completed.length} concluídas`}
+                />
+                <Chip
+                  size="small"
+                  color="warning"
+                  variant="outlined"
+                  label={`${state.activities.length - state.completed.length} pendentes`}
+                />
+              </>
+            )}
           </Stack>
         </AccordionSummary>
         <AccordionDetails sx={{ px: 0 }}>

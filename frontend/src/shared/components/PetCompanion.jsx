@@ -1,3 +1,4 @@
+import { useDockedPanel } from "../hooks/useDockedPanel.js";
 import { visualOf, isHusky } from "./pet/companionVisuals.js";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -42,6 +43,7 @@ export default function PetCompanion({
   working,
   onPetUpdate,
   reserveBottom = 0,
+  dock = false,
 }) {
   const [open, setOpen] = useState(() => {
     try {
@@ -50,6 +52,19 @@ export default function PetCompanion({
       return false;
     }
   });
+  const [free, setFree] = useState(() => {
+    try {
+      return accountLocalStorage.getItem("nimbo:free") === "true";
+    } catch {
+      return false;
+    }
+  });
+  function undock() {
+    setFree(true);
+    try {
+      accountLocalStorage.setItem("nimbo:free", "true");
+    } catch {}
+  }
   const [evolution, setEvolution] = useState("");
   const previousCompanion = useRef({ id: pet?.id, stage: pet?.stage });
   const { now, notice, clearNotice, celebrating } = usePetCareSession(
@@ -81,7 +96,10 @@ export default function PetCompanion({
     return () => clearTimeout(timer);
   }, [evolution]);
   useEffect(() => {
-    const recover = () => setOpen(false);
+    const recover = () => {
+      setOpen(false);
+      setFree(false);
+    };
     window.addEventListener(companionRecoveryEvent, recover);
     return () => window.removeEventListener(companionRecoveryEvent, recover);
   }, []);
@@ -93,7 +111,13 @@ export default function PetCompanion({
     }
     setOpen(!open);
   };
-  const floating = useDraggableCompanion(toggle, reserveBottom);
+  const attached = dock && !free;
+  useDockedPanel(attached && open, toggle);
+  const floating = useDraggableCompanion(
+    toggle,
+    reserveBottom,
+    attached ? undock : null,
+  );
   const panelWidth = Math.min(340, floating.viewport.width - 16);
   const maximumLeft = Math.max(8, floating.viewport.width - panelWidth - 8);
   const minimumLeft = Math.min(
@@ -134,16 +158,24 @@ export default function PetCompanion({
     ? (Date.parse(pet.vitals.sleepUntil) - now) / 1000
     : 0;
   return (
-    <Portal>
+    <Portal disablePortal={dock}>
       <Box
         sx={{
           position: "fixed",
-          ...(pet
-            ? {
-                left: open ? expandedLeft : floating.position.x,
-                top: open ? expandedTop : floating.position.y,
-              }
-            : { bottom: 16 + reserveBottom, right: 16 }),
+          ...(attached
+            ? open
+              ? {
+                  right: 12,
+                  top: 72,
+                  "@media(max-width:1023px)": { top: "auto", bottom: 78 },
+                }
+              : { position: "relative" }
+            : pet
+              ? {
+                  left: open ? expandedLeft : floating.position.x,
+                  top: open ? expandedTop : floating.position.y,
+                }
+              : { bottom: 16 + reserveBottom, right: 16 }),
           // Keep the expanded controls above the floating question counter.
           zIndex: pet && open ? 1203 : 1101,
           "@media (min-width:1024px)": { zIndex: pet && open ? 1203 : 1201 },
@@ -155,27 +187,37 @@ export default function PetCompanion({
             variant="outlined"
             startIcon={<Sparkles size={18} />}
             onClick={() => navigate("collection")}
-            sx={{ bgcolor: "background.paper" }}
+            aria-label="Conhecer Nimbo"
+            title="Conhecer Nimbo"
+            sx={{
+              bgcolor: "background.paper",
+              ...(dock && {
+                minWidth: 40,
+                px: 0,
+                "& .MuiButton-startIcon": { m: 0 },
+              }),
+            }}
           >
-            Conhecer Nimbo
+            {!dock && "Conhecer Nimbo"}
           </Button>
         ) : !open ? (
           <IconButton
             {...floating.bindings}
+            data-open-tool={attached || undefined}
             aria-label="Abrir companheiro Nimbo"
             aria-expanded={false}
-            title="Arraste para mover; clique para expandir. Use as setas para mover pelo teclado."
+            title="Clique para expandir. Arraste ou use as setas para mover."
             sx={{
-              width: 60,
-              height: 60,
-              minWidth: 60,
+              width: attached ? 46 : 60,
+              height: attached ? 46 : 60,
+              minWidth: attached ? 46 : 60,
               borderRadius: "50%",
               bgcolor: "background.paper",
               color: "primary.main",
               border: "2px solid",
               borderColor: "divider",
-              boxShadow: 4,
-              p: 0.5,
+              boxShadow: attached ? 0 : 4,
+              p: attached ? 0.15 : 0.5,
               touchAction: "none",
               userSelect: "none",
               cursor: floating.dragging ? "grabbing" : "grab",
@@ -203,7 +245,9 @@ export default function PetCompanion({
             sx={{
               width: 340,
               maxWidth: "calc(100vw - 16px)",
-              maxHeight: `calc(100dvh - ${expandedTop + 8}px)`,
+              maxHeight: attached
+                ? "calc(100dvh - 94px)"
+                : `calc(100dvh - ${expandedTop + 8}px)`,
               overflowY: "auto",
               borderRadius: 3,
             }}

@@ -1,6 +1,7 @@
+import MetricStrip from "../../shared/components/MetricStrip.jsx";
 import CaptureError from "../errorNotes/components/CaptureError.jsx";
 import { Input } from "../../shared/components/FormControls.jsx";
-import { Paper, TextareaAutosize } from "@mui/material";
+import { TextareaAutosize } from "@mui/material";
 import { ClipboardCheck, Plus, Target, Trophy } from "lucide-react";
 import {
   Panel,
@@ -33,7 +34,10 @@ export default function MockExams({ data, action, working }) {
     <div className="view-stack">
       <div className="section-toolbar">
         <span className="toolbar-info">
-          <ClipboardCheck size={19} /> Seus resultados
+          <ClipboardCheck size={19} />{" "}
+          {last
+            ? "Último simulado em " + dateBR(last.date)
+            : "Nenhum simulado registrado"}
         </span>
         <div className="toolbar-buttons">
           <PrimaryButton onClick={() => setOpen(true)}>
@@ -41,32 +45,23 @@ export default function MockExams({ data, action, working }) {
           </PrimaryButton>
         </div>
       </div>
-      <div className="mini-metric-grid">
-        <Paper component="div" variant="outlined" className="mini-metric">
-          <div className="mini-icon blue">
-            <ClipboardCheck size={21} />
-          </div>
-          <span>SIMULADOS REALIZADOS</span>
-          <strong>{exams.length}</strong>
-          <small>Registros acumulados</small>
-        </Paper>
-        <Paper component="div" variant="outlined" className="mini-metric">
-          <div className="mini-icon purple">
-            <Trophy size={21} />
-          </div>
-          <span>MELHOR APROVEITAMENTO</span>
-          <strong>{fmtPercent(best)}</strong>
-          <small>Seu recorde pessoal</small>
-        </Paper>
-        <Paper component="div" variant="outlined" className="mini-metric">
-          <div className="mini-icon teal">
-            <Target size={21} />
-          </div>
-          <span>ACIMA DA NOTA DE CORTE</span>
-          <strong>{goalAchieved}</strong>
-          <small>Simulados com meta atingida</small>
-        </Paper>
-      </div>
+      <MetricStrip
+        label="Resultados dos simulados"
+        items={[
+          {
+            icon: ClipboardCheck,
+            label: "Simulados realizados",
+            value: exams.length,
+          },
+          {
+            icon: Trophy,
+            label: "Melhor aproveitamento",
+            value: exams.length ? fmtPercent(best) : "—",
+            tone: "amber",
+          },
+          { icon: Target, label: "Na meta", value: goalAchieved, tone: "mint" },
+        ]}
+      />
       <Panel title="Histórico de simulados">
         {exams.length ? (
           <div className="mock-list">

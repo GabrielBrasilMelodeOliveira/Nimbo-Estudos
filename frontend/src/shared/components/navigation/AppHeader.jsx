@@ -1,16 +1,25 @@
 import {
   Box,
   Button,
-  Chip,
   IconButton,
-  Stack,
   Typography,
   useMediaQuery,
 } from "@mui/material";
-import { Menu, Search } from "lucide-react";
+import {
+  Menu,
+  Search,
+  LayoutDashboard,
+  CalendarDays,
+  PanelsTopLeft,
+} from "lucide-react";
 import AccountMenu from "../account/AccountMenu.jsx";
 import { mobileNavigationQuery } from "../../theme/layout.js";
 
+const shortcuts = [
+  ["dashboard", "Início", LayoutDashboard],
+  ["weekly", "Agenda", CalendarDays],
+  ["hub", "Central", PanelsTopLeft],
+];
 export default function AppHeader({
   title,
   planName,
@@ -18,87 +27,76 @@ export default function AppHeader({
   onLogout,
   onOpenMenu,
   onOpenSearch,
+  children,
+  reading,
+  page,
+  navigate,
 }) {
-  const mobileNavigation = useMediaQuery(mobileNavigationQuery);
+  const mobile = useMediaQuery(mobileNavigationQuery);
   return (
     <Box
       component="header"
-      sx={{
-        position: "sticky",
-        top: 0,
-        zIndex: 1100,
-        bgcolor: "background.paper",
-        borderBottom: "1px solid",
-        borderColor: "divider",
-        minWidth: 0,
-        px: { xs: 1.5, sm: 2.5 },
-        py: 1,
-        display: "flex",
-        alignItems: "center",
-        gap: { xs: 1, sm: 2 },
-      }}
+      className={reading ? "workspace-header reading" : "workspace-header"}
     >
-      {mobileNavigation && (
-        <IconButton
-          aria-label="Abrir menu"
-          onClick={onOpenMenu}
-          sx={{
-            width: 44,
-            height: 44,
-          }}
-        >
-          <Menu size={22} />
-        </IconButton>
-      )}
-      <Typography
-        variant="body2"
-        noWrap
-        sx={{ flex: 1, minWidth: 0, fontWeight: 600 }}
-      >
-        <Box
-          component="span"
-          sx={{
-            display: { xs: "none", sm: "inline" },
-            color: "text.secondary",
-          }}
-        >
-          Nimbo /{" "}
-        </Box>
-        {title}
-      </Typography>
-      <Stack direction="row" sx={{ alignItems: "center", gap: 1, minWidth: 0 }}>
-        <Button
-          variant="outlined"
-          aria-label="Encontrar uma página"
-          onClick={onOpenSearch}
-          sx={{
-            width: { xs: 44, sm: 200, lg: 240 },
-            minHeight: 44,
-            px: { xs: 1, sm: 1.5 },
-            justifyContent: { xs: "center", sm: "flex-start" },
-            gap: 1,
-          }}
-        >
-          <Search size={18} />
-          <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
-            Ir para...
+      {!reading && (
+        <>
+          {mobile && (
+            <IconButton
+              aria-label="Abrir menu"
+              onClick={onOpenMenu}
+              sx={{ width: 44, height: 44 }}
+            >
+              <Menu size={21} />
+            </IconButton>
+          )}
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography component="h1" className="workspace-title">
+              {title}
+            </Typography>
+            {planName && (
+              <Typography
+                variant="caption"
+                noWrap
+                sx={{
+                  color: "text.secondary",
+                  display: { xs: "none", md: "block" },
+                }}
+              >
+                {planName}
+              </Typography>
+            )}
           </Box>
-          <Typography
-            component="kbd"
-            variant="caption"
-            sx={{ ml: "auto", display: { xs: "none", md: "inline" } }}
+          <Button
+            className="page-search"
+            aria-label="Encontrar uma página"
+            onClick={onOpenSearch}
           >
-            Ctrl K
-          </Typography>
-        </Button>
-        <Chip
-          label={planName || "Concurso de TI"}
-          title={planName || "Concurso de TI"}
-          variant="outlined"
-          sx={{ display: { xs: "none", lg: "flex" }, maxWidth: 220 }}
-        />
-        {account && <AccountMenu account={account} onLogout={onLogout} />}
-      </Stack>
+            <Search size={18} />
+            <span>Buscar página</span>
+            <kbd>Ctrl K</kbd>
+          </Button>
+        </>
+      )}
+      <Box className="quick-tools" role="group" aria-label="Atalhos de estudo">
+        {mobile &&
+          !reading &&
+          shortcuts.map(([key, label, Icon]) => (
+            <Button
+              key={key}
+              className="shortcut"
+              aria-label={"Ir para " + label}
+              aria-current={key === page ? "page" : undefined}
+              onClick={() => navigate(key)}
+            >
+              <Icon size={19} />
+              {label}
+            </Button>
+          ))}
+        {children}
+      </Box>
+      {!reading && account && (
+        <AccountMenu account={account} onLogout={onLogout} />
+      )}
     </Box>
   );
 }

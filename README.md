@@ -1,6 +1,6 @@
-# Nimbo 5.27.0 — Estudos integrados
+# Nimbo 5.28.0 — Estudos integrados
 
-A versão **5.27.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
+A versão **5.28.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
 
 ```bash
 git switch main
@@ -10,6 +10,17 @@ docker compose ps
 ```
 
 Recarregue a página após a reconstrução. Apenas `git pull` não substitui o frontend que já está no container. Os volumes existentes são preservados.
+
+## 5.28.0 — Nimbo no computador
+
+- **Navegação.** As 14 áreas ficam na barra lateral, que pode ser recolhida. Use **Ctrl + K** (ou **⌘ + K**), digite parte do nome da página e pressione **Enter**. A busca aceita palavras sem acentos. Use **↑** e **↓** para escolher e **Esc** para fechar.
+- **Início e Agenda.** Selecione um assunto no plano de hoje para conferir a sugestão e iniciar o estudo. Na Agenda, o calendário vem antes dos detalhes de metas e resultados.
+- **Meu edital.** O resumo mostra sete colunas, incluindo os controles de edição. **Planilha completa** exibe as 15 colunas e mantém os filtros. A importação continua no fim da página.
+- **Central de estudos, Estudar e Questões.** O assunto e o cronômetro ficam próximos. Ao mudar de área durante a sessão, o tempo e os controles ocupam uma faixa própria. O contador e o companheiro começam na barra superior. Arraste para soltá-los. No puxador do contador, pressione **Home** ou clique duas vezes para devolvê-lo à barra. Para o mascote, use **Recuperar companheiro**.
+- **Revisões, Flashcards e Caderno de erros.** A pergunta do cartão tem prioridade sobre os atalhos, que podem ser expandidos. Use **Recorrentes** e **Com prints** para combinar filtros no caderno.
+- **Materiais.** A biblioteca mostra uma prévia dos textos. No leitor, use **Editar texto**, **Anotações e progresso** ou **Tela cheia** sem sair do material.
+- **Desempenho e Simulados.** Os indicadores ocupam uma faixa compacta antes dos gráficos ou do histórico. Em **Meu Nimbo**, os cuidados ficam ao lado do mascote. Em **Configurações**, as metas ficam separadas das ações de exclusão.
+- A atualização é visual e de navegação. Mantém os dados e as regras de estudo, revisão e evolução dos companheiros.
 
 ## 5.27.0 — O husky do Nimbo
 

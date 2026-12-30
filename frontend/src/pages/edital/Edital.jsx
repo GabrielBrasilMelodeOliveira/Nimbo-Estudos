@@ -1,10 +1,11 @@
+import MetricStrip from "../../shared/components/MetricStrip.jsx";
 import TopicLinks from "../../shared/components/TopicLinks.jsx";
 import { designColors } from "../../shared/theme/designColors.js";
 import {
   Input,
   SearchableSelect,
 } from "../../shared/components/FormControls.jsx";
-import { Paper, Button } from "@mui/material";
+import { Button } from "@mui/material";
 import React from "react";
 import {
   BookOpenText,
@@ -43,6 +44,7 @@ import { StepBox } from "./components/StepBox.jsx";
 import { ReviewBox } from "./components/ReviewBox.jsx";
 import { useEdital } from "./hooks/useEdital.jsx";
 export default function Edital({ data, action, working, navigate }) {
+  const [fullSheet, setFullSheet] = React.useState(false);
   const {
     modal,
     setModal,
@@ -101,6 +103,13 @@ export default function Edital({ data, action, working, navigate }) {
           cadastrados
         </span>
         <div className="toolbar-buttons">
+          <SubtleButton
+            aria-pressed={fullSheet}
+            onClick={() => setFullSheet(!fullSheet)}
+          >
+            <ListChecks size={17} />
+            {fullSheet ? "Voltar ao resumo" : "Planilha completa"}
+          </SubtleButton>
           <SubtleButton onClick={() => setModal("discipline")}>
             <Plus size={17} /> Disciplina avulsa
           </SubtleButton>
@@ -109,53 +118,42 @@ export default function Edital({ data, action, working, navigate }) {
           </PrimaryButton>
         </div>
       </div>
-      <section className="edital-summary" aria-label="Indicadores do edital">
-        <Paper component="div" variant="outlined">
-          <span className="summary-icon mint">
-            <BookMarked size={20} />
-          </span>
-          <span>Conteúdo concluído</span>
-          <strong>
-            {rows.length ? Math.round((completed / rows.length) * 100) : 0}%
-          </strong>
-          <small>
-            {fmtNumber(completed)} de {fmtNumber(rows.length)} assuntos
-          </small>
-          <ProgressBar
-            value={rows.length ? (completed / rows.length) * 100 : 0}
-            color={designColors.primary}
-            height={7}
-          />
-        </Paper>
-        <Paper component="div" variant="outlined">
-          <span className="summary-icon blue">
-            <Target size={20} />
-          </span>
-          <span>Questões resolvidas</span>
-          <strong>{fmtNumber(allQuestions)}</strong>
-          <small>
-            {allQuestions
-              ? `${fmtAccuracy((allCorrect * 100) / allQuestions)} de acerto`
-              : "Ainda sem questões"}
-          </small>
-        </Paper>
-        <Paper component="div" variant="outlined">
-          <span className="summary-icon sand">
-            <Clock3 size={20} />
-          </span>
-          <span>Tempo de estudo</span>
-          <strong>{fmtHours(trackedSeconds)}</strong>
-          <small>Com assunto definido</small>
-        </Paper>
-        <Paper component="div" variant="outlined">
-          <span className="summary-icon rose">
-            <RotateCcw size={20} />
-          </span>
-          <span>Revisões pendentes</span>
-          <strong>{fmtNumber(pendingReviews)}</strong>
-          <small>Por assimilação</small>
-        </Paper>
-      </section>
+      <MetricStrip
+        label="Indicadores do edital"
+        items={[
+          {
+            icon: BookMarked,
+            label: "Conteúdo concluído",
+            value:
+              (rows.length ? Math.round((completed / rows.length) * 100) : 0) +
+              "%",
+            detail: `${fmtNumber(completed)} de ${fmtNumber(rows.length)} assuntos`,
+          },
+          {
+            icon: Target,
+            label: "Questões resolvidas",
+            value: fmtNumber(allQuestions),
+            detail: allQuestions
+              ? fmtAccuracy((allCorrect * 100) / allQuestions) + " de acerto"
+              : "Ainda sem questões",
+            tone: "mint",
+          },
+          {
+            icon: Clock3,
+            label: "Tempo de estudo",
+            value: fmtHours(trackedSeconds),
+            detail: "Com assunto definido",
+            tone: "violet",
+          },
+          {
+            icon: RotateCcw,
+            label: "Revisões pendentes",
+            value: fmtNumber(pendingReviews),
+            detail: "Por assimilação",
+            tone: "amber",
+          },
+        ]}
+      />
       <Panel className="edital-sheet-panel">
         <div className="edital-filter-grid">
           <label className="sheet-filter sheet-search">
@@ -255,7 +253,9 @@ export default function Edital({ data, action, working, navigate }) {
           tabIndex="0"
           aria-label="Planilha do edital com rolagem horizontal"
         >
-          <table className="data-table edital-sheet">
+          <table
+            className={`data-table edital-sheet ${fullSheet ? "" : "compact-sheet"}`}
+          >
             <thead>
               <tr>
                 <th className="sheet-sticky">Assunto / disciplina</th>
@@ -264,14 +264,18 @@ export default function Edital({ data, action, working, navigate }) {
                 <th>Resumo</th>
                 <th>Assimilação</th>
                 <th>Próxima revisão</th>
-                <th>Domínio</th>
-                <th>Questões</th>
-                <th>Acertos</th>
-                <th>Erros</th>
-                <th>Taxa acerto</th>
-                <th>Tempo teoria</th>
-                <th>Tempo questões</th>
-                <th>Etapas</th>
+                {fullSheet && (
+                  <>
+                    <th>Domínio</th>
+                    <th>Questões</th>
+                    <th>Acertos</th>
+                    <th>Erros</th>
+                    <th>Taxa acerto</th>
+                    <th>Tempo teoria</th>
+                    <th>Tempo questões</th>
+                    <th>Etapas</th>
+                  </>
+                )}
                 <th>Ações</th>
               </tr>
             </thead>
@@ -309,7 +313,10 @@ export default function Edital({ data, action, working, navigate }) {
                       </td>
                       <td>
                         <SearchableSelect
-                          sx={{ minWidth: 150, maxWidth: 190 }}
+                          sx={{
+                            minWidth: fullSheet ? 150 : 128,
+                            maxWidth: 190,
+                          }}
                           value={t.status}
                           disabled={working}
                           onChange={(e) =>
@@ -355,7 +362,7 @@ export default function Edital({ data, action, working, navigate }) {
                           label={`Resumo de ${t.title}`}
                         />
                       </td>
-                      <td>
+                      <td className="assimilation-cell">
                         <Button
                           type="button"
                           className="btn btn-subtle"
@@ -386,55 +393,61 @@ export default function Edital({ data, action, working, navigate }) {
                           theoryDone={t.theoryDone}
                         />
                       </td>
-                      <td>
-                        <SearchableSelect
-                          sx={{ minWidth: 120, maxWidth: 170 }}
-                          value={t.mastery}
-                          disabled={working}
-                          onChange={(e) =>
-                            patch(t, {
-                              mastery: e.target.value,
-                            })
-                          }
-                          aria-label={`Domínio de ${t.title}`}
-                        >
-                          {Object.entries(masteryLabels).map(([k, v]) => (
-                            <option key={k} value={k}>
-                              {v}
-                            </option>
-                          ))}
-                        </SearchableSelect>
-                      </td>
-                      <td className="sheet-num">{fmtNumber(row.total)}</td>
-                      <td className="sheet-num sheet-good">
-                        {fmtNumber(row.correct)}
-                      </td>
-                      <td className="sheet-num sheet-wrong">
-                        {fmtNumber(row.wrong)}
-                      </td>
-                      <td className="sheet-num">
-                        {row.accuracy === null
-                          ? "—"
-                          : fmtAccuracy(row.accuracy)}
-                      </td>
-                      <td className="sheet-num">
-                        {row.theorySeconds ? fmtHours(row.theorySeconds) : "—"}
-                      </td>
-                      <td className="sheet-num">
-                        {row.questionSeconds
-                          ? fmtHours(row.questionSeconds)
-                          : "—"}
-                      </td>
-                      <td>
-                        <div className="sheet-progress">
-                          <strong>{row.stepsDone}/4</strong>
-                          <ProgressBar
-                            value={(100 * row.stepsDone) / 4}
-                            color={designColors.primary}
-                            height={6}
-                          />
-                        </div>
-                      </td>
+                      {fullSheet && (
+                        <>
+                          <td>
+                            <SearchableSelect
+                              sx={{ minWidth: 120, maxWidth: 170 }}
+                              value={t.mastery}
+                              disabled={working}
+                              onChange={(e) =>
+                                patch(t, {
+                                  mastery: e.target.value,
+                                })
+                              }
+                              aria-label={`Domínio de ${t.title}`}
+                            >
+                              {Object.entries(masteryLabels).map(([k, v]) => (
+                                <option key={k} value={k}>
+                                  {v}
+                                </option>
+                              ))}
+                            </SearchableSelect>
+                          </td>
+                          <td className="sheet-num">{fmtNumber(row.total)}</td>
+                          <td className="sheet-num sheet-good">
+                            {fmtNumber(row.correct)}
+                          </td>
+                          <td className="sheet-num sheet-wrong">
+                            {fmtNumber(row.wrong)}
+                          </td>
+                          <td className="sheet-num">
+                            {row.accuracy === null
+                              ? "—"
+                              : fmtAccuracy(row.accuracy)}
+                          </td>
+                          <td className="sheet-num">
+                            {row.theorySeconds
+                              ? fmtHours(row.theorySeconds)
+                              : "—"}
+                          </td>
+                          <td className="sheet-num">
+                            {row.questionSeconds
+                              ? fmtHours(row.questionSeconds)
+                              : "—"}
+                          </td>
+                          <td>
+                            <div className="sheet-progress">
+                              <strong>{row.stepsDone}/4</strong>
+                              <ProgressBar
+                                value={(100 * row.stepsDone) / 4}
+                                color={designColors.primary}
+                                height={6}
+                              />
+                            </div>
+                          </td>
+                        </>
+                      )}
                       <td>
                         <div className="sheet-actions">
                           <Button
@@ -458,7 +471,7 @@ export default function Edital({ data, action, working, navigate }) {
                     </tr>
                     {opened && (
                       <tr className="sheet-details-row">
-                        <td colSpan={15}>
+                        <td colSpan={fullSheet ? 15 : 7}>
                           <div className="sheet-detail">
                             <div>
                               <h4>{t.title}</h4>

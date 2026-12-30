@@ -275,7 +275,15 @@ export default function MaterialReader({ model, working, action, navigate }) {
     );
   return (
     <Stack
-      sx={{ height: "100dvh", minWidth: 0, bgcolor: "background.default" }}
+      className="material-reader"
+      data-expanded={expanded}
+      sx={{
+        height: "100%",
+        minHeight: 0,
+        minWidth: 0,
+        position: "relative",
+        bgcolor: "background.default",
+      }}
     >
       <Box
         component="header"
@@ -393,6 +401,7 @@ export default function MaterialReader({ model, working, action, navigate }) {
           flex: 1,
           minHeight: 0,
           overflow: "auto",
+          bgcolor: active.textContent ? "#f4f8fc" : "background.paper",
           p: expanded ? 0 : { xs: 0.75, sm: 1.5 },
           "& iframe": { display: "block" },
         }}

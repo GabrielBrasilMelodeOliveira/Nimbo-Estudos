@@ -98,23 +98,19 @@ export function AgendaDay({
             <Paper
               key={item.key}
               variant="outlined"
-              sx={{ p: 1.5, bgcolor: "action.hover" }}
+              sx={{
+                p: 1,
+                bgcolor: "action.hover",
+                borderLeft: "3px solid",
+                borderLeftColor: "primary.main",
+              }}
             >
-              <Checkbox
-                checked
-                disabled
-                size="small"
-                slotProps={{
-                  input: {
-                    "aria-label": `Estudo registrado de ${item.topic.title}`,
-                  },
-                }}
-              />
               <Chip
                 size="small"
                 color="primary"
                 variant="outlined"
                 label="Registrado"
+                sx={{ fontSize: 11 }}
               />
               <Typography variant="body2" sx={{ mt: 1 }}>
                 {item.topic.title}

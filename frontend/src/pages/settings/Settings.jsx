@@ -14,10 +14,7 @@ export default function Settings({ data, action, working }) {
   });
   return (
     <div className="view-stack settings-view">
-      <Panel title="Planejamento adaptativo">
-        <PlanPreferences data={data} action={action} working={working} />
-      </Panel>
-      <Panel title="Meu projeto de aprovação">
+      <Panel className="settings-project" title="Concurso e metas">
         <form className="settings-form" onSubmit={submit}>
           <div className="settings-group">
             <div className="settings-group-head">
@@ -107,7 +104,14 @@ export default function Settings({ data, action, working }) {
           </div>
         </form>
       </Panel>
-      <Panel title="Gerenciar e limpar dados">
+      <Panel
+        className="settings-plan"
+        title="Planejamento adaptativo"
+        subtitle="Dias disponíveis, tempo de estudo e prioridade das disciplinas."
+      >
+        <PlanPreferences data={data} action={action} working={working} />
+      </Panel>
+      <Panel className="settings-danger" title="Gerenciar e limpar dados">
         <details className="maintenance-details">
           <summary>Mostrar opções de exclusão em massa</summary>
           <div className="maintenance-grid">

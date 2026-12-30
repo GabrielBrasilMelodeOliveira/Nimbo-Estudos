@@ -15,7 +15,7 @@ import {
   Repeat2,
   Target,
 } from "lucide-react";
-import { PetPicker } from "../../shared/components/Pet.jsx";
+import MetricStrip from "../../shared/components/MetricStrip.jsx";
 import { dateBR, fmtHours } from "../../shared/utils/utils.js";
 import { area } from "./utils/pageDefinitions.jsx";
 import { useDashboard } from "./hooks/useDashboard.jsx";
@@ -36,98 +36,62 @@ export default function Dashboard({
     weekly,
     goalSeconds,
     daily,
-    greet,
   } = useDashboard({
     data,
     action,
     working,
     navigate,
   });
+  const extraStudies = unplannedStudies(data, today);
   return (
     <div className="ux-home">
-      {!data.pet && (
-        <PetPicker
-          working={working}
-          onSelect={(species) =>
-            action(
-              "pet",
-              "POST",
-              {
-                species,
-              },
-              "Nimbo chegou!",
-            )
-          }
-        />
-      )}
       <NextStudy
-        pendingCards={pendingCards}
         data={data}
         navigate={navigate}
         working={working}
         action={action}
-        greet={greet}
         plannedDiscipline={plannedDiscipline}
       />
-      <section className="ux-home-summary" aria-label="Resumo dos seus estudos">
-        <Paper
-          component={Button}
-          variant="outlined"
-          type="button"
-          onClick={() => navigate("edital")}
-          className="ux-summary-item"
-        >
-          <BookOpenText size={20} />
-          <span>Edital</span>
-          <strong>{Math.round(overview.progressPercentage || 0)}%</strong>
-          <small>
-            {overview.completedTopics || 0} de {overview.totalTopics || 0}{" "}
-            assuntos
-          </small>
-        </Paper>
-        <Paper
-          component={Button}
-          variant="outlined"
-          type="button"
-          onClick={() => navigate("questions")}
-          className="ux-summary-item"
-        >
-          <Target size={20} />
-          <span>Acertos (30 dias)</span>
-          <strong>
-            {overview.recentTotal
-              ? `${Math.round(overview.recentAccuracy || 0)}%`
-              : "—"}
-          </strong>
-          <small>{overview.recentTotal || 0} questões</small>
-        </Paper>
-        <Paper
-          component={Button}
-          variant="outlined"
-          type="button"
-          onClick={() => navigate("cycle")}
-          className="ux-summary-item"
-        >
-          <Clock3 size={20} />
-          <span>Esta semana</span>
-          <strong>{fmtHours(weekly)}</strong>
-          <small>
-            {goalSeconds ? `Meta: ${fmtHours(goalSeconds)}` : "Tempo líquido"}
-          </small>
-        </Paper>
-        <Paper
-          component={Button}
-          variant="outlined"
-          type="button"
-          onClick={() => navigate("reviews")}
-          className="ux-summary-item"
-        >
-          <Repeat2 size={20} />
-          <span>Revisões a fazer</span>
-          <strong>{due.length}</strong>
-          <small>{due.length ? "Até hoje" : "Tudo em dia"}</small>
-        </Paper>
-      </section>
+      <MetricStrip
+        label="Resumo dos seus estudos"
+        items={[
+          {
+            icon: BookOpenText,
+            label: "Edital",
+            value: Math.round(overview.progressPercentage || 0) + "%",
+            detail: `${overview.completedTopics || 0} de ${overview.totalTopics || 0} assuntos`,
+            onClick: () => navigate("edital"),
+          },
+          {
+            icon: Target,
+            tone: "mint",
+            label: "Acertos (30 dias)",
+            value: overview.recentTotal
+              ? Math.round(overview.recentAccuracy || 0) + "%"
+              : "—",
+            detail: `${overview.recentTotal || 0} questões`,
+            onClick: () => navigate("questions"),
+          },
+          {
+            icon: Clock3,
+            tone: "violet",
+            label: "Esta semana",
+            value: fmtHours(weekly),
+            detail: goalSeconds
+              ? `Meta de ${fmtHours(goalSeconds)}`
+              : "Tempo líquido",
+            onClick: () => navigate("cycle"),
+          },
+          {
+            icon: Repeat2,
+            tone: "amber",
+            label: "Revisões a fazer",
+            value: due.length,
+            detail: due.length ? "Até hoje" : "Tudo em dia",
+            onClick: () => navigate("reviews"),
+          },
+        ]}
+      />
       <div className="ux-home-columns">
         <Paper component="section" variant="outlined" className="ux-home-panel">
           <div className="ux-home-panel-head">
@@ -183,11 +147,9 @@ export default function Dashboard({
                 </div>
               ))}
             </div>
-          ) : (
-            <p className="ux-quiet-empty">
-              Sem compromissos avulsos para hoje.
-            </p>
-          )}
+          ) : !extraStudies.length && !plannedDisciplines.length ? (
+            <p className="ux-quiet-empty">Sem atividades para hoje.</p>
+          ) : null}
           <Stack spacing={1} sx={{ mt: 1 }}>
             {plannedDisciplines.map((discipline) => (
               <Button
@@ -200,7 +162,7 @@ export default function Dashboard({
                 Estudo planejado · {discipline.name}
               </Button>
             ))}
-            {unplannedStudies(data, today).map((record) => (
+            {extraStudies.map((record) => (
               <Stack
                 key={record.key}
                 direction="row"
@@ -248,10 +210,17 @@ export default function Dashboard({
                 </div>
               ))}
             </div>
-          ) : (
-            <p className="ux-quiet-empty">
-              Nenhuma revisão atrasada ou marcada para hoje.
-            </p>
+          ) : !pendingCards?.total ? (
+            <p className="ux-quiet-empty">Você está em dia com as revisões.</p>
+          ) : null}
+          {pendingCards?.total > 0 && (
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={() => navigate("flashcards")}
+            >
+              Revisar flashcards ({pendingCards.total})
+            </Button>
           )}
           {due.length > 4 && (
             <span className="ux-inline-note">
@@ -260,6 +229,11 @@ export default function Dashboard({
           )}
         </Paper>
       </div>
+      {!data.pet && (
+        <Button variant="outlined" onClick={() => navigate("collection")}>
+          Escolher meu companheiro de estudo <ArrowRight size={16} />
+        </Button>
+      )}
       <DayClosing data={data} action={action} working={working} />
       <StudySummary
         today={today}

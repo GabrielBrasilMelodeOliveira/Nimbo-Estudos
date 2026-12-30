@@ -64,12 +64,18 @@ export default function DailyStudyPlan({ day, data, action, working }) {
           size="small"
           variant="outlined"
           disabled={working}
+          aria-label={
+            disciplines.length ? "Alterar disciplinas" : "Planejar disciplinas"
+          }
           startIcon={disciplines.length ? <Pencil size={14} /> : undefined}
           sx={{
             textAlign: "left",
-            justifyContent: "flex-start",
+            justifyContent: "center",
             whiteSpace: "normal",
             fontSize: 12,
+            px: 0.5,
+            borderStyle: "dashed",
+            bgcolor: "background.paper",
           }}
           onClick={() => {
             setSelectedIds([
@@ -79,7 +85,7 @@ export default function DailyStudyPlan({ day, data, action, working }) {
             setOpen(true);
           }}
         >
-          {disciplines.length ? "Alterar disciplinas" : "Planejar disciplinas"}
+          {disciplines.length ? "Alterar" : "+ Disciplinas"}
         </Button>
       </Box>
       {open && (

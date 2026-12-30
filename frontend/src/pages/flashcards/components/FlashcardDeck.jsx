@@ -80,61 +80,54 @@ function FlashcardDeckContent({ model, compact }) {
           </Button>
         </Stack>
       ) : (
-        <>
-          {" "}
+        <Stack
+          direction="row"
+          sx={{ gap: 1, flexWrap: "wrap", alignItems: "center" }}
+        >
+          {!model.topicId && (
+            <SearchableSelect
+              label="Filtrar cartões por disciplina"
+              value={disciplineId}
+              onChange={(event) => setDisciplineId(event.target.value)}
+              disabled={saving || loading}
+              sx={{ flex: "1 1 220px", maxWidth: { sm: 360 } }}
+            >
+              <option value="">Todas as disciplinas</option>
+              {disciplines.map((discipline) => (
+                <option key={discipline.id} value={discipline.id}>
+                  {discipline.name}
+                </option>
+              ))}
+            </SearchableSelect>
+          )}
+          <Chip size="small" label={`${dueCount} para revisar`} />
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{ mr: "auto" }}
+          >
+            {reviewed} revisados nesta sessão
+          </Typography>
+          <Button size="small" onClick={refresh} disabled={saving || loading}>
+            Atualizar fila
+          </Button>
           <Button
-            sx={{ alignSelf: "flex-end" }}
-            startIcon={full ? <Minimize size={18} /> : <Maximize size={18} />}
+            size="small"
+            onClick={undo}
+            disabled={!canUndo || saving || loading}
+            aria-label="Desfazer última avaliação"
+          >
+            Desfazer
+          </Button>
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={full ? <Minimize size={17} /> : <Maximize size={17} />}
             onClick={() => setFull(!full)}
           >
             {full ? "Sair da tela cheia" : "Tela cheia"}
           </Button>
-          <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-            {!model.topicId && (
-              <SearchableSelect
-                label="Filtrar cartões por disciplina"
-                value={disciplineId}
-                onChange={(event) => setDisciplineId(event.target.value)}
-                disabled={saving || loading}
-                sx={{ flex: 1 }}
-              >
-                <option value="">Todas as disciplinas</option>
-                {disciplines.map((discipline) => (
-                  <option key={discipline.id} value={discipline.id}>
-                    {discipline.name}
-                  </option>
-                ))}
-              </SearchableSelect>
-            )}
-            <Button
-              variant="outlined"
-              onClick={undo}
-              disabled={!canUndo || saving || loading}
-            >
-              Desfazer última avaliação
-            </Button>
-          </Stack>
-          <Typography variant="caption" color="text.secondary">
-            Atalhos: Espaço revela · 1 Novamente · 2 Difícil · 3 Bom · 4 Fácil ·
-            Z desfaz. Inativos durante a digitação.
-          </Typography>
-          <Stack
-            direction="row"
-            sx={{ gap: 1, flexWrap: "wrap", alignItems: "center" }}
-          >
-            <Chip label={`${dueCount} para revisar`} />
-            <Chip label={`${reviewed} revisados nesta sessão`} />
-            <Chip label={`${total} cartões`} />
-            <Button onClick={refresh} disabled={saving || loading}>
-              Atualizar fila
-            </Button>
-          </Stack>
-          <Typography variant="body2" color="text.secondary">
-            Crie cartões próprios ou revise os erros registrados. Tente lembrar
-            a resposta antes de revelá-la. FSRS com retenção de 90% ajusta o
-            próximo intervalo conforme sua avaliação.
-          </Typography>
-        </>
+        </Stack>
       )}
       {error && (
         <Alert
@@ -154,14 +147,14 @@ function FlashcardDeckContent({ model, compact }) {
         <Paper
           variant="outlined"
           sx={{
-            p: small ? 0 : { xs: 2, md: 4 },
+            p: small ? 0 : { xs: 1.5, md: 2.5 },
             ...(small && { border: 0, boxShadow: "none!important" }),
           }}
         >
           <Typography variant="overline">
             {card.discipline} · {card.topic}
           </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
             Fonte · {card.source}
           </Typography>
           <Box
@@ -173,7 +166,7 @@ function FlashcardDeckContent({ model, compact }) {
                     xs: "minmax(0, 1fr)",
                     md: "repeat(2, minmax(0, 1fr))",
                   },
-              gap: small ? 1.5 : 3,
+              gap: small ? 1.5 : 2,
               alignItems: "stretch",
             }}
           >
@@ -209,7 +202,7 @@ function FlashcardDeckContent({ model, compact }) {
                 p: small ? 1.5 : { xs: 2, md: 3 },
                 minWidth: 0,
                 bgcolor: "action.hover",
-                minHeight: small ? 0 : 240,
+                minHeight: small ? 0 : { xs: 0, md: full ? 330 : 200 },
               }}
             >
               <Typography variant="overline" color="primary">
@@ -237,8 +230,7 @@ function FlashcardDeckContent({ model, compact }) {
               ) : (
                 <Stack spacing={2} sx={{ alignItems: "flex-start", mt: 3 }}>
                   <Typography variant="body2" color="text.secondary">
-                    Tente lembrar antes de revelar. A pergunta continuará
-                    visível durante a revisão.
+                    Tente lembrar antes de revelar.
                   </Typography>
                   <Button
                     variant="contained"
@@ -310,6 +302,19 @@ function FlashcardDeckContent({ model, compact }) {
             ? `Revisões em dia. Próximo cartão em ${nextDue.toLocaleString("pt-BR")}.`
             : "Crie seu primeiro flashcard ou registre um erro no caderno para começar."}
         </Alert>
+      )}
+      {!small && (
+        <details className="study-help">
+          <summary>Atalhos e revisão espaçada</summary>
+          <p>
+            Espaço revela a resposta. Use 1, 2, 3 e 4 para avaliar e Z para
+            desfazer. Os atalhos ficam inativos durante a digitação.
+          </p>
+          <p>
+            O Nimbo reúne seus cartões e os erros vinculados. O algoritmo FSRS
+            ajusta o intervalo para uma retenção de 90%.
+          </p>
+        </details>
       )}
     </Stack>
   );

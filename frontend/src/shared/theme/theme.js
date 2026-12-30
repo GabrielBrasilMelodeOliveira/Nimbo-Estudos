@@ -26,10 +26,73 @@ export const theme = createTheme({
   },
   typography: {
     fontFamily: '"Inter Variable", sans-serif',
-    button: { textTransform: "none" },
+    button: { textTransform: "none", fontWeight: 630, lineHeight: 1.45 },
+    h6: {
+      fontSize: "1.075rem",
+      lineHeight: 1.4,
+      fontWeight: 710,
+      letterSpacing: "-.025em",
+    },
+    h5: { fontSize: "1.35rem", fontWeight: 730, letterSpacing: "-.03em" },
+    h4: { fontSize: "1.75rem", fontWeight: 750, letterSpacing: "-.035em" },
+    body1: { fontSize: ".9375rem", lineHeight: 1.55 },
+    body2: { fontSize: ".875rem", lineHeight: 1.5 },
+    overline: {
+      fontSize: ".7rem",
+      lineHeight: 1.6,
+      fontWeight: 720,
+      letterSpacing: ".07em",
+    },
+    subtitle1: { fontWeight: 650 },
+    subtitle2: { fontWeight: 640 },
+    caption: { fontSize: ".78rem", lineHeight: 1.5 },
   },
   shape: { borderRadius: 10 },
   components: {
+    MuiDialog: {
+      styleOverrides: {
+        paper: {
+          borderRadius: 16,
+          boxShadow: "0 24px 80px #091f3836",
+          "&.MuiDialog-paperFullScreen": { borderRadius: 0 },
+        },
+      },
+    },
+    MuiDialogActions: {
+      styleOverrides: {
+        root: {
+          flexWrap: "wrap",
+          gap: 8,
+          padding: "14px 20px",
+          "&>:not(style)~:not(style)": { marginLeft: 0 },
+        },
+      },
+    },
+    MuiFormLabel: {
+      styleOverrides: { root: { fontSize: "0.9rem", fontWeight: 550 } },
+    },
+    MuiTab: {
+      styleOverrides: {
+        root: {
+          minWidth: 0,
+          fontWeight: 620,
+          fontSize: "0.87rem",
+          paddingInline: 14,
+        },
+      },
+    },
+    MuiTooltip: { styleOverrides: { tooltip: { fontSize: 13 } } },
+    MuiAccordionSummary: {
+      styleOverrides: {
+        root: { minHeight: 52, "& .MuiTypography-root": { fontWeight: 650 } },
+      },
+    },
+    MuiLinearProgress: {
+      styleOverrides: {
+        root: { borderRadius: 6, backgroundColor: designColors.surface },
+      },
+    },
+
     MuiTypography: { styleOverrides: { root: { overflowWrap: "anywhere" } } },
     MuiTabs: {
       defaultProps: {
@@ -76,6 +139,10 @@ export const theme = createTheme({
         root: {
           minWidth: 0,
           gap: 6,
+          borderRadius: 9,
+          minHeight: 38,
+          "&.MuiButton-sizeSmall": { minHeight: 32 },
+          "& .MuiButton-startIcon, & .MuiButton-endIcon": { margin: 0 },
           flexShrink: 0,
           "@media (pointer: coarse)": { minHeight: 44 },
           "&.MuiButton-outlined": { borderColor: designColors.border },
@@ -87,7 +154,7 @@ export const theme = createTheme({
     },
     MuiChip: {
       styleOverrides: {
-        root: { maxWidth: "100%" },
+        root: { maxWidth: "100%", fontWeight: 550 },
         outlined: { borderColor: designColors.border },
       },
     },
@@ -126,7 +193,11 @@ export const theme = createTheme({
     MuiIconButton: {
       defaultProps: { size: "small" },
       styleOverrides: {
-        root: { "@media (pointer: coarse)": { minWidth: 44, minHeight: 44 } },
+        root: {
+          minWidth: 34,
+          minHeight: 34,
+          "@media (pointer: coarse)": { minWidth: 44, minHeight: 44 },
+        },
       },
     },
   },

@@ -1,3 +1,4 @@
+import StudyLandscape from "../../shared/components/StudyLandscape.jsx";
 import { useState } from "react";
 import {
   Alert,
@@ -14,7 +15,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { Eye, EyeOff, LockKeyhole, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole } from "lucide-react";
 import { PetArt } from "../../shared/components/Pet.jsx";
 import { authenticate } from "./services/authenticationService.js";
 
@@ -78,68 +79,48 @@ export default function Authentication({ setupRequired, onAuthenticated }) {
         display: "grid",
         placeItems: "center",
         p: { xs: 2, md: 5 },
-        bgcolor: "background.default",
+        bgcolor: "#f1f6fa",
       }}
     >
       <Paper
         sx={{
           width: "100%",
-          maxWidth: 1040,
+          maxWidth: 960,
+          borderRadius: "22px",
+          boxShadow: "0 18px 65px #142f481a",
+          border: "1px solid #deebf2",
           overflow: "hidden",
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "0.85fr 1fr" },
+          gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
         }}
       >
-        <Stack
-          spacing={2}
-          sx={{
-            p: { xs: 3, md: 5 },
-            bgcolor: "primary.dark",
-            color: "common.white",
-            justifyContent: "center",
-          }}
-        >
-          <Typography variant="h4" component="span" fontWeight={800}>
-            nimbo.
-          </Typography>
-          <Box
-            sx={{
-              width: 170,
-              alignSelf: "center",
-              display: { xs: "none", md: "block" },
-            }}
-          >
+        <div className="access-cover">
+          <StudyLandscape />
+          <Typography component="h1">Nimbo</Typography>
+          <span>Seu espaço de estudos</span>
+          <div className="access-duo">
             <PetArt stage={1} mood="happy" />
-          </Box>
-          <Typography component="h1" variant="h4" fontWeight={700}>
-            Seu estudo.
-            <br />
-            Sua jornada.
-          </Typography>
-          <Typography sx={{ opacity: 0.85 }}>
-            Agenda, questões, flashcards e seu Nimbo, juntos em uma conta só.
-          </Typography>
-          <Stack direction="row" spacing={1} alignItems="center">
-            <ShieldCheck size={18} />
-            <Typography variant="body2">
-              Seu progresso fica salvo na sua conta.
-            </Typography>
-          </Stack>
-        </Stack>
+            <PetArt species="husky-nori" stage={1} mood="happy" />
+          </div>
+        </div>
         <Stack spacing={3} sx={{ p: { xs: 3, md: 5 } }}>
           <Box>
-            <Typography component="h2" variant="h5" fontWeight={700}>
+            <Typography
+              component="h2"
+              variant="h5"
+              sx={{ fontWeight: 740, fontSize: 25 }}
+            >
               {setupRequired
                 ? "Configure sua primeira conta"
                 : registering
                   ? "Comece sua jornada"
                   : "Bem-vindo de volta"}
             </Typography>
-            <Typography color="text.secondary" sx={{ mt: 1 }}>
-              {setupRequired
-                ? "Esta conta ficará com os dados que já existem nesta instalação."
-                : "Acesse seu espaço de estudos no Nimbo."}
-            </Typography>
+            {setupRequired && (
+              <Typography color="text.secondary" sx={{ mt: 1 }}>
+                Esta conta ficará com os dados que já existem nesta instalação.
+              </Typography>
+            )}
           </Box>
           {!setupRequired && (
             <Tabs

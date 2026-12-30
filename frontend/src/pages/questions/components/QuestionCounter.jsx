@@ -1,3 +1,4 @@
+import { useDockedPanel } from "../../../shared/hooks/useDockedPanel.js";
 import {
   useOptionalFocusTimer,
   useQuestionTally,
@@ -35,6 +36,7 @@ export default function QuestionCounter({
   working,
   focusTopicId,
   date,
+  dock = false,
 }) {
   const timer = useOptionalFocusTimer();
   const timedQuestions =
@@ -64,6 +66,9 @@ export default function QuestionCounter({
     });
   }
   const moved = position !== null;
+  useDockedPanel(dock && !moved && !collapsed && !open, () =>
+    setCollapsed(true),
+  );
   const showTimer = !!timedQuestions;
   useLayoutEffect(() => {
     if (!moved) return;
@@ -118,21 +123,37 @@ export default function QuestionCounter({
     <>
       <Paper
         ref={panel}
-        elevation={7}
+        className={dock && !moved ? "tool-counter" : undefined}
+        elevation={dock && collapsed && !moved ? 0 : 7}
         style={
-          position || {
-            right: 16,
-            bottom: collapsed
-              ? "min(152px, 30dvh)"
-              : "clamp(8px, 100dvh - 320px, 152px)",
-          }
+          position ||
+          (dock
+            ? {}
+            : {
+                right: 16,
+                bottom: collapsed
+                  ? "min(152px, 30dvh)"
+                  : "clamp(8px, 100dvh - 320px, 152px)",
+              })
         }
         sx={{
-          position: "fixed",
+          position: dock && collapsed && !moved ? "relative" : "fixed",
+          ...(dock &&
+            !moved &&
+            !collapsed && {
+              right: 16,
+              top: 72,
+              maxHeight: "calc(100dvh - 96px)",
+              "@media(max-width:1023px)": { top: "auto", bottom: 78 },
+            }),
           zIndex: 1202,
-          maxHeight: "calc(100dvh - 16px)",
+          ...((!dock || moved || collapsed) && {
+            maxHeight: "calc(100dvh - 16px)",
+          }),
           overflowY: "auto",
-          p: 0.75,
+          p: dock && collapsed && !moved ? 0.25 : 0.75,
+          border: "1px solid",
+          borderColor: "divider",
           borderRadius: 3,
           maxWidth: "calc(100vw - 16px)",
         }}
@@ -140,6 +161,8 @@ export default function QuestionCounter({
         <Stack direction="row" sx={{ alignItems: "center" }}>
           <IconButton
             aria-label="Mover contador"
+            title="Arraste para mover. Use a tecla Home ou clique duas vezes para voltar à barra."
+            onDoubleClick={() => setPosition(null)}
             sx={{ cursor: "grab", touchAction: "none" }}
             onPointerDown={(e) => {
               const r = panel.current.getBoundingClientRect();
@@ -152,6 +175,11 @@ export default function QuestionCounter({
             }}
             onLostPointerCapture={() => (drag.current = null)}
             onKeyDown={(e) => {
+              if (e.key === "Home") {
+                e.preventDefault();
+                setPosition(null);
+                return;
+              }
               const delta = {
                 ArrowUp: [0, -20],
                 ArrowDown: [0, 20],
@@ -168,6 +196,8 @@ export default function QuestionCounter({
             <GripVertical size={17} />
           </IconButton>
           <Button
+            title="Contador de questões"
+            data-open-tool={(dock && !moved && collapsed) || undefined}
             aria-expanded={!collapsed}
             aria-label={
               collapsed ? "Abrir contador de questões" : "Recolher contador"

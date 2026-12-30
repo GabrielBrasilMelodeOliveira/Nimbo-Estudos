@@ -1,3 +1,5 @@
+import { BookOpenText, Target, Clock3, Repeat2 } from "lucide-react";
+import MetricStrip from "../../shared/components/MetricStrip.jsx";
 import TopicLinks from "../../shared/components/TopicLinks.jsx";
 import {
   chartColors,
@@ -87,39 +89,27 @@ export default function Analytics({ data, navigate, focusTopicId }) {
     ["Revisões pendentes", analysis.dueReviews || 0, "Até hoje"],
   ];
   return (
-    <Stack spacing={3} sx={{ width: "100%", minWidth: 0 }}>
-      <Box>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-          Resumo geral • todo o histórico
-        </Typography>
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: {
-              xs: "1fr",
-              sm: "repeat(2, minmax(0, 1fr))",
-              xl: "repeat(4, minmax(0, 1fr))",
-            },
-            gap: 2,
-          }}
-        >
-          {summaryCards.map(([label, value, description]) => (
-            <Paper key={label} variant="outlined" sx={{ p: 2.5 }}>
-              <Typography color="text.secondary">{label}</Typography>
-              <Typography variant="h4" sx={{ my: 1 }}>
-                {value}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {description}
-              </Typography>
-            </Paper>
-          ))}
-        </Box>
-      </Box>
+    <Stack spacing={2} sx={{ width: "100%", minWidth: 0 }}>
+      <Typography component="h2" variant="h6">
+        Histórico geral
+      </Typography>
+      <MetricStrip
+        label="Resumo geral de todo o histórico"
+        items={summaryCards.map(([label, value, detail], i) => ({
+          label,
+          value,
+          detail,
+          icon: [BookOpenText, Target, Clock3, Repeat2][i],
+          tone: ["blue", "mint", "violet", "amber"][i],
+        }))}
+      />
+      <Typography component="h2" variant="h6">
+        Análise por período
+      </Typography>
       <Paper
         variant="outlined"
         sx={{
-          p: 2,
+          p: 1.5,
           display: "grid",
           gridTemplateColumns: {
             xs: "minmax(0, 1fr)",
@@ -170,26 +160,6 @@ export default function Analytics({ data, navigate, focusTopicId }) {
           />
         )}
       </Paper>
-      {exams.length > 0 && (
-        <Paper variant="outlined" sx={{ p: 2 }}>
-          <Stack
-            direction="row"
-            sx={{ gap: 1, flexWrap: "wrap", alignItems: "center" }}
-          >
-            <Box sx={{ mr: "auto" }}>
-              <Typography fontWeight={700}>
-                Simulados nos últimos {days} dias
-              </Typography>
-              <Typography variant="body2">
-                {passed} de {exams.length} na meta · Último resultado em{" "}
-                {dateBR(exams[0].date)} ·{" "}
-                {fmtPercent(percentage(exams[0].correct, exams[0].total))}
-              </Typography>
-            </Box>
-            <Button onClick={() => navigate("exams")}>Ver simulados</Button>
-          </Stack>
-        </Paper>
-      )}
       <Box
         sx={{
           display: "grid",
@@ -197,7 +167,7 @@ export default function Analytics({ data, navigate, focusTopicId }) {
             xs: "minmax(0, 1fr)",
             lg: "repeat(2, minmax(0, 1fr))",
           },
-          gap: 3,
+          gap: 2,
         }}
       >
         <ChartPanel
@@ -368,6 +338,26 @@ export default function Analytics({ data, navigate, focusTopicId }) {
           <AccuracyTrendChart daily={daily} />
         </ChartPanel>
       </Box>
+      {exams.length > 0 && (
+        <Paper variant="outlined" sx={{ p: 2 }}>
+          <Stack
+            direction="row"
+            sx={{ gap: 1, flexWrap: "wrap", alignItems: "center" }}
+          >
+            <Box sx={{ mr: "auto" }}>
+              <Typography fontWeight={700}>
+                Simulados nos últimos {days} dias
+              </Typography>
+              <Typography variant="body2">
+                {passed} de {exams.length} na meta · Último resultado em{" "}
+                {dateBR(exams[0].date)} ·{" "}
+                {fmtPercent(percentage(exams[0].correct, exams[0].total))}
+              </Typography>
+            </Box>
+            <Button onClick={() => navigate("exams")}>Ver simulados</Button>
+          </Stack>
+        </Paper>
+      )}
     </Stack>
   );
 }

@@ -28,7 +28,13 @@ export default function SessionTopics({
   return (
     <Stack
       direction="row"
-      sx={{ gap: 0.75, flexWrap: "wrap", alignItems: "center", minWidth: 0 }}
+      sx={{
+        gap: 0.75,
+        flexWrap: "wrap",
+        alignItems: "center",
+        minWidth: 0,
+        ...(multiple && { width: "100%" }),
+      }}
     >
       {multiple &&
         selected.map((item) => {
@@ -78,12 +84,12 @@ export default function SessionTopics({
               ids={draft}
               onChange={setDraft}
               disabled={busy}
-              label="Assuntos da sessão"
+              label="Assuntos selecionados"
               placeholder="Buscar assunto"
               hint={
                 questions
                   ? "Cada assunto tem seu contador. O tempo será dividido entre os assuntos com questões registradas."
-                  : "Selecione um ou mais assuntos desta disciplina. O tempo será dividido igualmente."
+                  : "O tempo será dividido igualmente entre os assuntos."
               }
             />
             {blocked && (

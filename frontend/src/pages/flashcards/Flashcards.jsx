@@ -5,7 +5,7 @@ import { api } from "../../shared/services/api.js";
 import CollapsiblePanel from "../../shared/components/CollapsiblePanel.jsx";
 import FlashcardEditor from "./components/FlashcardEditor.jsx";
 import { useFlashcards } from "./hooks/useFlashcards.js";
-import { Alert, Button, Stack, Typography, Paper } from "@mui/material";
+import { Alert, Button, Stack, Typography } from "@mui/material";
 import { FlashcardDeck } from "./components/FlashcardDeck.jsx";
 
 export default function Flashcards({
@@ -49,7 +49,7 @@ export default function Flashcards({
       note.flashcardEnabled && (!focused || note.topic?.id === focused.id),
   );
   return (
-    <Stack spacing={3}>
+    <Stack spacing={2}>
       <TopicScope
         current="flashcards"
         navigate={navigate}
@@ -57,40 +57,35 @@ export default function Flashcards({
         clear={() => setTopicId("")}
       />
       <Stack
-        direction={{ xs: "column", sm: "row" }}
-        sx={{ justifyContent: "space-between", gap: 2 }}
+        direction="row"
+        sx={{ gap: 1, alignItems: "center", flexWrap: "wrap" }}
       >
-        <Typography color="text.secondary">
-          Crie seus próprios cartões. Os erros registrados também entram
-          automaticamente na revisão espaçada.
-        </Typography>
-        <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
+        <Button
+          sx={{ mr: "auto" }}
+          variant="contained"
+          startIcon={<Plus size={18} />}
+          disabled={busy}
+          onClick={() => setEditor({})}
+        >
+          Novo flashcard
+        </Button>
+        {deck.card?.topicId && (
           <Button
-            variant="contained"
-            startIcon={<Plus size={18} />}
-            disabled={busy}
-            onClick={() => setEditor({})}
-          >
-            Novo flashcard
-          </Button>
-          {deck.card?.topicId && (
-            <Button
-              onClick={() =>
-                navigate("hub", { topicId: deck.card.topicId, panel: "cards" })
-              }
-            >
-              Abrir na Central
-            </Button>
-          )}
-          <Button
-            variant="outlined"
             onClick={() =>
-              navigate("errors", { topicId: focused?.id ?? deck.card?.topicId })
+              navigate("hub", { topicId: deck.card.topicId, panel: "cards" })
             }
           >
-            Abrir caderno de erros
+            Abrir na Central
           </Button>
-        </Stack>
+        )}
+        <Button
+          variant="outlined"
+          onClick={() =>
+            navigate("errors", { topicId: focused?.id ?? deck.card?.topicId })
+          }
+        >
+          Abrir caderno de erros
+        </Button>
       </Stack>
       {error && <Alert severity="error">{error}</Alert>}
       <FlashcardDeck model={deck} />
@@ -150,10 +145,7 @@ export default function Flashcards({
         />
       )}
       {linkedNotes.length > 0 && (
-        <Paper variant="outlined" sx={{ p: 3 }}>
-          <Typography variant="h6" sx={{ mb: 1 }}>
-            Erros para revisão
-          </Typography>
+        <CollapsiblePanel title={`Erros para revisão (${linkedNotes.length})`}>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
             Desvincular retira o cartão da fila e preserva a anotação e o
             histórico de revisão.
@@ -194,7 +186,7 @@ export default function Flashcards({
               </Stack>
             ))}
           </Stack>
-        </Paper>
+        </CollapsiblePanel>
       )}
     </Stack>
   );

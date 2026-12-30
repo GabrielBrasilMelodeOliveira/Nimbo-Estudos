@@ -6,7 +6,6 @@ import {
   Stack,
   Typography,
   IconButton,
-  Button,
   Chip,
   Tabs,
   Tab,
@@ -129,14 +128,20 @@ export function WeekBoard({
           >
             <Stack
               direction="row"
-              sx={{ alignItems: "center", gap: 1, mb: 1.5 }}
+              sx={{ alignItems: "center", gap: 0.4, mb: 1 }}
             >
-              <Typography variant="subtitle2">
+              <Typography
+                variant="subtitle2"
+                sx={{ whiteSpace: "nowrap", fontSize: 13 }}
+              >
                 {WD[dates.indexOf(day)]} {parseDate(day).getDate()}
               </Typography>
-              <Chip label={itemsForDay(day).length} size="small" />
+              {itemsForDay(day).length > 0 && (
+                <Chip label={itemsForDay(day).length} size="small" />
+              )}
               <IconButton
-                sx={{ ml: "auto" }}
+                sx={{ ml: "auto", minWidth: 26, px: 0.25 }}
+                title={"Adicionar atividade em " + dateBR(day)}
                 disabled={working}
                 aria-label={`Adicionar atividade em ${dateBR(day)}`}
                 onClick={() => onAdd(day, true)}
@@ -146,17 +151,6 @@ export function WeekBoard({
             </Stack>
             {renderPlan?.(day)}
             {renderDay(day)}
-            {!itemsForDay(day).length && (
-              <Button
-                fullWidth
-                size="small"
-                disabled={working}
-                sx={{ mt: 1 }}
-                onClick={() => onAdd(day, true)}
-              >
-                Planejar atividade
-              </Button>
-            )}
           </Paper>
         ))}
       </Box>
