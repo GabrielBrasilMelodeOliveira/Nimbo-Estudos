@@ -38,8 +38,8 @@ A base continua em código para manter o visual da referência e permitir recolo
 
 As novas cores dos sprites são originais do pacote, não recoloridas pelo seletor de penas/cachecol. `AUTO` mantém a evolução do equipamento da classe, `NONE` retira arma/escudo, e cada slot pode receber uma escolha independente. Armas e escudos ficam guardados durante treino, comida e sono; chapéus dão lugar aos óculos no treino e são retirados no sono, retornando sem alterar a aparência salva.
 
-## Robôs em pixel art
+## Husky em pixel art
 
-Os visuais são adaptações desenhadas a partir da imagem de **[MegaRed225 — Robot Masters (32-Bit style)](https://www.deviantart.com/megared225/art/32-Bit-Style-Sprites-Attept-628432662)** fornecida na conversa. O autor pede crédito pelo uso. A galeria e a coleção exibem esse crédito com um link para a obra. O desenho foi refeito a partir da referência visível. Os nomes em português, os movimentos e os objetos de cuidado são adaptações para o Nimbo. A licença CC0 de outros pacotes não se aplica aos robôs.
+O desenho original do husky está em `art/huskyPixels.js`. Cada linha de pixels usa uma paleta indexada. O módulo agrupa os pixels por cor para desenhar cada camada em SVG. `PixelHusky.jsx` define a paleta, as expressões e os movimentos das orelhas e da cauda. A preferência por movimento reduzido é respeitada em `petMotion.js`.
 
-O arquivo local `art/robots.png` mede 400 × 1120 pixels. Cada linha contém cinco células de 80 × 80, na ordem fundo ou peça traseira, corpo, braço esquerdo da imagem, braço direito e cabeça. Células sem peça são transparentes. As linhas seguem a ordem de `robotIds` e as três últimas guardam poses alternativas de Geada, Jade e Órbita. Os pivôs e o enquadramento ficam em `PixelRobot.jsx`. As animações em passos respeitam a preferência por movimento reduzido.
+Coruja e husky compartilham a grade, os pontos de encaixe dos equipamentos, as poses de evolução e os objetos de cuidado em `PixelOwl.jsx`. As 11 pelagens de `owlAppearance.js` correspondem às cores iniciais de `CompanionAppearance` no servidor.

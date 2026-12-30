@@ -4,22 +4,14 @@ import { useMemo, useRef } from "react";
 
 import { petMotion, moodLabels } from "./petMotion.js";
 import { companionRank, resolveOwlAppearance } from "./owlAppearance.js";
-import PixelOwl from "./PixelOwl.jsx";
+import PixelCompanion from "./PixelOwl.jsx";
 import useOwlGesture from "./useOwlGesture.js";
 import { spriteAccessory } from "./spriteAccessories.js";
 
-import PixelRobot from "./PixelRobot.jsx";
-import { displayName, isRobot } from "./companionVisuals.js";
+import { huskyMotion } from "./PixelHusky.jsx";
+import { displayName, isHusky } from "./companionVisuals.js";
 
-export function PetArt(props) {
-  return isRobot(props.species) ? (
-    <PixelRobot {...props} />
-  ) : (
-    <OwlArt {...props} />
-  );
-}
-
-function OwlArt({
+export function PetArt({
   species = "nori",
   stage = 1,
   large = false,
@@ -29,6 +21,7 @@ function OwlArt({
   activity = "IDLE",
 }) {
   const rank = companionRank(stage);
+  const husky = isHusky(species);
   const owlAppearance = useMemo(
     () => resolveOwlAppearance(appearance, species),
     [appearance, species],
@@ -37,13 +30,18 @@ function OwlArt({
   const hasImportedHeadwear = Boolean(
     spriteAccessory(owlAppearance.headAccessory, "headAccessory"),
   );
-  const viewBox = hasImportedHeadwear
-    ? mood === "dead"
-      ? "-18 -18 96 96"
-      : "-9 -18 74 91"
-    : mood === "dead"
-      ? "-14 -9 86 86"
-      : "-9 -10 74 83";
+  const viewBox =
+    husky && mood === "dead"
+      ? "-21 -20 100 100"
+      : husky && !hasImportedHeadwear
+        ? "-12 -13 80 86"
+        : hasImportedHeadwear
+          ? mood === "dead"
+            ? "-18 -18 96 96"
+            : "-9 -18 74 91"
+          : mood === "dead"
+            ? "-14 -9 86 86"
+            : "-9 -10 74 83";
   const gesture = useOwlGesture({
     path: owlAppearance.path,
     rank,
@@ -55,17 +53,23 @@ function OwlArt({
     <Box
       component="svg"
       ref={elementRef}
+      data-animal={husky ? "husky" : "owl"}
       data-gesture={gesture}
       data-activity={activity}
-      sx={[petMotion(mood, gesture, rank), owlCareMotion(activity)]}
+      sx={[
+        petMotion(mood, gesture, rank),
+        owlCareMotion(activity),
+        husky && huskyMotion(mood, activity),
+      ]}
       className={`nimbo-art ${large ? "nimbo-big" : ""} nimbo-${mood}`}
       viewBox={viewBox}
       shapeRendering="crispEdges"
       role="img"
-      aria-label={`Coruja em pixel art de 16 bits: ${displayName(species, rank, owlAppearance.path)} · ${{ TRAINING: "treinando com óculos e livro", EATING: "comendo pizza", SLEEPING: "dormindo", CELEBRATING: "comemorando" }[activity] || moodLabels[mood] || "neutro"}`}
+      aria-label={`${husky ? "Husky" : "Coruja"} em pixel art de 16 bits: ${displayName(species, rank, owlAppearance.path)} · ${{ TRAINING: "treinando com óculos e livro", EATING: "comendo pizza", SLEEPING: "dormindo", CELEBRATING: "comemorando" }[activity] || moodLabels[mood] || "neutro"}`}
       onClick={onClick}
     >
-      <PixelOwl
+      <PixelCompanion
+        husky={husky}
         rank={rank}
         mood={activity === "SLEEPING" ? "tired" : mood}
         appearance={owlAppearance}

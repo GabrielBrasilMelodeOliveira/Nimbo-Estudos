@@ -1,4 +1,4 @@
-import { visualOf } from "./pet/companionVisuals.js";
+import { visualOf, isHusky } from "./pet/companionVisuals.js";
 import { useEffect, useRef, useState } from "react";
 import {
   Alert,
@@ -64,7 +64,7 @@ export default function PetCompanion({
       !pet?.care?.dead
     ) {
       setEvolution(
-        `ABRAM ALAS! Virei ${pet.career?.current?.name || companionClassName(pet.stage, pet.appearance?.path)}. Foi seu estudo que pagou essa armadura!`,
+        `ABRAM ALAS! Virei ${pet.career?.current?.name || companionClassName(pet.stage, pet.appearance?.path, isHusky(visualOf(pet)))}. Foi seu estudo que pagou essa armadura!`,
       );
     } else if (pet?.id !== previous.id) setEvolution("");
     previousCompanion.current = { id: pet?.id, stage: pet?.stage };
@@ -254,7 +254,11 @@ export default function PetCompanion({
               <Stack spacing={0.5}>
                 <Typography variant="body2" fontWeight={700}>
                   {career?.current?.name ||
-                    companionClassName(pet.stage, pet.appearance?.path)}{" "}
+                    companionClassName(
+                      pet.stage,
+                      pet.appearance?.path,
+                      isHusky(visualOf(pet)),
+                    )}{" "}
                   <Box
                     component="span"
                     sx={{ color: "text.secondary", fontWeight: 400 }}

@@ -1,3 +1,4 @@
+import { isHusky, visualOf } from "./companionVisuals.js";
 import { LinearProgress, Stack, Typography } from "@mui/material";
 import { companionClassName } from "./owlAppearance.js";
 
@@ -6,7 +7,11 @@ export function PetClassProgress({ pet, compact = false }) {
   if (!career)
     return (
       <Typography variant="body2" fontWeight={700}>
-        {companionClassName(pet.stage, pet.appearance?.path)}
+        {companionClassName(
+          pet.stage,
+          pet.appearance?.path,
+          isHusky(visualOf(pet)),
+        )}
       </Typography>
     );
   const progress = career.next

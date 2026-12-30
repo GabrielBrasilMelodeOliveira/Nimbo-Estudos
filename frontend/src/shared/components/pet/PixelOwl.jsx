@@ -2,6 +2,7 @@ import SpriteAccessory from "./SpriteAccessory.jsx";
 import OwlCareProps from "./OwlCareProps.jsx";
 import { memo } from "react";
 import OwlBodyFoundation, { OwlLegJoint } from "./OwlBodyFoundation.jsx";
+import { HuskyFace, HuskyLayer, huskyPalette } from "./PixelHusky.jsx";
 import PixelOwlFace from "./PixelOwlFace.jsx";
 import {
   OwlEquipment,
@@ -15,8 +16,18 @@ import { joyfulMoods } from "./petMotion.js";
 import ReferenceOwlLayer from "./art/ReferenceOwlLayer.jsx";
 import { referencePalette } from "./art/referencePalette.js";
 
-/** Reference-faithful pixel layers, articulated at the neck, shoulders and feet. */
-function PixelOwl({ rank, mood, appearance, activity = "IDLE" }) {
+/** Shared joints and equipment for the owl and husky pixel layers. */
+function PixelCompanion({
+  rank,
+  mood,
+  appearance,
+  activity = "IDLE",
+  husky = false,
+}) {
+  const coat = husky ? huskyPalette(appearance) : null;
+  const fur = (name, className) => (
+    <HuskyLayer name={name} colors={coat} className={className} />
+  );
   const palette = owlPalette(appearance);
   const colors = referencePalette(appearance);
   const caring = ["TRAINING", "EATING", "SLEEPING"].includes(activity);
@@ -52,20 +63,41 @@ function PixelOwl({ rank, mood, appearance, activity = "IDLE" }) {
       <g className="hero-body" data-rank={rank} data-pose={pose.name}>
         <g className="owl-gesture-body">
           <g transform={pose.body}>
+            {husky && fur("tail", "husky-tail")}
             <OwlMantle rank={rank} appearance={appearance} palette={palette} />
             <g transform={pose.frontFoot}>
-              <OwlLegJoint side="front" colors={colors} />
-              {layer("footFront")}
+              {husky ? (
+                fur("footNear")
+              ) : (
+                <>
+                  <OwlLegJoint side="front" colors={colors} />
+                  {layer("footFront")}
+                </>
+              )}
             </g>
             <g transform={pose.backFoot}>
-              <OwlLegJoint side="back" colors={colors} />
-              {layer("footBack")}
+              {husky ? (
+                fur("footFar")
+              ) : (
+                <>
+                  <OwlLegJoint side="back" colors={colors} />
+                  {layer("footBack")}
+                </>
+              )}
             </g>
             <g className="hero-breath">
-              <OwlBodyFoundation colors={colors} />
-              {layer("body")}
+              {husky ? (
+                fur("body")
+              ) : (
+                <>
+                  <OwlBodyFoundation colors={colors} />
+                  {layer("body")}
+                </>
+              )}
               <g transform={pose.backWing}>
-                <g className="owl-wing-back">{layer("wingBack")}</g>
+                <g className="owl-wing-back">
+                  {husky ? fur("pawFar") : layer("wingBack")}
+                </g>
               </g>
               {appearance.bodyAccessory === "SATCHEL" && (
                 <g
@@ -97,25 +129,52 @@ function PixelOwl({ rank, mood, appearance, activity = "IDLE" }) {
               )}
               <OwlArmor rank={rank} appearance={appearance} palette={palette} />
               <g transform={pose.frontWing}>
-                <g className="owl-wing-front">{layer("wingFront")}</g>
+                <g className="owl-wing-front">
+                  {husky ? fur("pawNear") : layer("wingFront")}
+                </g>
               </g>
-              <g className="owl-scarf">{layer("scarf")}</g>
+              <g transform={husky ? "translate(0 2)" : undefined}>
+                <g className="owl-scarf">
+                  {layer("scarf")}
+                  {husky && (
+                    <>
+                      <path
+                        d="M15 31h5v2h4v2h-3v-1h-4v-1h-2zm9 4h4v1h-4zm5 1h9v1h-9z"
+                        fill={palette.scarfLight}
+                      />
+                      <path d="M35 38h4v2h-1v2h-2v-2h-1z" fill={palette.ink} />
+                      <path d="M36 38h2v3h-2z" fill={palette.gold} />
+                      <path d="M36 39h1v1h-1z" fill={palette.goldLight} />
+                    </>
+                  )}
+                </g>
+              </g>
               <g transform={pose.head}>
                 <g className="hero-head">
-                  {layer("head")}
-                  {!caring && (
+                  {husky ? (
+                    <>
+                      {fur("earFar", "husky-ear-far")}
+                      {fur("earNear", "husky-ear-near")}
+                      {fur("head")}
+                    </>
+                  ) : (
+                    layer("head")
+                  )}
+                  {(!caring || activity === "EATING") && (
                     <SpriteAccessory
                       value={appearance.headAccessory}
                       slot="headAccessory"
                     />
                   )}
-                  {activity === "EATING" && (
-                    <SpriteAccessory
-                      value={appearance.headAccessory}
-                      slot="headAccessory"
+                  {husky ? (
+                    <HuskyFace mood={mood} colors={coat} activity={activity} />
+                  ) : (
+                    <PixelOwlFace
+                      mood={mood}
+                      palette={palette}
+                      colors={colors}
                     />
                   )}
-                  <PixelOwlFace mood={mood} palette={palette} colors={colors} />
                   <OwlHeadwear
                     appearance={appearance}
                     accessory={
@@ -176,4 +235,4 @@ function PixelOwl({ rank, mood, appearance, activity = "IDLE" }) {
   );
 }
 
-export default memo(PixelOwl);
+export default memo(PixelCompanion);

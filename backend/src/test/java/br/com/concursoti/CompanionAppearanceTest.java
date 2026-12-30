@@ -38,6 +38,40 @@ class CompanionAppearanceTest {
   }
 
   @Test
+  void switchingAnimalsKeepsSeparateColorsAndSharedGear() {
+    var pet = new PetCompanion();
+    pet.species = "luma";
+    var owl = new CompanionAppearance(
+      "MAGE",
+      "#567812",
+      "#BE765F",
+      "#ABCDEF",
+      "GOGGLES",
+      "CAPE"
+    );
+    owl.applyTo(pet);
+    pet.visualSpecies = "husky-luma";
+    assertEquals("#8B82B5", CompanionAppearance.from(pet).featherColor());
+    var husky = new CompanionAppearance(
+      "RANGER",
+      "#344054",
+      "#188096",
+      "#238CEE",
+      "CROWN",
+      "SATCHEL"
+    );
+    husky.applyTo(pet);
+    pet.visualSpecies = null;
+    var restored = CompanionAppearance.from(pet);
+    assertEquals(owl.featherColor(), restored.featherColor());
+    assertEquals(owl.scarfColor(), restored.scarfColor());
+    assertEquals(owl.eyeColor(), restored.eyeColor());
+    assertEquals("RANGER", restored.path());
+    assertEquals("CROWN", restored.headAccessory());
+    assertEquals(husky, CompanionAppearance.forVisual(pet, "husky-luma"));
+  }
+
+  @Test
   void onlySupportedEquipmentPathsAndHexColorsAreAccepted() {
     var valid = new CompanionAppearance(
       "MAGE",

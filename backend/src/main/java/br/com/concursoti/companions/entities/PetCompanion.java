@@ -82,6 +82,16 @@ public class PetCompanion {
   @Column(length = 7)
   public String eyeColor;
 
+  // Each animal keeps its colors when switching visuals. Gear is shared.
+  @Column(length = 7)
+  public String furColor;
+
+  @Column(length = 7)
+  public String huskyScarfColor;
+
+  @Column(length = 7)
+  public String huskyEyeColor;
+
   @Column(length = 16)
   public String headAccessory;
 

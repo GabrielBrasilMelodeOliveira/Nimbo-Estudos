@@ -1,4 +1,7 @@
-import { visualOf } from "../../../shared/components/pet/companionVisuals.js";
+import {
+  visualOf,
+  isHusky,
+} from "../../../shared/components/pet/companionVisuals.js";
 import { SearchableSelect } from "../../../shared/components/FormControls.jsx";
 import AccessoryPicker from "./AccessoryPicker.jsx";
 import { spriteAccessories } from "../../../shared/components/pet/spriteAccessories.js";
@@ -28,12 +31,14 @@ import {
   offhandAccessories,
   companionClassName,
   headAccessories,
+  huskyIdentities,
   isHexColor,
   owlDefaults,
   owlPaths,
   resolveOwlAppearance,
 } from "../../../shared/components/pet/owlAppearance.js";
 
+const huskyPresets = Object.values(huskyIdentities).map((coat) => coat.color);
 const colorPresets = [
   "#55BDD5",
   "#AB8DD8",
@@ -68,6 +73,8 @@ function ColorField({ label, value, onChange, disabled }) {
 }
 
 export default function OwlCustomizer({ pet, action, working, onClose }) {
+  const husky = isHusky(visualOf(pet));
+  const pathLabel = husky ? "Caminho do husky" : "Caminho da coruja";
   const [draft, setDraft] = useState(() =>
     resolveOwlAppearance(pet.appearance, visualOf(pet)),
   );
@@ -92,7 +99,7 @@ export default function OwlCustomizer({ pet, action, working, onClose }) {
           `pet/${pet.id}/appearance`,
           "PUT",
           draft,
-          "Coruja personalizada!",
+          husky ? "Husky personalizado!" : "Coruja personalizada!",
         )
       )
         onClose();
@@ -120,7 +127,7 @@ export default function OwlCustomizer({ pet, action, working, onClose }) {
     >
       <Box component="form" onSubmit={save}>
         <DialogTitle id="owl-customizer-title">
-          Personalizar minha coruja
+          {husky ? "Personalizar meu husky" : "Personalizar minha coruja"}
         </DialogTitle>
         <DialogContent dividers>
           <Box
@@ -139,7 +146,7 @@ export default function OwlCustomizer({ pet, action, working, onClose }) {
                 top: 0,
               }}
             >
-              <Stack spacing={2} alignItems="center">
+              <Stack spacing={2} sx={{ alignItems: "center" }}>
                 <Box sx={{ width: 192, maxWidth: "100%" }}>
                   <PetArt
                     species={visualOf(pet)}
@@ -148,12 +155,12 @@ export default function OwlCustomizer({ pet, action, working, onClose }) {
                     appearance={draft}
                   />
                 </Box>
-                <Typography variant="subtitle2" textAlign="center">
-                  {companionClassName(previewRank, draft.path)}
+                <Typography variant="subtitle2" sx={{ textAlign: "center" }}>
+                  {companionClassName(previewRank, draft.path, husky)}
                 </Typography>
                 <Typography
                   variant="caption"
-                  textAlign="center"
+                  sx={{ textAlign: "center" }}
                   color="text.secondary"
                 >
                   Prévia da evolução · seu nível {pet.level} e seus {pet.xp} XP
@@ -181,13 +188,13 @@ export default function OwlCustomizer({ pet, action, working, onClose }) {
                     neutral: "Repouso",
                     happy: "Feliz",
                     hungry: "Com fome",
-                    tired: "Cansada",
+                    tired: husky ? "Cansado" : "Cansada",
                     sad: "Triste",
-                    angry: "Irritada",
-                    proud: "Orgulhosa",
-                    excited: "Empolgada",
+                    angry: husky ? "Irritado" : "Irritada",
+                    proud: husky ? "Orgulhoso" : "Orgulhosa",
+                    excited: husky ? "Empolgado" : "Empolgada",
                     radiant: "Radiante",
-                    legendary: "Lendária",
+                    legendary: husky ? "Lendário" : "Lendária",
                     dead: "Jornada encerrada",
                   }).map(([value, label]) => (
                     <option key={value} value={value}>
@@ -199,7 +206,7 @@ export default function OwlCustomizer({ pet, action, working, onClose }) {
             </Paper>
             <Stack spacing={2.5}>
               <FormControl>
-                <FormLabel sx={{ mb: 1 }}>Caminho da coruja</FormLabel>
+                <FormLabel sx={{ mb: 1 }}>{pathLabel}</FormLabel>
                 <ToggleButtonGroup
                   exclusive
                   value={draft.path}
@@ -207,7 +214,7 @@ export default function OwlCustomizer({ pet, action, working, onClose }) {
                     if (value) update("path", value);
                   }}
                   disabled={busy}
-                  aria-label="Caminho da coruja"
+                  aria-label={pathLabel}
                   sx={{ flexWrap: "wrap" }}
                 >
                   {owlPaths.map((path) => (
@@ -229,14 +236,19 @@ export default function OwlCustomizer({ pet, action, working, onClose }) {
                 </Typography>
               </FormControl>
               <Stack spacing={1}>
-                <Typography variant="body2" fontWeight={600}>
-                  Cores das penas
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                  {husky ? "Cores da pelagem" : "Cores das penas"}
                 </Typography>
-                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                  {colorPresets.map((color) => (
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  sx={{ flexWrap: "wrap" }}
+                  useFlexGap
+                >
+                  {(husky ? huskyPresets : colorPresets).map((color) => (
                     <Button
                       key={color}
-                      aria-label={`Penas ${color}`}
+                      aria-label={`${husky ? "Pelagem" : "Penas"} ${color}`}
                       aria-pressed={draft.featherColor.toUpperCase() === color}
                       disabled={busy}
                       onClick={() => update("featherColor", color)}
@@ -260,7 +272,7 @@ export default function OwlCustomizer({ pet, action, working, onClose }) {
                 </Stack>
               </Stack>
               <ColorField
-                label="Cor das penas"
+                label={husky ? "Cor da pelagem" : "Cor das penas"}
                 value={draft.featherColor}
                 onChange={(value) => update("featherColor", value)}
                 disabled={busy}
@@ -278,12 +290,12 @@ export default function OwlCustomizer({ pet, action, working, onClose }) {
                 disabled={busy}
               />
               <Stack spacing={2}>
-                <Typography variant="subtitle1" fontWeight={700}>
-                  Guarda-roupa da coruja
+                <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+                  {husky ? "Guarda-roupa do husky" : "Guarda-roupa da coruja"}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
                   {spriteAccessories.length} acessórios em pixel art. Combine
-                  chapéus, capas e armas. Na outra asa, use um escudo, uma
+                  chapéus, capas e armas. Complete o visual com um escudo, uma
                   lanterna, um grimório ou uma chama. As peças mantêm suas cores
                   originais.
                 </Typography>
@@ -309,11 +321,19 @@ export default function OwlCustomizer({ pet, action, working, onClose }) {
                 </Typography>
               </Stack>
               <Button
-                onClick={() => setDraft({ ...owlDefaults })}
+                onClick={() =>
+                  setDraft(
+                    husky
+                      ? resolveOwlAppearance({}, visualOf(pet))
+                      : { ...owlDefaults },
+                  )
+                }
                 disabled={busy}
                 sx={{ alignSelf: "start" }}
               >
-                Restaurar visual azul original
+                {husky
+                  ? "Restaurar visual original"
+                  : "Restaurar visual azul original"}
               </Button>
               {error && <Alert severity="error">{error}</Alert>}
             </Stack>

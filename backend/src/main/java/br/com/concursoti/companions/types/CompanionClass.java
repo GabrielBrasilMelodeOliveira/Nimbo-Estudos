@@ -72,16 +72,11 @@ public enum CompanionClass {
   }
 
   public ClassView view(String path) {
+    return view(path, false);
+  }
+
+  private ClassView view(String path, boolean husky) {
     String name = displayName;
-    if ("ROBOT".equals(path)) name = List.of(
-      "Robô Viajante",
-      "Aprendiz",
-      "Sentinela",
-      "Guardião de Aço",
-      "Mestre de Batalha",
-      "Comandante da Aurora",
-      "Lenda da Constância"
-    ).get(ordinal());
     if ("MAGE".equals(path)) name = List.of(
       "Coruja Viajante",
       "Aprendiz",
@@ -102,7 +97,7 @@ public enum CompanionClass {
     ).get(ordinal());
     return new ClassView(
       ordinal() + 1,
-      name,
+      husky && this == COMMON ? "Husky Viajante" : name,
       description,
       minimumExperience,
       1 + minimumExperience / 100
@@ -114,8 +109,12 @@ public enum CompanionClass {
   }
 
   public static List<ClassView> journey(String path) {
+    return journey(path, false);
+  }
+
+  public static List<ClassView> journey(String path, boolean husky) {
     return Arrays.stream(values())
-      .map(heroClass -> heroClass.view(path))
+      .map(heroClass -> heroClass.view(path, husky))
       .toList();
   }
 
@@ -124,6 +123,14 @@ public enum CompanionClass {
   }
 
   public static CareerView describe(int experience, String path) {
+    return describe(experience, path, false);
+  }
+
+  public static CareerView describe(
+    int experience,
+    String path,
+    boolean husky
+  ) {
     int totalExperience = Math.max(0, experience);
     CompanionClass current = COMMON;
     for (CompanionClass candidate : values()) {
@@ -134,8 +141,8 @@ public enum CompanionClass {
         ? values()[current.ordinal() + 1]
         : null;
     return new CareerView(
-      current.view(path),
-      next == null ? null : next.view(path),
+      current.view(path, husky),
+      next == null ? null : next.view(path, husky),
       totalExperience - current.minimumExperience,
       next == null ? 0 : next.minimumExperience - current.minimumExperience,
       next == null ? 0 : next.minimumExperience - totalExperience

@@ -1,9 +1,9 @@
 import VisualPicker from "./components/VisualPicker.jsx";
 import {
-  isRobot,
+  isHusky,
   visualOf,
 } from "../../shared/components/pet/companionVisuals.js";
-import { RobotCredit } from "../../shared/components/pet/RobotGallery.jsx";
+
 import { useState } from "react";
 import OwlCustomizer from "./components/OwlCustomizer.jsx";
 import { recoverCompanion } from "../../shared/utils/companionRecovery.js";
@@ -15,7 +15,13 @@ import PetVitalBars from "../../shared/components/pet/PetVitalBars.jsx";
 import PetCareRewards from "../../shared/components/pet/PetCareRewards.jsx";
 import PetCareRules from "../../shared/components/pet/PetCareRules.jsx";
 import { Paper, Button, Stack } from "@mui/material";
-import { ArrowRight, Bot, Check, LockKeyhole, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  PawPrint,
+  Check,
+  LockKeyhole,
+  Sparkles,
+} from "lucide-react";
 import {
   PetArt,
   PetPicker,
@@ -58,7 +64,7 @@ export default function Collection({ data, action, working, navigate }) {
           >
             <Button
               variant="contained"
-              startIcon={<Bot size={18} />}
+              startIcon={<PawPrint size={18} />}
               onClick={() => setDressing(pet)}
               disabled={working}
             >
@@ -76,7 +82,6 @@ export default function Collection({ data, action, working, navigate }) {
               {team.filter((t) => t.stage >= 5).length} mestres ou além
             </span>
           </div>
-          {team.some((member) => isRobot(visualOf(member))) && <RobotCredit />}
         </div>
         <PetArt
           species={visualOf(pet)}
@@ -185,19 +190,20 @@ export default function Collection({ data, action, working, navigate }) {
                   variant="outlined"
                   onClick={() => setDressing(member)}
                   disabled={working}
-                  startIcon={<Bot size={16} />}
+                  startIcon={<PawPrint size={16} />}
                 >
                   Trocar visual
                 </Button>
-                {!isRobot(visualOf(member)) && (
-                  <Button
-                    variant="outlined"
-                    onClick={() => setEditing(member)}
-                    disabled={working}
-                  >
-                    Personalizar coruja
-                  </Button>
-                )}
+
+                <Button
+                  variant="outlined"
+                  onClick={() => setEditing(member)}
+                  disabled={working}
+                >
+                  {isHusky(visualOf(member))
+                    ? "Personalizar husky"
+                    : "Personalizar coruja"}
+                </Button>
               </Stack>
               <PetCareStatus pet={member} action={action} working={working} />
               <Button

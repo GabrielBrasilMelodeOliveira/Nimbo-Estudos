@@ -36,22 +36,12 @@ public class PetService {
     "noa",
     "iris"
   );
-  private static final List<String> ROBOTS = List.of(
-    "cobalto",
-    "faisca",
-    "tita",
-    "vulcao",
-    "geada",
-    "atlas",
-    "onix",
-    "prisma",
-    "jade",
-    "orbita",
-    "cometa"
-  );
+  private static final List<String> HUSKIES = OWLS.stream()
+    .map(id -> "husky-" + id)
+    .toList();
   private static final List<String> SPECIES = java.util.stream.Stream.concat(
     OWLS.stream(),
-    ROBOTS.stream()
+    HUSKIES.stream()
   ).toList();
 
   private static final List<String> OLD_SPECIES = List.of(
@@ -102,16 +92,35 @@ public class PetService {
     Set<String> used = new HashSet<>();
     for (PetCompanion p : all)
       if (SPECIES.contains(p.species)) used.add(p.species);
+    // Preserve identities, stats and active status even for a full 22-member
+    // collection. Retired skins on an existing owl simply revert to that owl.
+    all.sort(Comparator.comparing(p -> p.id));
     for (PetCompanion p : all) {
-      if (SPECIES.contains(p.species)) continue;
+      if (SPECIES.contains(p.species)) {
+        if (
+          p.visualSpecies != null &&
+          !alternate(p.species).equals(p.visualSpecies)
+        ) {
+          p.visualSpecies = null;
+          companions.save(p);
+        }
+        continue;
+      }
       int oldIndex = OLD_SPECIES.indexOf(p.species);
-      String desired = oldIndex >= 0 ? SPECIES.get(oldIndex) : SPECIES.get(0);
-      if (used.contains(desired)) desired = SPECIES.stream()
+      String desired =
+        oldIndex >= 0
+          ? OWLS.get(oldIndex)
+          : HUSKIES.stream()
+              .filter(s -> !used.contains(s))
+              .findFirst()
+              .orElse(null);
+      if (desired == null || used.contains(desired)) desired = SPECIES.stream()
         .filter(s -> !used.contains(s))
         .findFirst()
         .orElse(null);
       if (desired != null) {
         p.species = desired;
+        p.visualSpecies = null;
         companions.save(p);
         used.add(desired);
       }
@@ -165,7 +174,10 @@ public class PetService {
     view.put("totalCompanions", all.size());
     view.put(
       "classJourney",
-      CompanionClass.journey(careerPath(p, CompanionAppearance.from(p)))
+      CompanionClass.journey(
+        CompanionAppearance.from(p).path(),
+        HUSKIES.contains(visualSpecies(p))
+      )
     );
     view.put("collectionComplete", all.size() == SPECIES.size());
     return view;
@@ -242,11 +254,10 @@ public class PetService {
       : pet.species;
   }
 
-  private static String careerPath(
-    PetCompanion pet,
-    CompanionAppearance appearance
-  ) {
-    return ROBOTS.contains(visualSpecies(pet)) ? "ROBOT" : appearance.path();
+  private static String alternate(String species) {
+    return HUSKIES.contains(species)
+      ? species.substring("husky-".length())
+      : "husky-" + species;
   }
 
   @Transactional
@@ -258,9 +269,8 @@ public class PetService {
       .orElseThrow(() ->
         new IllegalArgumentException("Companheiro não encontrado na coleção.")
       );
-    String owl = OWLS.contains(pet.species) ? pet.species : "nori";
     if (
-      species == null || !(owl.equals(species) || ROBOTS.contains(species))
+      !pet.species.equals(species) && !alternate(pet.species).equals(species)
     ) throw new IllegalArgumentException("Escolha um visual disponível.");
     pet.visualSpecies = pet.species.equals(species) ? null : species;
     companions.save(pet);
@@ -270,7 +280,7 @@ public class PetService {
   @Transactional
   public Map<String, Object> customize(Long id, CompanionAppearance request) {
     if (request == null) throw new IllegalArgumentException(
-      "Informe a aparência da coruja."
+      "Informe a aparência do Nimbo."
     );
     CompanionAppearance appearance = request.validated();
     List<DailyGoalDay> days = dailyProgress.synchronize();
@@ -388,10 +398,12 @@ public class PetService {
     vitalCare.evaluate(p);
     PetCarePolicy.CareView care = carePolicy.evaluate(p, days);
     PetVitalCare.VitalView vitals = vitalCare.view(p);
-    CompanionAppearance appearance = CompanionAppearance.from(p);
+    String visual = visualSpecies(p);
+    CompanionAppearance appearance = CompanionAppearance.forVisual(p, visual);
     CompanionClass.CareerView career = CompanionClass.describe(
       p.xp,
-      careerPath(p, appearance)
+      appearance.path(),
+      HUSKIES.contains(visual)
     );
     Map<String, Object> out = new LinkedHashMap<>();
     out.put("serverTime", clock.instant());
@@ -408,7 +420,12 @@ public class PetService {
     out.put("message", care.message());
     out.put("id", p.id);
     out.put("species", p.species);
-    out.put("visualSpecies", visualSpecies(p));
+    out.put("visualSpecies", visual);
+    out.put("alternateSpecies", alternate(visual));
+    out.put(
+      "alternateAppearance",
+      CompanionAppearance.forVisual(p, alternate(visual))
+    );
     out.put("xp", p.xp);
     out.put("energy", p.energy);
     out.put("stage", career.current().rank());

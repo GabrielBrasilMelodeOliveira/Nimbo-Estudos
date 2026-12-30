@@ -320,11 +320,19 @@ class AuthenticationIsolationTest {
     assertEquals(0, owner.last.path("xp").asInt());
     second.call(get("/api/pet"), 200);
     assertTrue(second.last.isNull());
-    second.call(post("/api/pet").content(json(Map.of("species", "jade"))), 200);
-    assertEquals("jade", second.last.path("visualSpecies").asText());
+    second.call(
+      post("/api/pet").content(json(Map.of("species", "husky-nori"))),
+      200
+    );
+    assertEquals("husky-nori", second.last.path("visualSpecies").asText());
     assertEquals(21, second.last.path("availableSpecies").size());
     assertEquals(
-      "Robô Viajante",
+      "#52789F",
+      second.last.at("/appearance/featherColor").asText()
+    );
+    assertEquals("nori", second.last.at("/alternateSpecies").asText());
+    assertEquals(
+      "Husky Viajante",
       second.last.at("/career/current/name").asText()
     );
     second.call(
@@ -370,16 +378,19 @@ class AuthenticationIsolationTest {
       put(visual).content(json(Map.of("species", "desconhecido"))),
       400
     );
-    owner.call(put(visual).content(json(Map.of("species", "jade"))), 200);
+    owner.call(put(visual).content(json(Map.of("species", "husky-nori"))), 200);
     owner.call(get("/api/pet"), 200);
     assertEquals("nori", owner.last.path("species").asText());
-    assertEquals("jade", owner.last.path("visualSpecies").asText());
-    assertEquals("jade", owner.last.at("/collection/0/visualSpecies").asText());
+    assertEquals("husky-nori", owner.last.path("visualSpecies").asText());
     assertEquals(
-      "Robô Viajante",
+      "husky-nori",
+      owner.last.at("/collection/0/visualSpecies").asText()
+    );
+    assertEquals(
+      "Husky Viajante",
       owner.last.at("/career/current/name").asText()
     );
-    assertEquals("Sentinela", owner.last.at("/classJourney/2/name").asText());
+    assertEquals("Mago", owner.last.at("/classJourney/2/name").asText());
     assertEquals("TRAINING", owner.last.at("/vitals/activity").asText());
     assertFalse(owner.last.path("canAdopt").asBoolean());
     owner.call(put(visual).content(json(Map.of("species", "nori"))), 200);
@@ -411,7 +422,7 @@ class AuthenticationIsolationTest {
     jdbc.execute(
       "alter table " +
         secondSchema +
-        ".pet_companions drop column care_points, drop column visual_species"
+        ".pet_companions drop column care_points, drop column visual_species, drop column fur_color, drop column husky_scarf_color, drop column husky_eye_color"
     );
     jdbc.execute(
       "alter table " +
@@ -421,7 +432,42 @@ class AuthenticationIsolationTest {
     accountSchemas.synchronize(secondSchema);
     accountSchemas.synchronize(secondSchema);
     second.call(get("/api/pet"), 200);
-    assertEquals("jade", second.last.path("visualSpecies").asText());
+    assertEquals("husky-nori", second.last.path("visualSpecies").asText());
+    // Simulate a populated older collection with two retired identities, a
+    // conflicting occupied slot and a cosmetic override on the original owl.
+    long activeId = second.last.path("id").asLong();
+    jdbc.execute(
+      "update " +
+        secondSchema +
+        ".pet_companions set species='jade',xp=1450,bond=62,revival_charges=2"
+    );
+    jdbc.execute(
+      "insert into " +
+        secondSchema +
+        ".pet_companions (species,visual_species,xp,energy,active) values ('nori','atlas',390,82,false), ('husky-nori',null,10,80,false), ('atlas',null,210,81,false)"
+    );
+    second.call(get("/api/pet"), 200);
+    second.call(get("/api/pet"), 200);
+    assertEquals(activeId, second.last.path("id").asLong());
+    assertEquals("husky-luma", second.last.path("species").asText());
+    assertEquals(1450, second.last.path("xp").asInt());
+    assertEquals(62, second.last.path("bond").asInt());
+    assertEquals(2, second.last.at("/care/revival/charges").asInt());
+    assertEquals(
+      "nori",
+      second.last.at("/collection/1/visualSpecies").asText()
+    );
+    assertEquals(
+      "husky-nori",
+      second.last.at("/collection/2/species").asText()
+    );
+    assertEquals(
+      "husky-favo",
+      second.last.at("/collection/3/species").asText()
+    );
+    assertEquals(18, second.last.path("availableSpecies").size());
+    second.call(post("/api/pet").content(json(Map.of("species", "jade"))), 400);
+    second.call(get("/api/pet"), 200);
     assertEquals(0, second.last.path("vitals").path("carePoints").asInt());
     assertEquals(
       "AUTO",

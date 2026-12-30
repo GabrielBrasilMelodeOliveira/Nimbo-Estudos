@@ -72,28 +72,36 @@ const identities = [
   ["noa", "Noite", "#7C91C2"],
   ["iris", "Aurora", "#B89FDF"],
 ];
-export const owlIdentities = Object.fromEntries(
-  identities.map(([id, short, color]) => [
-    id,
-    {
-      name: `Nimbo ${short}`,
-      short,
-      color,
-      light: mixColor(color, "#FFFFFF", 0.78),
-      type: "Coruja",
-    },
-  ]),
-);
+const coats = [
+  ["nori", "Polar", "#52789F"],
+  ["luma", "Ametista", "#8B82B5"],
+  ["favo", "Canela", "#C89858"],
+  ["brisa", "Geleira", "#5BACC5"],
+  ["mimo", "Pitanga", "#CD8187"],
+  ["foli", "Bosque", "#679D92"],
+  ["fira", "Cobre", "#B56240"],
+  ["tuca", "Cacau", "#7F6055"],
+  ["duna", "Neve", "#BAC8D4"],
+  ["noa", "Sombra", "#344054"],
+  ["iris", "Índigo", "#708BCC"],
+];
+
+const catalog = (items, type, prefix = "") =>
+  Object.fromEntries(
+    items.map(([id, short, color]) => [
+      prefix + id,
+      {
+        name: `Nimbo ${short}`,
+        short,
+        color,
+        light: mixColor(color, "#FFFFFF", 0.78),
+        type,
+      },
+    ]),
+  );
+export const owlIdentities = catalog(identities, "Coruja");
+export const huskyIdentities = catalog(coats, "Husky", "husky-");
 export const classNamesByPath = {
-  ROBOT: [
-    "Robô Viajante",
-    "Aprendiz",
-    "Sentinela",
-    "Guardião de Aço",
-    "Mestre de Batalha",
-    "Comandante da Aurora",
-    "Lenda da Constância",
-  ],
   WARRIOR: [
     "Coruja Viajante",
     "Aprendiz",
@@ -124,10 +132,12 @@ export const classNamesByPath = {
 };
 export const companionRank = (stage) =>
   Math.min(7, Math.max(1, Math.trunc(Number(stage) || 1)));
-export const companionClassName = (stage, path = "WARRIOR") =>
-  (classNamesByPath[path] || classNamesByPath.WARRIOR)[
-    companionRank(stage) - 1
-  ];
+export const companionClassName = (stage, path = "WARRIOR", husky = false) =>
+  husky && companionRank(stage) === 1
+    ? "Husky Viajante"
+    : (classNamesByPath[path] || classNamesByPath.WARRIOR)[
+        companionRank(stage) - 1
+      ];
 export const isHexColor = (color) =>
   typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color);
 
@@ -150,6 +160,11 @@ export function resolveOwlAppearance(appearance = {}, species = "nori") {
   const defaults = {
     ...owlDefaults,
     featherColor: owlIdentities[species]?.color || owlDefaults.featherColor,
+    ...(huskyIdentities[species] && {
+      featherColor: huskyIdentities[species].color,
+      eyeColor: "#38B5EE",
+      scarfColor: "#188096",
+    }),
   };
   return Object.fromEntries(
     Object.entries(defaults).map(([key, fallback]) => {

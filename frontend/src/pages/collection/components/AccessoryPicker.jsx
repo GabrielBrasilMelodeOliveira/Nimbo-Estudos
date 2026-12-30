@@ -34,7 +34,11 @@ export default function AccessoryPicker({
   const selected =
     options.find((option) => option.value === value) || options[0];
   return (
-    <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0 }}>
+    <Stack
+      direction="row"
+      spacing={1}
+      sx={{ alignItems: "center", minWidth: 0 }}
+    >
       <AccessoryThumbnail option={selected} slot={slot} />
       <Autocomplete
         fullWidth
