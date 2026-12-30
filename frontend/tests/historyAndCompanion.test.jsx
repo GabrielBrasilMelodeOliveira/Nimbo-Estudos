@@ -244,3 +244,42 @@ it("keeps sidebar counters and selected review labels readable after recoloring"
     ).toBeGreaterThanOrEqual(4.5);
   }
 });
+
+it("returns the companion to its slot without opening it, including after reload", () => {
+  localStorage.clear();
+  const mount = () =>
+    render(
+      <ThemeProvider theme={theme}>
+        <PetCompanion dock pet={pet} navigate={vi.fn()} action={vi.fn()} />
+      </ThemeProvider>,
+    );
+  const view = mount();
+  const orb = screen.getByLabelText("Abrir companheiro Nimbo");
+  const name = "Acoplar Nimbo à barra";
+  pointer(orb, "pointerdown", 740, 40);
+  pointer(orb, "pointermove", 440, 280);
+  pointer(orb, "pointerup", 440, 280);
+  expect(localStorage.getItem("nimbo:free")).toBe("true");
+  const dock = screen.getByLabelText(name);
+  vi.spyOn(dock, "getBoundingClientRect").mockReturnValue({
+    left: 700,
+    right: 780,
+    top: 12,
+    bottom: 50,
+  });
+  pointer(orb, "pointerdown", 440, 280);
+  pointer(orb, "pointermove", 740, 40);
+  pointer(orb, "pointerup", 740, 40);
+  fireEvent.click(orb, { detail: 1 });
+  expect(screen.queryByLabelText(name)).toBeNull();
+  expect(localStorage.getItem("nimbo:free")).toBeNull();
+  view.unmount();
+  mount();
+  expect(screen.queryByLabelText(name)).toBeNull();
+  fireEvent.keyDown(screen.getByLabelText("Abrir companheiro Nimbo"), {
+    key: "ArrowDown",
+  });
+  fireEvent.click(screen.getByLabelText(name));
+  expect(screen.queryByLabelText(name)).toBeNull();
+  localStorage.clear();
+});

@@ -1,3 +1,4 @@
+import ToolDock, { useToolDock } from "../../../shared/components/ToolDock.jsx";
 import { useDockedPanel } from "../../../shared/hooks/useDockedPanel.js";
 import {
   useOptionalFocusTimer,
@@ -52,7 +53,9 @@ export default function QuestionCounter({
   const [topicId, setTopicId] = useState("");
   const [position, setPosition] = useState(null);
   const panel = useRef(null);
+  const toggle = useRef(null);
   const drag = useRef(null);
+  const bar = useToolDock(returnToBar);
   const total = correct + wrong;
   const disciplines = [
     ...new Map(topics.map((t) => [t.discipline.id, t.discipline])).values(),
@@ -66,6 +69,17 @@ export default function QuestionCounter({
     });
   }
   const moved = position !== null;
+  function returnToBar() {
+    setPosition(null);
+    if (dock) {
+      setCollapsed(true);
+      toggle.current?.focus({ preventScroll: true });
+    }
+  }
+  function endDrag() {
+    drag.current = null;
+    bar.cancel();
+  }
   useDockedPanel(dock && !moved && !collapsed && !open, () =>
     setCollapsed(true),
   );
@@ -121,6 +135,13 @@ export default function QuestionCounter({
   }
   return (
     <>
+      {dock && (moved || !collapsed) && (
+        <ToolDock
+          control={bar}
+          label="Acoplar contador à barra"
+          icon={ListChecks}
+        />
+      )}
       <Paper
         ref={panel}
         className={dock && !moved ? "tool-counter" : undefined}
@@ -162,22 +183,42 @@ export default function QuestionCounter({
           <IconButton
             aria-label="Mover contador"
             title="Arraste para mover. Use a tecla Home ou clique duas vezes para voltar à barra."
-            onDoubleClick={() => setPosition(null)}
+            onDoubleClick={returnToBar}
             sx={{ cursor: "grab", touchAction: "none" }}
             onPointerDown={(e) => {
+              if (e.button !== 0 || e.isPrimary === false) return;
               const r = panel.current.getBoundingClientRect();
-              drag.current = { x: e.clientX - r.left, y: e.clientY - r.top };
-              e.currentTarget.setPointerCapture(e.pointerId);
+              drag.current = {
+                id: e.pointerId,
+                startX: e.clientX,
+                startY: e.clientY,
+                left: r.left,
+                top: r.top,
+                moved: false,
+              };
+              e.currentTarget.setPointerCapture?.(e.pointerId);
             }}
             onPointerMove={(e) => {
-              if (drag.current)
-                move(e.clientX - drag.current.x, e.clientY - drag.current.y);
+              const gesture = drag.current;
+              if (!gesture || gesture.id !== e.pointerId) return;
+              const dx = e.clientX - gesture.startX;
+              const dy = e.clientY - gesture.startY;
+              if (!gesture.moved && Math.hypot(dx, dy) < 5) return;
+              gesture.moved = true;
+              move(gesture.left + dx, gesture.top + dy);
+              bar.track(e);
             }}
-            onLostPointerCapture={() => (drag.current = null)}
+            onPointerUp={(e) => {
+              if (drag.current?.id !== e.pointerId) return;
+              if (drag.current?.moved) bar.drop(e);
+              endDrag();
+            }}
+            onLostPointerCapture={endDrag}
+            onPointerCancel={endDrag}
             onKeyDown={(e) => {
               if (e.key === "Home") {
                 e.preventDefault();
-                setPosition(null);
+                returnToBar();
                 return;
               }
               const delta = {
@@ -196,6 +237,7 @@ export default function QuestionCounter({
             <GripVertical size={17} />
           </IconButton>
           <Button
+            ref={toggle}
             title="Contador de questões"
             data-open-tool={(dock && !moved && collapsed) || undefined}
             aria-expanded={!collapsed}
@@ -206,7 +248,11 @@ export default function QuestionCounter({
             startIcon={<ListChecks size={19} />}
             endIcon={!collapsed && <ChevronDown size={16} />}
           >
-            {collapsed ? total : total + " questões"}
+            {collapsed
+              ? total
+              : total === 1
+                ? "1 questão"
+                : total + " questões"}
           </Button>
         </Stack>
         {!collapsed && (

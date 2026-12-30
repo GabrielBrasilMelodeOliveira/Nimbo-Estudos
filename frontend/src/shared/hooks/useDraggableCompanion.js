@@ -63,6 +63,7 @@ export function useDraggableCompanion(
   onExpand,
   reserveBottom = 0,
   undock = null,
+  bar = null,
 ) {
   const [viewport, setViewport] = useState(viewportSize);
   const [savedPosition, setPosition] = useState(() =>
@@ -129,8 +130,14 @@ export function useDraggableCompanion(
   const finish = (event) => {
     const current = gesture.current;
     if (!current || current.pointerId !== event.pointerId) return;
+    const returned =
+      current.moved && event.type === "pointerup" && bar?.drop(event);
+    if (!returned) {
+      bar?.cancel();
+      if (current.moved) savePosition(current.position);
+    }
+    // Reattaching resets the gesture. Suppress its trailing click after that reset.
     ignoreClick.current = current.moved;
-    if (current.moved) savePosition(current.position);
     gesture.current = null;
     setDragging(false);
     if (event.currentTarget.hasPointerCapture?.(event.pointerId))
@@ -167,6 +174,7 @@ export function useDraggableCompanion(
           { x: current.start.x + deltaX, y: current.start.y + deltaY },
           bounds,
         );
+        bar?.track(event);
         setDragging(true);
         setPosition(current.position);
       },
@@ -182,6 +190,11 @@ export function useDraggableCompanion(
         onExpand();
       },
       onKeyDown: (event) => {
+        if (bar && event.key === "Home") {
+          event.preventDefault();
+          bar.attach();
+          return;
+        }
         const moves = {
           ArrowLeft: [-20, 0],
           ArrowRight: [20, 0],

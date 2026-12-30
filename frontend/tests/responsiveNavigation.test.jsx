@@ -1,3 +1,4 @@
+import { AgendaDay } from "../src/pages/weeklyPlanner/sections/AgendaDay.jsx";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { ThemeProvider, GlobalStyles, Button } from "@mui/material";
 import { describe, expect, it, vi } from "vitest";
@@ -145,4 +146,41 @@ describe("small-screen navigation", () => {
     expect(screen.queryByRole("tablist")).toBeNull();
     expect(container.querySelectorAll("[data-agenda-day]")).toHaveLength(7);
   });
+});
+
+it("keeps the entire review title separate from the study and completion controls", () => {
+  const review = {
+    id: 31,
+    topic: { id: 5, title: "Estruturas de dados e algoritmos de ordenação" },
+  };
+  const onReview = vi.fn(),
+    onStudyReview = vi.fn();
+  show(
+    <AgendaDay
+      day={dates[0]}
+      data={{}}
+      items={[]}
+      finishedReviews={[]}
+      reviews={[review]}
+      onReview={onReview}
+      onStudyReview={onStudyReview}
+      showRecorded={false}
+    />,
+  );
+  const card = within(
+    screen.getByRole("article", { name: "Revisão de " + review.topic.title }),
+  );
+  const heading = card.getByRole("heading", { name: review.topic.title });
+  const study = card.getByRole("button", {
+    name: "Estudar " + review.topic.title,
+  });
+  const check = card.getByRole("checkbox", {
+    name: "Concluir revisão de " + review.topic.title,
+  });
+  expect(heading.parentElement).toBe(study.parentElement);
+  expect(heading.parentElement).not.toBe(check.parentElement);
+  fireEvent.click(study);
+  expect(onStudyReview).toHaveBeenCalledWith(review);
+  fireEvent.click(check);
+  expect(onReview).toHaveBeenCalledWith(review);
 });

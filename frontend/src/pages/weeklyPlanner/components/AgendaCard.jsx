@@ -42,7 +42,11 @@ export function AgendaCard({
         bgcolor: completed ? "action.hover" : "background.paper",
       }}
     >
-      <Stack direction="row" sx={{ alignItems: "flex-start", gap: 0.5 }}>
+      <Stack
+        className="agenda-task-head"
+        direction="row"
+        sx={{ alignItems: "flex-start", gap: 0.5 }}
+      >
         <Checkbox
           size="small"
           checked={completed}
@@ -131,7 +135,15 @@ export function AgendaCard({
             variant="outlined"
           />
         )}
-        <Box sx={{ ml: "auto", display: "flex" }}>
+        <Box
+          sx={{
+            ml: "auto",
+            display: "flex",
+            maxWidth: "100%",
+            flexWrap: "wrap",
+            "& .MuiIconButton-root": { p: 0.75 },
+          }}
+        >
           {item.topic && (
             <StudyLaunchButton {...{ data, working, navigate, item }}>
               <Play size={16} />

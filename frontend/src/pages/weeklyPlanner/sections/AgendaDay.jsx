@@ -51,10 +51,17 @@ export function AgendaDay({
         />
       ))}
       {reviews.map((review) => (
-        <Paper key={`review-${review.id}`} variant="outlined" sx={{ p: 1.25 }}>
-          <Stack direction="row" sx={{ alignItems: "flex-start", gap: 1 }}>
+        <Paper
+          key={`review-${review.id}`}
+          component="article"
+          aria-label={`Revisão de ${review.topic.title}`}
+          variant="outlined"
+          className="agenda-review"
+        >
+          <Stack direction="row" sx={{ alignItems: "center", gap: 0.5 }}>
             <Checkbox
               size="small"
+              sx={{ p: 0.5, ml: -0.5 }}
               checked={false}
               disabled={working}
               onChange={() => onReview(review)}
@@ -64,27 +71,32 @@ export function AgendaDay({
                 },
               }}
             />
-            <Stack sx={{ minWidth: 0 }}>
-              <Typography
-                variant="subtitle2"
-                sx={{ overflowWrap: "break-word" }}
-              >
-                Revisar {review.topic.title}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Revisão espaçada
-              </Typography>
-            </Stack>
-            {onStudyReview && (
-              <Button
-                size="small"
-                sx={{ ml: "auto" }}
-                onClick={() => onStudyReview(review)}
-              >
-                Estudar
-              </Button>
-            )}
+            <Typography
+              variant="caption"
+              color="primary"
+              fontWeight={650}
+              title="Revisão espaçada"
+            >
+              Revisão
+            </Typography>
           </Stack>
+          <Typography
+            component="h3"
+            variant="subtitle2"
+            sx={{ minWidth: 0, overflowWrap: "anywhere", lineHeight: 1.4 }}
+          >
+            {review.topic.title}
+          </Typography>
+          {onStudyReview && (
+            <Button
+              size="small"
+              variant="outlined"
+              aria-label={`Estudar ${review.topic.title}`}
+              onClick={() => onStudyReview(review)}
+            >
+              Estudar
+            </Button>
+          )}
         </Paper>
       ))}
       {showRecorded &&
@@ -112,7 +124,10 @@ export function AgendaDay({
                 label="Registrado"
                 sx={{ fontSize: 11 }}
               />
-              <Typography variant="body2" sx={{ mt: 1 }}>
+              <Typography
+                variant="body2"
+                sx={{ mt: 1, overflowWrap: "anywhere" }}
+              >
                 {item.topic.title}
               </Typography>
               <Typography variant="caption">

@@ -21,19 +21,19 @@ export default function DailyStudyPlan({ day, data, action, working }) {
     <>
       <Box sx={{ mb: 1.5 }}>
         {disciplines.map((discipline) => (
-          <Stack
+          <Box
             key={discipline.id}
-            direction="row"
-            alignItems="center"
-            spacing={0.5}
-            sx={{ mb: 0.5 }}
+            sx={{
+              mb: 0.5,
+              lineHeight: 1.25,
+              overflowWrap: "anywhere",
+              textWrap: "balance",
+            }}
           >
-            <Typography
-              variant="caption"
-              sx={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}
-            >
+            <Typography variant="caption" component="span">
               {discipline.name}
             </Typography>
+            {"\u00a0"}
             <Tooltip title="Retirar do planejamento deste dia">
               <span>
                 <IconButton
@@ -57,7 +57,7 @@ export default function DailyStudyPlan({ day, data, action, working }) {
                 </IconButton>
               </span>
             </Tooltip>
-          </Stack>
+          </Box>
         ))}
         <Button
           fullWidth

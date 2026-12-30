@@ -1,6 +1,6 @@
-# Nimbo 5.28.0 — Estudos integrados
+# Nimbo 5.28.1 — Estudos integrados
 
-A versão **5.28.0** aparece no menu lateral. Para atualizar uma instalação Docker existente:
+A versão **5.28.1** aparece no menu lateral. Para atualizar uma instalação Docker existente:
 
 ```bash
 git switch main
@@ -10,6 +10,12 @@ docker compose ps
 ```
 
 Recarregue a página após a reconstrução. Apenas `git pull` não substitui o frontend que já está no container. Os volumes existentes são preservados.
+
+## 5.28.1 — Avisos de salvamento, Agenda e controles flutuantes
+
+- **Correção da tela branca.** Os avisos de sucesso e de erro voltam a aparecer sem interromper o aplicativo. Se a tela ficou branca ao salvar uma sessão na versão 5.28.0, confira **Estudar → Sessões registradas** antes de repetir o lançamento.
+- **Voltar à barra.** Ao soltar o contador ou o Nimbo, clique em **Acoplar** no local original ou arraste o controle de volta e solte sobre o botão correspondente. A patinha identifica o Nimbo e a lista identifica o contador. A tecla **Home** também funciona com o foco na bolinha ou no puxador do contador. Os acertos e erros já marcados são mantidos.
+- **Agenda semanal.** O título da revisão ocupa a largura do cartão, com a opção de concluir acima e **Estudar** abaixo. As atividades com títulos longos também aproveitam a largura da coluna.
 
 ## 5.28.0 — Nimbo no computador
 

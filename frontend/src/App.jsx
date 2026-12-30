@@ -26,6 +26,7 @@ import {
   Settings2,
   AlertCircle,
   CheckCircle2,
+  X,
   CalendarDays,
   BarChart3,
   UsersRound,

@@ -890,11 +890,52 @@
   padding-inline: 6px;
 }
 .workspace-frame .n55-planner [data-agenda-day] {
-  padding: 8px;
+  container: agenda-day / inline-size;
+  padding: 6px;
   border-radius: 11px;
 }
 .workspace-frame .n55-planner [data-agenda-day] .MuiPaper-outlined {
   border-radius: 9px;
+}
+.agenda-review.MuiPaper-root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 12px;
+  padding: 8px 12px;
+}
+.agenda-review button.MuiButton-root {
+  grid-area: 1 / 2 / 3 / 3;
+  min-height: 32px;
+  font-size: 13px;
+  font-weight: 600;
+}
+/* In a seven-day column, controls must not compete with the title for width. */
+@container agenda-day (max-width: 260px) {
+  .agenda-review.MuiPaper-root {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 6px 8px 8px;
+  }
+  .agenda-review button.MuiButton-root {
+    grid-area: auto;
+    margin-top: 5px;
+  }
+  .agenda-task-head.MuiStack-root {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .agenda-task-head h3.MuiTypography-root {
+    order: 1;
+    flex-basis: 100%;
+    line-height: 1.4;
+  }
+  .agenda-review h3.MuiTypography-root,
+  .agenda-task-head h3.MuiTypography-root {
+    font-size: 13px;
+  }
+  .workspace-frame .n55-planner [data-agenda-day] button.MuiButton-sizeSmall {
+    font-size: 13px;
+  }
 }
 .workspace-frame .n55-planner .n55-toolbar-actions {
   flex-wrap: wrap;

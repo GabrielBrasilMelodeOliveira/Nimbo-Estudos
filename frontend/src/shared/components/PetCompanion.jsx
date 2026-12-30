@@ -1,3 +1,4 @@
+import ToolDock, { useToolDock } from "./ToolDock.jsx";
 import { useDockedPanel } from "../hooks/useDockedPanel.js";
 import { visualOf, isHusky } from "./pet/companionVisuals.js";
 import { useEffect, useRef, useState } from "react";
@@ -15,9 +16,12 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import { ChevronDown, Flame, Sparkles } from "lucide-react";
+import { ChevronDown, Flame, Sparkles, PawPrint } from "lucide-react";
 import { accountLocalStorage } from "../utils/accountStorage.js";
-import { companionRecoveryEvent } from "../utils/companionRecovery.js";
+import {
+  companionRecoveryEvent,
+  recoverCompanion,
+} from "../utils/companionRecovery.js";
 import { companionPrompt } from "../utils/companionPrompt.js";
 import { useDraggableCompanion } from "../hooks/useDraggableCompanion.js";
 import usePetCareSession from "../hooks/usePetCareSession.js";
@@ -113,10 +117,12 @@ export default function PetCompanion({
   };
   const attached = dock && !free;
   useDockedPanel(attached && open, toggle);
+  const bar = useToolDock(recoverCompanion);
   const floating = useDraggableCompanion(
     toggle,
     reserveBottom,
     attached ? undock : null,
+    dock ? bar : null,
   );
   const panelWidth = Math.min(340, floating.viewport.width - 16);
   const maximumLeft = Math.max(8, floating.viewport.width - panelWidth - 8);
@@ -159,6 +165,9 @@ export default function PetCompanion({
     : 0;
   return (
     <Portal disablePortal={dock}>
+      {pet && dock && (free || open) && (
+        <ToolDock control={bar} label="Acoplar Nimbo à barra" icon={PawPrint} />
+      )}
       <Box
         sx={{
           position: "fixed",
@@ -206,7 +215,7 @@ export default function PetCompanion({
             data-open-tool={attached || undefined}
             aria-label="Abrir companheiro Nimbo"
             aria-expanded={false}
-            title="Clique para expandir. Arraste ou use as setas para mover."
+            title="Clique para expandir. Arraste ou use as setas para mover. Home devolve à barra."
             sx={{
               width: attached ? 46 : 60,
               height: attached ? 46 : 60,
