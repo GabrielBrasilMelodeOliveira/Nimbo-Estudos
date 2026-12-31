@@ -4,6 +4,12 @@ import { Check, Save } from "lucide-react";
 import { api } from "../../../shared/services/api.js";
 import { createAccountSessionStorage } from "../../../shared/utils/accountStorage.js";
 
+function validateNote(value) {
+  if (typeof value?.content !== "string") {
+    throw new Error("As anotações vieram incompletas. Tente novamente.");
+  }
+}
+
 export default function Notebook({ topic, onCard }) {
   const [selection, select] = useState("");
   const [storage] = useState(createAccountSessionStorage);
@@ -27,9 +33,11 @@ export default function Notebook({ topic, onCard }) {
     api(path)
       .then((value) => {
         if (!mounted) return;
+        validateNote(value);
         let draft;
         try {
-          draft = JSON.parse(storage.getItem(key));
+          const local = JSON.parse(storage.getItem(key));
+          if (typeof local?.content === "string") draft = local;
         } catch {
           /* Storage may be disabled. */
         }
@@ -75,6 +83,7 @@ export default function Notebook({ topic, onCard }) {
         content: text,
       });
       if (!active.current) return;
+      validateNote(value);
       setSaved(value);
       cache(latest.current, value);
     } catch (e) {

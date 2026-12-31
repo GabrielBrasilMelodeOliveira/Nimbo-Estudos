@@ -28,8 +28,8 @@ export function RevivalPower({ care, compact = false }) {
     >
       <Stack
         direction="row"
-        alignItems="center"
         sx={{
+          alignItems: "center",
           gap: 0.75,
           flexWrap: "wrap",
           color:

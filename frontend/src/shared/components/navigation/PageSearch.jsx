@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Dialog,
   Box,
@@ -17,6 +17,7 @@ const normalize = (text) =>
     .trim();
 export default function PageSearch({ items, current, navigate, onClose }) {
   const [query, setQuery] = useState("");
+  const results = useRef(null);
   const [index, setIndex] = useState(0);
   const matches = items.filter((item) =>
     normalize(item.label).includes(normalize(query)),
@@ -84,6 +85,7 @@ export default function PageSearch({ items, current, navigate, onClose }) {
           onChange={(e) => {
             setQuery(e.target.value);
             setIndex(0);
+            results.current.scrollTop = 0;
           }}
         />
         <IconButton aria-label="Fechar" onClick={onClose}>
@@ -92,6 +94,7 @@ export default function PageSearch({ items, current, navigate, onClose }) {
       </Box>
       <Box
         id="page-results"
+        ref={results}
         sx={{ maxHeight: "52dvh", overflowY: "auto", p: 1 }}
       >
         {matches.map(({ key, label, icon: Icon }, i) => (

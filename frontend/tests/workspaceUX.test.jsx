@@ -30,7 +30,10 @@ it("opens a page by keyboard, resets selection on filtering and ignores accents"
   const { navigate, input } = openSearch();
   fireEvent.keyDown(input, { key: "ArrowUp" });
   expect(input.getAttribute("aria-activedescendant")).toBe("route-questions");
+  const list = document.getElementById("page-results");
+  list.scrollTop = 200;
   fireEvent.change(input, { target: { value: " questoes " } });
+  expect(list.scrollTop).toBe(0);
   fireEvent.keyDown(input, { key: "Enter" });
   expect(navigate).toHaveBeenCalledWith("questions");
 });

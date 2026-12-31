@@ -194,6 +194,9 @@ it("isolates uploaded HTML and preserves the running frame in fullscreen", async
   expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
   expect(frame.getAttribute("srcdoc")).toContain("default-src 'none'");
   expect(frame.getAttribute("srcdoc")).toContain("this.remove()");
+  fireEvent.load(frame);
+  expect(screen.queryByLabelText("Carregando HTML")).toBeNull();
+  expect(getComputedStyle(frame).visibility).toBe("visible");
   fireEvent.click(screen.getByRole("button", { name: "Tela cheia" }));
   expect(screen.getByTitle("HTML interativo — Ordenação")).toBe(frame);
   expect(fetch).toHaveBeenCalledTimes(1);

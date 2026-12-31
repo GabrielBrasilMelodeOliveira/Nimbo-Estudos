@@ -48,16 +48,16 @@ const data = {
     { topic: other, id: 2, source: "Fora do filtro", createdAt: "2026-11-04" },
   ],
 };
-function setup() {
+function setup(resources = data) {
   const request = vi
     .spyOn(transport, "api")
     .mockResolvedValue({ content: "Primeiro resumo", revision: 3 });
   const action = vi.fn().mockResolvedValue(true);
   render(
     <ThemeProvider theme={theme}>
-      <FocusTimerProvider data={data} action={action}>
+      <FocusTimerProvider data={resources} action={action}>
         <StudyHub
-          data={data}
+          data={resources}
           action={action}
           focusTopicId="1"
           navigate={vi.fn()}
@@ -85,8 +85,9 @@ it("keeps the reader and the notebook while inspecting errors and history for ju
   expect(screen.getByText("Troca de índices")).toBeTruthy();
   expect(screen.queryByText("Fora do filtro")).toBeNull();
   select("Histórico");
-  expect(screen.getByText("75%")).toBeTruthy();
-  expect(screen.getAllByText("0h 10m")).toHaveLength(1);
+  const history = within(screen.getByRole("tabpanel", { name: "Histórico" }));
+  expect(history.getByText("75%")).toBeTruthy();
+  expect(history.getByText("0h 10m")).toBeTruthy();
   select("Anotações");
   expect(field.value).toBe("Resumo local");
   expect(screen.getByText("Merge sort")).toBe(reader);
@@ -255,4 +256,62 @@ it("adds a topic during a question session and saves independent counts in a sin
     expect.any(String),
   );
   expect(button("Acertos · 0 +")).toBeTruthy();
+});
+
+it("sums the selected topics and only counts question time once", async () => {
+  setup({
+    ...data,
+    "study-sessions": [
+      ...data["study-sessions"],
+      {
+        topic: third,
+        durationSeconds: 3000,
+        kind: "QUESTIONS",
+        studyDate: "2026-11-05",
+      },
+      { topic: other, durationSeconds: 450, studyDate: "2026-11-04" },
+      { topic: null, durationSeconds: 450, studyDate: "2026-11-04" },
+    ],
+    questions: [
+      ...data.questions,
+      {
+        topic: third,
+        total: 2,
+        correct: 1,
+        focusDurationSeconds: 3000,
+        date: "2026-11-05",
+      },
+    ],
+  });
+  await screen.findByLabelText("Anotações do assunto");
+  const stats = () =>
+    within(
+      screen.getByRole("group", {
+        name: "Histórico dos assuntos selecionados",
+      }),
+    );
+  expect(stats().getByText("0h 10m")).toBeTruthy();
+  expect(stats().getByText("6 acertos")).toBeTruthy();
+  expect(stats().getByText("2 erros")).toBeTruthy();
+  addGraphs();
+  expect(stats().getByText("Em 2 assuntos")).toBeTruthy();
+  expect(stats().getByText("1h 00m")).toBeTruthy();
+  expect(stats().getByText("7 acertos")).toBeTruthy();
+  expect(stats().getByText("3 erros")).toBeTruthy();
+  expect(stats().getByText("70%")).toBeTruthy();
+});
+
+it("recovers from incomplete notebook responses and keeps the unsaved draft", async () => {
+  vi.spyOn(transport, "api")
+    .mockResolvedValueOnce({})
+    .mockResolvedValueOnce({ content: "", revision: null })
+    .mockResolvedValueOnce(null);
+  render(<Notebook topic={topic} />);
+  fireEvent.click(await screen.findByText("Tentar novamente"));
+  const field = await screen.findByLabelText("Anotações do assunto");
+  fireEvent.change(field, { target: { value: "Meu rascunho" } });
+  fireEvent.click(button("Salvar anotações"));
+  expect(await screen.findByText(/incompletas/)).toBeTruthy();
+  expect(field.value).toBe("Meu rascunho");
+  expect(screen.getByText("Rascunho")).toBeTruthy();
 });

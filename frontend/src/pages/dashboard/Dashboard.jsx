@@ -7,15 +7,8 @@ import StudySummary from "./sections/StudySummary.jsx";
 import { Checkbox, IconButton } from "@mui/material";
 import { isAgendaCompleted } from "../../shared/utils/plannerMetrics.js";
 import { Button } from "@mui/material";
-import {
-  ArrowRight,
-  BookOpenText,
-  CalendarDays,
-  Clock3,
-  Repeat2,
-  Target,
-} from "lucide-react";
-import MetricStrip from "../../shared/components/MetricStrip.jsx";
+import { ArrowRight, CalendarDays, Repeat2 } from "lucide-react";
+import PeriodMetrics from "./sections/PeriodMetrics.jsx";
 import { dateBR, fmtHours } from "../../shared/utils/utils.js";
 import { area } from "./utils/pageDefinitions.jsx";
 import { useDashboard } from "./hooks/useDashboard.jsx";
@@ -27,7 +20,6 @@ export default function Dashboard({
   pendingCards,
 }) {
   const {
-    overview,
     today,
     todayTasks,
     due,
@@ -52,45 +44,11 @@ export default function Dashboard({
         action={action}
         plannedDiscipline={plannedDiscipline}
       />
-      <MetricStrip
-        label="Resumo dos seus estudos"
-        items={[
-          {
-            icon: BookOpenText,
-            label: "Edital",
-            value: Math.round(overview.progressPercentage || 0) + "%",
-            detail: `${overview.completedTopics || 0} de ${overview.totalTopics || 0} assuntos`,
-            onClick: () => navigate("edital"),
-          },
-          {
-            icon: Target,
-            tone: "mint",
-            label: "Acertos (30 dias)",
-            value: overview.recentTotal
-              ? Math.round(overview.recentAccuracy || 0) + "%"
-              : "—",
-            detail: `${overview.recentTotal || 0} questões`,
-            onClick: () => navigate("questions"),
-          },
-          {
-            icon: Clock3,
-            tone: "violet",
-            label: "Esta semana",
-            value: fmtHours(weekly),
-            detail: goalSeconds
-              ? `Meta de ${fmtHours(goalSeconds)}`
-              : "Tempo líquido",
-            onClick: () => navigate("cycle"),
-          },
-          {
-            icon: Repeat2,
-            tone: "amber",
-            label: "Revisões a fazer",
-            value: due.length,
-            detail: due.length ? "Até hoje" : "Tudo em dia",
-            onClick: () => navigate("reviews"),
-          },
-        ]}
+      <PeriodMetrics
+        data={data}
+        today={today}
+        pending={due.length}
+        navigate={navigate}
       />
       <div className="ux-home-columns">
         <Paper component="section" variant="outlined" className="ux-home-panel">

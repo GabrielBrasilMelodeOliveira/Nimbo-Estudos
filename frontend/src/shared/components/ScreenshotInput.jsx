@@ -90,7 +90,7 @@ export function ScreenshotInput({
       }}
     >
       <Stack spacing={1.5}>
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <Camera size={18} />
           <Typography variant="subtitle2">{label}</Typography>
         </Stack>

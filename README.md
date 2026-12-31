@@ -1,6 +1,6 @@
-# Nimbo 5.28.1 — Estudos integrados
+# Nimbo 5.28.2 — Estudos integrados
 
-A versão **5.28.1** aparece no menu lateral. Para atualizar uma instalação Docker existente:
+A versão **5.28.2** aparece no menu lateral. Para atualizar uma instalação Docker existente:
 
 ```bash
 git switch main
@@ -10,6 +10,13 @@ docker compose ps
 ```
 
 Recarregue a página após a reconstrução. Apenas `git pull` não substitui o frontend que já está no container. Os volumes existentes são preservados.
+
+## 5.28.2 — Resumo por período e histórico na Central
+
+- No **Início**, o resumo começa em **Hoje**. Escolha **7 dias** ou **30 dias** para ver o período até hoje, incluindo o dia atual. Os cartões mostram assuntos distintos estudados, taxa de acertos, tempo registrado e revisões concluídas. O progresso geral do edital e as revisões pendentes até hoje continuam visíveis.
+- Na **Central de estudos**, os dois cartões ao lado dos controles somam o histórico salvo dos assuntos selecionados. O cronômetro e os contadores mostram a sessão em andamento. Os totais mudam após salvar. Ao consultar outro assunto fora da sessão, você vê o histórico dele e o cronômetro continua vinculado à seleção original.
+- Nos **flashcards**, a pergunta seguinte volta a ficar visível após uma resposta longa. A tecla **Esc** funciona também durante a troca do cartão. A busca de páginas volta ao primeiro resultado ao digitar.
+- Se o servidor devolver anotações incompletas, a Central exibe um aviso e mantém o rascunho. O servidor usa o horário de Fortaleza também quando iniciado fora do Docker, para que o dia das revisões coincida com o das metas.
 
 ## 5.28.1 — Avisos de salvamento, Agenda e controles flutuantes
 

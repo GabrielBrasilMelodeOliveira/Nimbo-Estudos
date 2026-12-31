@@ -56,7 +56,7 @@ export default function ZoomableImage({ id, alt, maxHeight = 480 }) {
         open={zoom > 0}
         onClose={() => setZoom(0)}
         fullScreen
-        aria-label={alt}
+        slotProps={{ paper: { "aria-label": alt } }}
       >
         <Stack direction="row" sx={{ alignItems: "center", gap: 0.5, p: 1 }}>
           <Typography noWrap sx={{ flex: 1, minWidth: 0, pl: 1 }}>

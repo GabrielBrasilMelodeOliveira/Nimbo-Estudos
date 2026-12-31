@@ -263,8 +263,8 @@ export default function PetCompanion({
           >
             <Stack
               direction="row"
-              alignItems="center"
               sx={{
+                alignItems: "center",
                 px: 2,
                 py: 1,
                 borderBottom: "1px solid",

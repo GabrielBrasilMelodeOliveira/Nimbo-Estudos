@@ -3395,12 +3395,12 @@ export const globalStyles = [
     },
   },
   {
-    ".toast-ok svg": {
-      color: designColors.primary,
+    ".toast-ok > svg": {
+      color: statusColors.successSoft,
     },
   },
   {
-    ".toast-error svg": {
+    ".toast-error > svg": {
       color: statusColors.errorSoft,
     },
   },
@@ -3412,6 +3412,8 @@ export const globalStyles = [
   },
   {
     ".toast button": {
+      minWidth: "28px",
+      minHeight: "28px",
       display: "grid",
       placeItems: "center",
       border: "0",

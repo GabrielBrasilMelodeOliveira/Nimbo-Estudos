@@ -16,6 +16,7 @@ const policy = [
 
 export default function HtmlPreview({ source, title, height }) {
   const [document, setDocument] = useState("");
+  const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
@@ -43,22 +44,35 @@ export default function HtmlPreview({ source, title, height }) {
         Não foi possível abrir o HTML. Tente novamente ou baixe o original.
       </Alert>
     );
-  if (!document) return <CircularProgress aria-label="Carregando HTML" />;
   return (
     <Box
-      component="iframe"
-      sandbox="allow-scripts"
-      referrerPolicy="no-referrer"
-      title={`HTML interativo — ${title}`}
-      srcDoc={document}
-      sx={{
-        width: "100%",
-        height,
-        minHeight: 300,
-        border: 0,
-        bgcolor: "#fff",
-        borderRadius: 2,
-      }}
-    />
+      sx={{ position: "relative", height, minHeight: 300 }}
+      aria-busy={!ready}
+    >
+      {!ready && (
+        <CircularProgress
+          aria-label="Carregando HTML"
+          sx={{ position: "absolute", top: 20, left: 20 }}
+        />
+      )}
+      {document && (
+        <Box
+          component="iframe"
+          sandbox="allow-scripts"
+          referrerPolicy="no-referrer"
+          title={`HTML interativo — ${title}`}
+          srcDoc={document}
+          onLoad={() => setReady(true)}
+          sx={{
+            visibility: ready ? "visible" : "hidden",
+            width: "100%",
+            height: "100%",
+            border: 0,
+            bgcolor: "#fff",
+            borderRadius: 2,
+          }}
+        />
+      )}
+    </Box>
   );
 }

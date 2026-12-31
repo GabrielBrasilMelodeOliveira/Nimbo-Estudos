@@ -124,3 +124,34 @@ it("snaps to the bar on release only when the grip is near its return button", (
   expect(screen.getByLabelText("Abrir contador de questões")).toBeTruthy();
   expect(screen.queryByLabelText("Acoplar contador à barra")).toBeNull();
 });
+
+it("returns to the start of long cards and keeps Escape working while undo is pending", () => {
+  const deck = (id, saving = false) => (
+    <ThemeProvider theme={theme}>
+      <FlashcardDeck
+        model={{
+          card: { id, question: "Pergunta " + id },
+          disciplines: [],
+          total: 2,
+          dueCount: 1,
+          reviewed: 1,
+          canUndo: true,
+          saving,
+        }}
+      />
+    </ThemeProvider>
+  );
+  const view = render(deck(1));
+  click("Tela cheia");
+  const dialog = screen.getByRole("dialog", { name: "Revisar flashcards" });
+  const root = dialog.querySelector(".MuiDialogContent-root").firstElementChild;
+  root.scrollIntoView = vi.fn();
+  vi.spyOn(root, "getBoundingClientRect").mockReturnValue({ top: -450 });
+  view.rerender(deck(2));
+  expect(root.scrollIntoView).toHaveBeenCalledTimes(1);
+  screen.getByLabelText("Desfazer última avaliação").focus();
+  view.rerender(deck(2, true));
+  expect(dialog.contains(document.activeElement)).toBe(true);
+  fireEvent.keyDown(document.activeElement, { key: "Escape" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+});

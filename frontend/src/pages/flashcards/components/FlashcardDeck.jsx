@@ -1,5 +1,6 @@
 import { intervalLabel } from "../utils/intervalLabel.js";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { cardIdentity } from "../utils/cardIdentity.js";
 import { Dialog, DialogContent } from "@mui/material";
 import { Maximize, Minimize } from "lucide-react";
 import {
@@ -56,8 +57,41 @@ function FlashcardDeckContent({ model, compact }) {
   } = model;
   const small = compact && !full;
   const [loadedAt] = useState(Date.now);
+  const deckRef = useRef(null);
+  const identity = cardIdentity(card);
+  const previous = useRef(identity);
+  useLayoutEffect(() => {
+    const root = deckRef.current;
+    if (!root) return;
+    // Botões removidos ou desativados deixam o foco no body até o próximo
+    // ciclo de foco do Dialog. Mantenha o Esc disponível durante a troca.
+    const focus = document.activeElement;
+    if (
+      full &&
+      (focus === document.body || (root.contains(focus) && focus.disabled))
+    ) {
+      root.focus({ preventScroll: true });
+    }
+    if (previous.current && previous.current !== identity) {
+      const container = root.closest(
+        '[role="tabpanel"], .MuiDialogContent-root, main',
+      );
+      if (
+        root.getBoundingClientRect().top <
+        (container?.getBoundingClientRect().top ?? 0)
+      ) {
+        root.scrollIntoView?.({ block: "start", inline: "nearest" });
+      }
+    }
+    previous.current = identity;
+  }, [identity, full, saving, loading, revealed]);
   const deck = (
-    <Stack spacing={2}>
+    <Stack
+      spacing={2}
+      ref={deckRef}
+      tabIndex={full ? -1 : undefined}
+      sx={{ outline: "none" }}
+    >
       {small ? (
         <Stack
           direction="row"
@@ -323,8 +357,12 @@ function FlashcardDeckContent({ model, compact }) {
       fullScreen
       open
       onClose={() => setFull(false)}
-      aria-label="Revisar flashcards"
-      slotProps={{ paper: { "data-flashcard-deck": "true" } }}
+      slotProps={{
+        paper: {
+          "data-flashcard-deck": "true",
+          "aria-label": "Revisar flashcards",
+        },
+      }}
     >
       <DialogContent sx={{ p: { xs: 1.5, md: 4 } }}>{deck}</DialogContent>
     </Dialog>
