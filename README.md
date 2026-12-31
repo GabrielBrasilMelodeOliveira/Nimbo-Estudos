@@ -11,9 +11,20 @@ docker compose ps
 
 Recarregue a página após a reconstrução. Apenas `git pull` não substitui o frontend que já está no container. Os volumes existentes são preservados.
 
-## 5.28.4 — Filtros de período na Central de estudos
+## 5.28.4 — Filtros na Central e ranking no edital
 
 Os cartões de tempo e questões usam o mesmo filtro. A Central abre em **Hoje**. Você também pode escolher **7 dias**, **30 dias** ou **Todo o período**. A seleção continua ao alternar os assuntos e inclui os registros salvos até hoje. O cronômetro e a contagem em andamento continuam independentes do filtro.
+
+Em **Meu edital → Ranking de disciplinas**, selecione uma faixa para filtrar também a planilha ou use **Ver assuntos** para abrir uma única disciplina. Em **Mais filtros e ordenação**, escolha **Ranking de disciplinas** para ordenar os assuntos pelas prioridades.
+
+| Faixa | Critério | Sugestão |
+| --- | --- | --- |
+| Reforçar | Menos de 60% de acertos | Retome a teoria e refaça os erros. |
+| Consolidar | De 60% a menos de 80% | Treine os assuntos em que ainda tem dúvidas. |
+| Pontos fortes | 80% de acertos ou mais | Mantenha as revisões e libere tempo para as dificuldades. |
+| Poucos dados | Menos de 20 questões, com qualquer percentual | Pratique mais antes de tirar conclusões. |
+
+O ranking considera o histórico até hoje e soma as questões de todos os assuntos da disciplina. O tempo vem das sessões, inclusive as sem assunto definido. Dentro de **Reforçar** e **Consolidar**, a prioridade usa `(erros + 2) / (questões + 8)`, o mesmo ajuste de amostras do plano adaptativo. Cada hora estudada aumenta esse valor em 2,5%, até o limite de 10%. O tempo não altera a faixa. Em **Pontos fortes**, as maiores taxas de acerto aparecem primeiro. O ranking não altera a agenda nem as revisões.
 
 ## 5.28.3 — Histórico completo no Início
 

@@ -39,6 +39,7 @@ import { fmtNumber, fmtAccuracy } from "../../shared/utils/editalMetrics.js";
 import AssimilationPicker from "../../shared/components/AssimilationPicker.jsx";
 import { revisionLabel } from "../../shared/utils/revisionLevels.js";
 import CollapsiblePanel from "../../shared/components/CollapsiblePanel.jsx";
+import DisciplineRanking from "./components/DisciplineRanking.jsx";
 import EditalImporter from "./components/EditalImporter.jsx";
 import { StepBox } from "./components/StepBox.jsx";
 import { ReviewBox } from "./components/ReviewBox.jsx";
@@ -55,7 +56,9 @@ export default function Edital({ data, action, working, navigate }) {
     disciplineForm,
     setDisciplineForm,
     filter,
-    setFilter,
+    ranking,
+    rankGroup,
+    selectDisciplines,
     search,
     setSearch,
     status,
@@ -154,6 +157,12 @@ export default function Edital({ data, action, working, navigate }) {
           },
         ]}
       />
+      <DisciplineRanking
+        ranking={ranking}
+        group={rankGroup}
+        onGroup={selectDisciplines}
+        onDiscipline={(id) => selectDisciplines("all", id)}
+      />
       <Panel className="edital-sheet-panel">
         <div className="edital-filter-grid">
           <label className="sheet-filter sheet-search">
@@ -175,7 +184,7 @@ export default function Edital({ data, action, working, navigate }) {
             <span>Disciplina</span>
             <SearchableSelect
               value={filter}
-              onChange={changeFilters(setFilter)}
+              onChange={(e) => selectDisciplines("all", e.target.value)}
             >
               <option value="all">Todas as disciplinas</option>
               {data.disciplines.map((d) => (
@@ -236,6 +245,7 @@ export default function Edital({ data, action, working, navigate }) {
                   onChange={changeFilters(setOrder)}
                 >
                   <option value="discipline">Disciplina</option>
+                  <option value="priority">Ranking de disciplinas</option>
                   <option value="title">Assunto A–Z</option>
                   <option value="review">Mais revisões vencidas</option>
                   <option value="accuracy">Menor taxa de acerto</option>

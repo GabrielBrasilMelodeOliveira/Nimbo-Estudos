@@ -1,6 +1,7 @@
 import { designColors } from "../../../shared/theme/designColors.js";
 import { useMemo, useState } from "react";
 import { buildTopicMetrics } from "../../../shared/utils/editalMetrics.js";
+import { rankDisciplines } from "../utils/disciplineRanking.js";
 import { emptyTopic } from "../utils/pageDefinitions.jsx";
 export function useEdital({ data, action, working, navigate }) {
   const [modal, setModal] = useState(null);
@@ -10,6 +11,7 @@ export function useEdital({ data, action, working, navigate }) {
     name: "",
     color: designColors.accent,
   });
+  const [rankGroup, setRankGroup] = useState("all");
   const [filter, setFilter] = useState("all"),
     [search, setSearch] = useState(""),
     [status, setStatus] = useState("all");
@@ -20,6 +22,22 @@ export function useEdital({ data, action, working, navigate }) {
     [page, setPage] = useState(1),
     [expanded, setExpanded] = useState(null);
   const stats = useMemo(() => buildTopicMetrics(data), [data]);
+  const ranking = useMemo(() => rankDisciplines(data), [data]);
+  const rankPosition = useMemo(
+    () =>
+      new Map(
+        ranking
+          .filter((row) => rankGroup === "all" || row.group === rankGroup)
+          .map((row, index) => [row.id, index]),
+      ),
+    [ranking, rankGroup],
+  );
+  const selectDisciplines = (group, disciplineId = "all") => {
+    setRankGroup(group);
+    setFilter(disciplineId);
+    setPage(1);
+    setExpanded(null);
+  };
   const saveTopic = async (e) => {
     e.preventDefault();
     const payload = {
@@ -93,6 +111,8 @@ export function useEdital({ data, action, working, navigate }) {
         .filter((row) => {
           const t = row.topic;
           return (
+            (rankGroup === "all" ||
+              rankPosition.has(String(t.discipline.id))) &&
             (filter === "all" || String(t.discipline.id) === filter) &&
             (status === "all" || t.status === status) &&
             (masteryFilter === "all" || t.mastery === masteryFilter) &&
@@ -118,6 +138,15 @@ export function useEdital({ data, action, working, navigate }) {
           if (order === "progress") return b.stepsDone - a.stepsDone;
           if (order === "title")
             return a.topic.title.localeCompare(b.topic.title, "pt-BR");
+          if (order === "priority" || rankGroup !== "all") {
+            const position = (row) =>
+              rankPosition.get(String(row.topic.discipline.id)) ??
+              ranking.length;
+            return (
+              position(a) - position(b) ||
+              a.topic.title.localeCompare(b.topic.title, "pt-BR")
+            );
+          }
           return (
             (a.topic.discipline.position ?? 0) -
               (b.topic.discipline.position ?? 0) ||
@@ -128,7 +157,18 @@ export function useEdital({ data, action, working, navigate }) {
             a.topic.title.localeCompare(b.topic.title, "pt-BR")
           );
         }),
-    [rows, filter, status, masteryFilter, reviewFilter, search, order],
+    [
+      rows,
+      filter,
+      status,
+      masteryFilter,
+      reviewFilter,
+      search,
+      order,
+      ranking,
+      rankGroup,
+      rankPosition,
+    ],
   );
   const maxPage = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(page, maxPage);
@@ -153,7 +193,9 @@ export function useEdital({ data, action, working, navigate }) {
     disciplineForm,
     setDisciplineForm,
     filter,
-    setFilter,
+    ranking,
+    rankGroup,
+    selectDisciplines,
     search,
     setSearch,
     status,

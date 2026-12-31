@@ -1,0 +1,145 @@
+.discipline-ranking {
+  --rank-bg: #edf3f8;
+  --rank-color: #425e75;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  min-width: 0;
+  font-size: 0.84rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.discipline-ranking [data-group="reinforce"] {
+  --rank-bg: #fff0ed;
+  --rank-color: #ac3529;
+}
+.discipline-ranking [data-group="consolidate"] {
+  --rank-bg: #fff5d9;
+  --rank-color: #8b5602;
+}
+.discipline-ranking [data-group="strong"] {
+  --rank-bg: #e2f6ed;
+  --rank-color: #116548;
+}
+.ranking-toolbar,
+.ranking-filters,
+.ranking-guidance {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ranking-toolbar {
+  justify-content: space-between;
+  padding: 10px 16px;
+}
+.ranking-toolbar > .MuiButton-root {
+  font-weight: 700;
+  color: var(--ink);
+}
+.ranking-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--hint);
+  padding: 5px 8px;
+}
+.ranking-filters button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ranking-filters button:is([aria-pressed="true"], :enabled:hover) {
+  background: var(--rank-bg);
+  color: var(--rank-color);
+}
+.ranking-filters button[aria-pressed="true"] {
+  border-color: currentColor;
+}
+.ranking-filters button span,
+.ranking-tag {
+  font-weight: 650;
+  font-size: 0.75rem;
+  background: var(--rank-bg);
+  color: var(--rank-color);
+  padding: 3px 7px;
+  border-radius: 7px;
+}
+.ranking-filters button[aria-pressed="true"] span {
+  background: white;
+}
+.ranking-guidance {
+  margin: 0 20px 12px;
+  justify-content: space-between;
+  color: var(--hint);
+  font-size: 0.81rem;
+}
+.ranking-guidance summary {
+  color: #0f4c75;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ranking-guidance details[open] {
+  width: 100%;
+}
+.ranking-guidance p {
+  margin: 5px 0;
+}
+.ranking-scroll {
+  max-height: min(46vh, 442px);
+  overflow: auto;
+  border-radius: 0 0 14px 14px;
+}
+.ranking-scroll table {
+  width: 100%;
+  border-spacing: 0;
+  min-width: 775px;
+}
+.ranking-scroll th,
+.ranking-scroll td {
+  text-align: left;
+  padding: 9px 12px;
+  border-top: 1px solid var(--line);
+  white-space: nowrap;
+}
+.ranking-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  font-size: 0.77rem;
+  background: #f4f8fb;
+  color: var(--hint);
+}
+.ranking-scroll tbody th {
+  width: 35%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ranking-name,
+.ranking-accuracy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+}
+.ranking-name span {
+  flex: 0 0 25px;
+  text-align: center;
+  color: var(--hint);
+}
+.ranking-accuracy > span {
+  width: clamp(42px, 6vw, 90px);
+  height: 6px;
+  border-radius: 5px;
+  background: #e6eef5;
+}
+.ranking-accuracy i {
+  background: var(--rank-color);
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
