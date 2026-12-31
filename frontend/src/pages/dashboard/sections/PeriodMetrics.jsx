@@ -55,7 +55,10 @@ function summarize(data, range) {
 
 export default function PeriodMetrics({ data, today, pending, navigate }) {
   const [period, setPeriod] = useState("day");
-  const range = historyDateRange(period, today, today);
+  const range =
+    period === "all"
+      ? { from: "", to: today }
+      : historyDateRange(period, today, today);
   const { topics, total, correct, sessions, seconds, reviews } = summarize(
     data,
     range,
@@ -73,9 +76,11 @@ export default function PeriodMetrics({ data, today, pending, navigate }) {
       >
         <Typography variant="body2" color="text.secondary">
           Resumo ·{" "}
-          {range.from === range.to
-            ? dateBR(today)
-            : dateBR(range.from) + " a " + dateBR(range.to)}
+          {period === "all"
+            ? "Histórico até " + dateBR(today)
+            : range.from === range.to
+              ? dateBR(today)
+              : dateBR(range.from) + " a " + dateBR(range.to)}
         </Typography>
         <ToggleButtonGroup
           exclusive
@@ -86,7 +91,11 @@ export default function PeriodMetrics({ data, today, pending, navigate }) {
           onChange={(_, next) => next && setPeriod(next)}
           sx={{
             bgcolor: "background.paper",
-            "& button": { px: 1.5, py: 0.5, color: "text.secondary" },
+            "& button": {
+              px: { xs: 0.75, sm: 1.5 },
+              py: 0.5,
+              color: "text.secondary",
+            },
             "& button.Mui-selected, & button.Mui-selected:hover": {
               bgcolor: "primary.main",
               color: "primary.contrastText",
@@ -96,6 +105,7 @@ export default function PeriodMetrics({ data, today, pending, navigate }) {
           <ToggleButton value="day">Hoje</ToggleButton>
           <ToggleButton value="week">7 dias</ToggleButton>
           <ToggleButton value="month">30 dias</ToggleButton>
+          <ToggleButton value="all">Todo o período</ToggleButton>
         </ToggleButtonGroup>
       </Stack>
       <MetricStrip

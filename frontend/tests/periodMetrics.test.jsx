@@ -11,6 +11,7 @@ const data = {
     { studyDate: today, durationSeconds: 1800, topic },
     { studyDate: "2025-12-29", durationSeconds: 900, topic: null },
     { studyDate: "2025-12-28", durationSeconds: 900, topic },
+    { studyDate: "2023-04-15", durationSeconds: 1200, topic: { id: 4 } },
     { studyDate: "2026-01-05", durationSeconds: 900, topic },
   ],
   questions: [
@@ -24,11 +25,13 @@ const data = {
     { completedAt: today, topic },
     { completedAt: today, topic, cancelledAt: today },
     { completedAt: "2025-12-20", topic: { id: 3 } },
+    { completedAt: "2023-04-15", topic: { id: 4 } },
+    { completedAt: "2026-01-05", topic: { id: 5 } },
     { dueDate: today, topic },
   ],
 };
 const button = (name) => screen.getByRole("button", { name });
-it("opens on today and updates all four cards for inclusive 7 and 30 day windows", () => {
+it("defaults to today and filters all four cards by 7 days, 30 days or the full history through today", () => {
   const navigate = vi.fn();
   render(
     <PeriodMetrics data={data} today={today} pending={1} navigate={navigate} />,
@@ -44,6 +47,11 @@ it("opens on today and updates all four cards for inclusive 7 and 30 day windows
   expect(values()).toEqual(["2", "80%", "0h 45m", "1"]);
   fireEvent.click(button("30 dias"));
   expect(values()).toEqual(["3", "65%", "1h 00m", "2"]);
+  fireEvent.click(button("Todo o período"));
+  expect(button("Todo o período").getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByText("Resumo · Histórico até 04/01/2026")).toBeTruthy();
+  expect(values()).toEqual(["4", "57,5%", "1h 20m", "3"]);
+  expect(screen.getByText("40 questões")).toBeTruthy();
   expect(screen.getByText("25% do edital concluído")).toBeTruthy();
   expect(screen.getByText("1 a fazer até hoje")).toBeTruthy();
   fireEvent.click(button(/Acertos/));

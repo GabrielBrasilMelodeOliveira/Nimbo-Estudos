@@ -1,6 +1,6 @@
-# Nimbo 5.28.2 — Estudos integrados
+# Nimbo 5.28.3 — Estudos integrados
 
-A versão **5.28.2** aparece no menu lateral. Para atualizar uma instalação Docker existente:
+A versão **5.28.3** aparece no menu lateral. Para atualizar uma instalação Docker existente:
 
 ```bash
 git switch main
@@ -10,6 +10,10 @@ docker compose ps
 ```
 
 Recarregue a página após a reconstrução. Apenas `git pull` não substitui o frontend que já está no container. Os volumes existentes são preservados.
+
+## 5.28.3 — Histórico completo no Início
+
+Selecione **Todo o período** para ver os quatro cartões do resumo desde o primeiro registro até hoje. O filtro **Hoje** continua selecionado ao abrir a página.
 
 ## 5.28.2 — Resumo por período e histórico na Central
 
