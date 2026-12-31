@@ -959,8 +959,15 @@
 .session-metrics {
   display: grid;
   grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-  gap: 10px;
+  gap: 7px 10px;
   font-variant-numeric: tabular-nums;
+}
+.session-metrics > .MuiToggleButtonGroup-root {
+  grid-column: 1 / -1;
+}
+.session-metrics .MuiToggleButton-root {
+  padding-block: 3px;
+  font-size: 0.78rem;
 }
 .session-metric {
   display: flex;

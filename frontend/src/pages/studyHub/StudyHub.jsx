@@ -38,6 +38,7 @@ export default function StudyHub({
       ? [timer.topic.id]
       : timer.clock.topicIds
     : [];
+  const [metricsPeriod, setMetricsPeriod] = useState("day");
   const [selection, setSelection] = useState(activeIds);
   const [choice, setChoice] = useState(() =>
     String(
@@ -223,6 +224,8 @@ export default function StudyHub({
           setMode: setInitialKind,
           ids,
           bound,
+          metricsPeriod,
+          setMetricsPeriod,
           navigate,
         }}
       />

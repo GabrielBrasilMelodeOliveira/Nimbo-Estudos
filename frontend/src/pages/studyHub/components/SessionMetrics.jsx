@@ -1,5 +1,11 @@
 import { useMemo } from "react";
 import { Clock3, ListChecks } from "lucide-react";
+import SummaryPeriodFilter from "../../../shared/components/history/SummaryPeriodFilter.jsx";
+import { studyDay } from "../../../shared/utils/adaptivePlan.js";
+import {
+  isWithinHistoryRange,
+  summaryDateRange,
+} from "../../../shared/utils/historyPeriod.js";
 import {
   buildTopicMetrics,
   fmtNumber,
@@ -11,9 +17,21 @@ import {
   percentage,
 } from "../../../shared/utils/utils.js";
 
-export default function SessionMetrics({ data, ids }) {
+export default function SessionMetrics({ data, ids, period, onPeriodChange }) {
+  const today = studyDay(data);
   // O tempo de questões já está nas sessões. Use a mesma fonte do edital.
-  const metrics = useMemo(() => buildTopicMetrics(data), [data]);
+  const metrics = useMemo(() => {
+    const range = summaryDateRange(period, today);
+    return buildTopicMetrics({
+      topics: data.topics,
+      questions: (data.questions || []).filter((q) =>
+        isWithinHistoryRange(q.date, range),
+      ),
+      "study-sessions": (data["study-sessions"] || []).filter((s) =>
+        isWithinHistoryRange(s.studyDate, range),
+      ),
+    });
+  }, [data, period, today]);
   const selected = new Set(ids.map(Number));
   let seconds = 0,
     total = 0,
@@ -32,6 +50,7 @@ export default function SessionMetrics({ data, ids }) {
       role="group"
       aria-label="Histórico dos assuntos selecionados"
     >
+      <SummaryPeriodFilter period={period} onChange={onPeriodChange} />
       <div className="session-metric">
         <span>
           <Clock3 size={16} aria-hidden />

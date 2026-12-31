@@ -1,14 +1,10 @@
 import { useState } from "react";
-import {
-  Stack,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from "@mui/material";
+import { Stack, Typography } from "@mui/material";
 import { BookOpenText, Clock3, Repeat2, Target } from "lucide-react";
+import SummaryPeriodFilter from "../../../shared/components/history/SummaryPeriodFilter.jsx";
 import MetricStrip from "../../../shared/components/MetricStrip.jsx";
 import {
-  historyDateRange,
+  summaryDateRange,
   isWithinHistoryRange,
 } from "../../../shared/utils/historyPeriod.js";
 import {
@@ -55,10 +51,7 @@ function summarize(data, range) {
 
 export default function PeriodMetrics({ data, today, pending, navigate }) {
   const [period, setPeriod] = useState("day");
-  const range =
-    period === "all"
-      ? { from: "", to: today }
-      : historyDateRange(period, today, today);
+  const range = summaryDateRange(period, today);
   const { topics, total, correct, sessions, seconds, reviews } = summarize(
     data,
     range,
@@ -82,31 +75,7 @@ export default function PeriodMetrics({ data, today, pending, navigate }) {
               ? dateBR(today)
               : dateBR(range.from) + " a " + dateBR(range.to)}
         </Typography>
-        <ToggleButtonGroup
-          exclusive
-          size="small"
-          color="primary"
-          value={period}
-          aria-label="Período do resumo"
-          onChange={(_, next) => next && setPeriod(next)}
-          sx={{
-            bgcolor: "background.paper",
-            "& button": {
-              px: { xs: 0.75, sm: 1.5 },
-              py: 0.5,
-              color: "text.secondary",
-            },
-            "& button.Mui-selected, & button.Mui-selected:hover": {
-              bgcolor: "primary.main",
-              color: "primary.contrastText",
-            },
-          }}
-        >
-          <ToggleButton value="day">Hoje</ToggleButton>
-          <ToggleButton value="week">7 dias</ToggleButton>
-          <ToggleButton value="month">30 dias</ToggleButton>
-          <ToggleButton value="all">Todo o período</ToggleButton>
-        </ToggleButtonGroup>
+        <SummaryPeriodFilter period={period} onChange={setPeriod} />
       </Stack>
       <MetricStrip
         label="Resumo dos seus estudos"

@@ -1,6 +1,6 @@
-# Nimbo 5.28.3 — Estudos integrados
+# Nimbo 5.28.4 — Estudos integrados
 
-A versão **5.28.3** aparece no menu lateral. Para atualizar uma instalação Docker existente:
+A versão **5.28.4** aparece no menu lateral. Para atualizar uma instalação Docker existente:
 
 ```bash
 git switch main
@@ -10,6 +10,10 @@ docker compose ps
 ```
 
 Recarregue a página após a reconstrução. Apenas `git pull` não substitui o frontend que já está no container. Os volumes existentes são preservados.
+
+## 5.28.4 — Filtros de período na Central de estudos
+
+Os cartões de tempo e questões usam o mesmo filtro. A Central abre em **Hoje**. Você também pode escolher **7 dias**, **30 dias** ou **Todo o período**. A seleção continua ao alternar os assuntos e inclui os registros salvos até hoje. O cronômetro e a contagem em andamento continuam independentes do filtro.
 
 ## 5.28.3 — Histórico completo no Início
 

@@ -261,13 +261,14 @@ it("adds a topic during a question session and saves independent counts in a sin
 it("sums the selected topics and only counts question time once", async () => {
   setup({
     ...data,
+    "daily-progress": { date: "2026-11-04" },
     "study-sessions": [
       ...data["study-sessions"],
       {
         topic: third,
         durationSeconds: 3000,
         kind: "QUESTIONS",
-        studyDate: "2026-11-05",
+        studyDate: "2026-10-29",
       },
       { topic: other, durationSeconds: 450, studyDate: "2026-11-04" },
       { topic: null, durationSeconds: 450, studyDate: "2026-11-04" },
@@ -279,7 +280,7 @@ it("sums the selected topics and only counts question time once", async () => {
         total: 2,
         correct: 1,
         focusDurationSeconds: 3000,
-        date: "2026-11-05",
+        date: "2026-10-29",
       },
     ],
   });
@@ -290,17 +291,61 @@ it("sums the selected topics and only counts question time once", async () => {
         name: "Histórico dos assuntos selecionados",
       }),
     );
+  expect(button("Hoje").getAttribute("aria-pressed")).toBe("true");
   expect(stats().getByText("0h 10m")).toBeTruthy();
   expect(stats().getByText("6 acertos")).toBeTruthy();
   expect(stats().getByText("2 erros")).toBeTruthy();
   addGraphs();
   expect(stats().getByText("Em 2 assuntos")).toBeTruthy();
+  expect(stats().getByText("0h 10m")).toBeTruthy();
+  expect(stats().getByText("6 acertos")).toBeTruthy();
+  fireEvent.click(button("7 dias"));
   expect(stats().getByText("1h 00m")).toBeTruthy();
   expect(stats().getByText("7 acertos")).toBeTruthy();
   expect(stats().getByText("3 erros")).toBeTruthy();
   expect(stats().getByText("70%")).toBeTruthy();
+  await act(async () => fireEvent.click(button("Grafos")));
+  expect(button("7 dias").getAttribute("aria-pressed")).toBe("true");
+  expect(stats().getByText("1h 00m")).toBeTruthy();
 });
 
+it("filters saved time and questions together up to the study day without changing the counter", async () => {
+  const dates = [
+    "2026-01-04",
+    "2025-12-29",
+    "2025-12-06",
+    "2024-01-01",
+    "2026-01-05",
+  ];
+  setup({
+    ...data,
+    "daily-progress": { date: dates[0] },
+    "study-sessions": dates.map((studyDate) => ({
+      topic,
+      studyDate,
+      durationSeconds: 600,
+    })),
+    questions: dates.map((date, i) => ({ topic, date, total: 4, correct: i })),
+  });
+  await screen.findByLabelText("Anotações do assunto");
+  fireEvent.click(button(/Acertos ·/));
+  const stats = within(
+    screen.getByRole("group", { name: "Histórico dos assuntos selecionados" }),
+  );
+  for (const [period, time, count, correct, wrong] of [
+    ["Hoje", "0h 10m", "4", "0 acertos", "4 erros"],
+    ["7 dias", "0h 20m", "8", "1 acerto", "7 erros"],
+    ["30 dias", "0h 30m", "12", "3 acertos", "9 erros"],
+    ["Todo o período", "0h 40m", "16", "6 acertos", "10 erros"],
+    ["Hoje", "0h 10m", "4", "0 acertos", "4 erros"],
+  ]) {
+    fireEvent.click(button(period));
+    expect(button(period).getAttribute("aria-pressed")).toBe("true");
+    for (const value of [time, count, correct, wrong])
+      expect(stats.getByText(value)).toBeTruthy();
+    expect(button("Acertos · 1 +")).toBeTruthy();
+  }
+});
 it("recovers from incomplete notebook responses and keeps the unsaved draft", async () => {
   vi.spyOn(transport, "api")
     .mockResolvedValueOnce({})

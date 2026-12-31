@@ -17,6 +17,12 @@ export function historyDateRange(
   return { from, to: today };
 }
 
+export function summaryDateRange(period, today) {
+  return period === "all"
+    ? { from: "", to: today }
+    : historyDateRange(period, today, today);
+}
+
 export function isWithinHistoryRange(date, { from, to }) {
   return (!from || date >= from) && (!to || date <= to);
 }

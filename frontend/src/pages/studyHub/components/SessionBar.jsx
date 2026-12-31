@@ -24,6 +24,8 @@ export default function SessionBar({
   setMode,
   ids,
   bound,
+  metricsPeriod,
+  setMetricsPeriod,
   working,
   action,
   pick,
@@ -300,7 +302,12 @@ export default function SessionBar({
             </Stack>
           )}
         </Stack>
-        <SessionMetrics data={data} ids={bound ? ids : [topic.id]} />
+        <SessionMetrics
+          data={data}
+          ids={bound ? ids : [topic.id]}
+          period={metricsPeriod}
+          onPeriodChange={setMetricsPeriod}
+        />
       </div>
       {confirm && (
         <Modal
